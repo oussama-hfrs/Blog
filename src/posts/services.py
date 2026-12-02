@@ -1,3 +1,5 @@
+from math import ceil
+
 import bleach
 import markdown
 from django.db.models import Q
@@ -71,6 +73,31 @@ def search_posts(query):
 
 def posts_by_author(author):
     return published_posts().filter(author=author)
+
+
+def adjacent_published_posts(post):
+    from .models import Post
+
+    published = Post.objects.filter(
+        status=Post.Status.PUBLISHED,
+        published_at__lte=timezone.now(),
+    )
+    newer = published.filter(
+        Q(published_at__gt=post.published_at)
+        | Q(published_at=post.published_at, created_at__gt=post.created_at)
+    ).order_by("published_at", "created_at")
+    older = published.filter(
+        Q(published_at__lt=post.published_at)
+        | Q(published_at=post.published_at, created_at__lt=post.created_at)
+    ).order_by("-published_at", "-created_at")
+    return newer.first(), older.first()
+
+
+def estimate_reading_time(source, words_per_minute=220):
+    if words_per_minute <= 0:
+        raise ValueError("words_per_minute must be greater than zero.")
+    word_count = len(source.split())
+    return max(1, ceil(word_count / words_per_minute))
 
 
 def render_markdown(source):

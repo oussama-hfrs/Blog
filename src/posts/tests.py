@@ -1,7 +1,11 @@
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.utils import timezone
 
 from .models import Category, Post, Tag
+from .services import estimate_reading_time
 
 
 class PostModelTests(TestCase):
@@ -35,6 +39,12 @@ class PostModelTests(TestCase):
 
         self.assertEqual(category.slug, "web-development")
         self.assertEqual(tag.slug, "django-tips")
+
+    def test_reading_time_rounds_up_and_rejects_invalid_speed(self):
+        self.assertEqual(estimate_reading_time("one two three"), 1)
+        self.assertEqual(estimate_reading_time("word " * 221), 2)
+        with self.assertRaises(ValueError):
+            estimate_reading_time("words", words_per_minute=0)
 
 
 class PublicPostViewTests(TestCase):
@@ -101,6 +111,54 @@ class PublicPostViewTests(TestCase):
     def test_home_query_count_is_constant_as_posts_grow(self):
         with self.assertNumQueries(4):
             self.client.get("/")
+
+    def test_detail_metadata_canonical_and_article_navigation(self):
+        middle_time = timezone.now() - timedelta(days=1)
+        self.post.published_at = middle_time
+        self.post.save(update_fields=["published_at"])
+        older = Post.objects.create(
+            title="Older Story",
+            body="Older body",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+            published_at=middle_time - timedelta(days=1),
+        )
+        newer = Post.objects.create(
+            title="Newer Story",
+            body="Newer body",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+            published_at=middle_time + timedelta(hours=12),
+        )
+
+        response = self.client.get(f"/{self.post.slug}/")
+
+        self.assertContains(response, "A short introduction.")
+        self.assertContains(response, 'property="og:type" content="article"')
+        self.assertContains(
+            response,
+            f'<link rel="canonical" href="http://testserver/{self.post.slug}/">',
+            html=False,
+        )
+        self.assertContains(response, "1 min read")
+        self.assertContains(response, "Older Story")
+        self.assertContains(response, "Newer Story")
+        self.assertEqual(response.context["previous_post"], older)
+        self.assertEqual(response.context["next_post"], newer)
+
+    def test_sitemap_robots_and_rss_only_expose_published_content(self):
+        sitemap = self.client.get("/sitemap.xml")
+        robots = self.client.get("/robots.txt")
+        feed = self.client.get("/feed/")
+
+        self.assertEqual(sitemap.status_code, 200)
+        self.assertContains(sitemap, self.post.get_absolute_url())
+        self.assertEqual(robots.status_code, 200)
+        self.assertEqual(robots["Content-Type"], "text/plain")
+        self.assertContains(robots, "Sitemap: http://testserver/sitemap.xml")
+        self.assertEqual(feed.status_code, 200)
+        self.assertContains(feed, "A Published Story")
+        self.assertNotContains(feed, "A Private Draft")
 
         for number in range(12):
             post = Post.objects.create(

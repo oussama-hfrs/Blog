@@ -1,9 +1,17 @@
 from django.contrib.auth import get_user_model
 from django.shortcuts import get_object_or_404
+from django.utils.html import strip_tags
 from django.views.generic import DetailView, ListView
 
 from .models import Category, Post, Tag
-from .services import posts_by_author, published_posts, render_markdown, search_posts
+from .services import (
+    adjacent_published_posts,
+    estimate_reading_time,
+    posts_by_author,
+    published_posts,
+    render_markdown,
+    search_posts,
+)
 
 
 class PostListView(ListView):
@@ -35,10 +43,28 @@ class PostDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["rendered_body"] = render_markdown(self.object.body)
+        rendered_body = render_markdown(self.object.body)
+        context["rendered_body"] = rendered_body
         context["comments"] = self.object.comments.filter(approved=True).select_related(
             "author"
         )
+        context["reading_time"] = estimate_reading_time(self.object.body)
+        context["next_post"], context["previous_post"] = adjacent_published_posts(
+            self.object
+        )
+        context["page_title"] = self.object.title
+        context["page_description"] = (
+            self.object.excerpt
+            or strip_tags(rendered_body)[:160]
+            or "Read this story on Fieldnotes."
+        )
+        context["canonical_url"] = self.request.build_absolute_uri(
+            self.object.get_absolute_url()
+        )
+        if self.object.cover_image:
+            context["og_image"] = self.request.build_absolute_uri(
+                self.object.cover_image.url
+            )
         return context
 
 

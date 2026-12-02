@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sitemaps",
     "posts.apps.PostsConfig",
     "accounts.apps.AccountsConfig",
     "comments.apps.CommentsConfig",

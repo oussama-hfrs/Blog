@@ -1,12 +1,31 @@
+from django.contrib.sitemaps.views import sitemap
 from django.urls import path
 
 from . import views
+from .feeds import LatestPostsFeed
+from .seo import robots_txt
+from .sitemaps import (
+    CategorySitemap,
+    PostSitemap,
+    StaticPageSitemap,
+    TagSitemap,
+)
 
 app_name = "posts"
+
+sitemaps = {
+    "posts": PostSitemap,
+    "categories": CategorySitemap,
+    "tags": TagSitemap,
+    "pages": StaticPageSitemap,
+}
 
 urlpatterns = [
     path("", views.PostListView.as_view(), name="home"),
     path("search/", views.SearchView.as_view(), name="search"),
+    path("feed/", LatestPostsFeed(), name="feed"),
+    path("robots.txt", robots_txt, name="robots"),
+    path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
     path("categories/", views.CategoryIndexView.as_view(), name="category-index"),
     path(
         "categories/<slug:slug>/",

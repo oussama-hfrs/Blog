@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}{{ post.title }} · Fieldnotes{% endblock %}
+{% block og_type %}article{% endblock %}
 {% block content %}
   <article class="article">
     <header class="article-header">
@@ -16,6 +17,8 @@
         <a href="{% url 'posts:author' post.author.get_username %}">{{ post.author.get_username }}</a>
         <span aria-hidden="true">·</span>
         <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"F j, Y" }}</time>
+        <span aria-hidden="true">·</span>
+        <span>{{ reading_time }} min read</span>
       </p>
       {% if post.cover_image %}<img class="article-cover" src="{{ post.cover_image.url }}" alt="">{% endif %}
     </header>
@@ -29,6 +32,16 @@
       </footer>
     {% endif %}
   </article>
+  <nav class="post-navigation" aria-label="More stories">
+    {% if previous_post %}
+      <a href="{{ previous_post.get_absolute_url }}"><span>Older story</span><strong>{{ previous_post.title }}</strong></a>
+    {% else %}
+      <span></span>
+    {% endif %}
+    {% if next_post %}
+      <a class="post-navigation-next" href="{{ next_post.get_absolute_url }}"><span>Newer story</span><strong>{{ next_post.title }}</strong></a>
+    {% endif %}
+  </nav>
   <section id="comments" class="comments-section">
     <h2>Conversation</h2>
     {% for comment in comments %}
