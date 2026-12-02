@@ -1,0 +1,27 @@
+# Existing virtual environment at the workspace root
+/Include/
+/Lib/
+/Scripts/
+/pyvenv.cfg
+/CACHEDIR.TAG
+
+# Local environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+
+# Django local data and generated files
+/src/db.sqlite3
+/src/media/
+/src/staticfiles/
+
+# Test and tooling output
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
