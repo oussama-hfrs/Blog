@@ -1,0 +1,64 @@
+# Fieldnotes
+
+Fieldnotes is a server-rendered Django blog with Markdown articles, categories,
+tags, account registration and password reset, a staff author studio, moderated
+comments, RSS, and a sitemap. It uses SQLite by default and can use PostgreSQL
+through `DATABASE_URL`.
+
+## Windows PowerShell setup
+
+Use Python 3.14 and PowerShell from the repository root:
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+python .\src\manage.py migrate
+python .\src\manage.py createsuperuser
+python .\src\manage.py seed_demo
+python .\src\manage.py runserver 127.0.0.1:8000
+```
+
+Open `http://127.0.0.1:8000/`. The demo editor and reader accounts are created
+with unusable passwords; set local passwords with
+`python .\src\manage.py changepassword demo-editor` and
+`python .\src\manage.py changepassword demo-reader`.
+
+The checked-in `.env.example` contains development-only values. Keep `.env`
+local, replace `SECRET_KEY` with a private value, and never use the example
+values in production. To use another database, set `DATABASE_URL` in `.env`;
+for example, PostgreSQL URLs are parsed by `django-environ`. A PostgreSQL
+driver is not included in this project's dependencies.
+
+## Development checks
+
+Run the full test suite and the linter from the repository root:
+
+```powershell
+python -m pytest
+ruff check .\src
+ruff format --check .\src
+python .\src\manage.py check
+python .\src\manage.py makemigrations --check --dry-run
+```
+
+For production configuration, set `DJANGO_SETTINGS_MODULE` to
+`config.settings.prod`, provide a production `SECRET_KEY`, `ALLOWED_HOSTS`,
+`CSRF_TRUSTED_ORIGINS`, and a production `DATABASE_URL`, then run
+`python .\src\manage.py check --deploy`. Production settings enable secure
+cookies, HTTPS redirection, and HSTS; configure HTTPS at the serving layer.
+
+## Routes
+
+- `/` — paginated published stories; `/search/` searches title and body.
+- `/categories/`, `/tags/`, `/authors/<username>/` — browse stories.
+- `/accounts/` — staff author studio; registration, login, logout, and
+  password-reset pages are under `/accounts/`.
+- `/feed/`, `/sitemap.xml`, `/robots.txt` — RSS and crawler endpoints.
+- `/admin/` — Django admin for posts, categories, tags, users, and comment
+  moderation.
+
+Markdown output is sanitized before rendering. Comments are visible only after
+approval. The author studio is limited to staff and each author can manage
+only their own posts.

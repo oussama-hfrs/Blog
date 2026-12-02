@@ -4,6 +4,7 @@
 /Scripts/
 /pyvenv.cfg
 /CACHEDIR.TAG
+/.venv/
 
 # Local environment variables and secrets
 .env

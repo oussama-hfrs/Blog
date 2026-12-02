@@ -1,8 +1,11 @@
 from datetime import timedelta
+from io import StringIO
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.core.management import call_command
+from django.test import RequestFactory, TestCase, override_settings
 from django.utils import timezone
+from django.views.defaults import server_error
 
 from .models import Category, Post, Tag
 from .services import estimate_reading_time
@@ -112,6 +115,19 @@ class PublicPostViewTests(TestCase):
         with self.assertNumQueries(4):
             self.client.get("/")
 
+        for number in range(12):
+            post = Post.objects.create(
+                title=f"Additional Story {number}",
+                body="Body",
+                author=self.author,
+                status=Post.Status.PUBLISHED,
+            )
+            post.categories.add(self.category)
+            post.tags.add(self.tag)
+
+        with self.assertNumQueries(4):
+            self.client.get("/")
+
     def test_detail_metadata_canonical_and_article_navigation(self):
         middle_time = timezone.now() - timedelta(days=1)
         self.post.published_at = middle_time
@@ -160,15 +176,45 @@ class PublicPostViewTests(TestCase):
         self.assertContains(feed, "A Published Story")
         self.assertNotContains(feed, "A Private Draft")
 
-        for number in range(12):
-            post = Post.objects.create(
-                title=f"Additional Story {number}",
-                body="Body",
-                author=self.author,
-                status=Post.Status.PUBLISHED,
-            )
-            post.categories.add(self.category)
-            post.tags.add(self.tag)
+    @override_settings(DEBUG=False)
+    def test_custom_404_and_500_templates_render(self):
+        not_found = self.client.get("/not-a-real-page/")
+        server_failure = server_error(RequestFactory().get("/"))
 
-        with self.assertNumQueries(4):
-            self.client.get("/")
+        self.assertContains(
+            not_found,
+            "This page wandered off.",
+            status_code=404,
+        )
+        self.assertContains(
+            server_failure,
+            "We hit a snag.",
+            status_code=500,
+        )
+
+
+class SeedDemoCommandTests(TestCase):
+    def test_seed_demo_is_idempotent_and_creates_expected_data(self):
+        from comments.models import Comment
+
+        output = StringIO()
+        call_command("seed_demo", stdout=output)
+
+        self.assertEqual(Post.objects.count(), 15)
+        self.assertEqual(
+            Post.objects.filter(status=Post.Status.PUBLISHED).count(),
+            12,
+        )
+        self.assertEqual(Category.objects.count(), 3)
+        self.assertEqual(Tag.objects.count(), 7)
+        self.assertEqual(Comment.objects.count(), 4)
+        editor = get_user_model().objects.get(username="demo-editor")
+        self.assertTrue(editor.is_staff)
+        self.assertFalse(editor.has_usable_password())
+
+        output = StringIO()
+        call_command("seed_demo", stdout=output)
+
+        self.assertEqual(Post.objects.count(), 15)
+        self.assertEqual(Comment.objects.count(), 4)
+        self.assertIn("0 new posts", output.getvalue())

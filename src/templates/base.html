@@ -8,9 +8,17 @@
   <meta property="og:title" content="{{ page_title|default:'Fieldnotes' }}">
   <meta property="og:description" content="{{ page_description|default:'A thoughtful space for ideas and stories.' }}">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-  <meta property="og:url" content="{{ canonical_url|default:request.build_absolute_uri }}">
+  {% if canonical_url %}
+    <meta property="og:url" content="{{ canonical_url }}">
+  {% elif request %}
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  {% endif %}
   {% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
-  <link rel="canonical" href="{{ canonical_url|default:request.build_absolute_uri }}">
+  {% if canonical_url %}
+    <link rel="canonical" href="{{ canonical_url }}">
+  {% elif request %}
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+  {% endif %}
   <link rel="alternate" type="application/rss+xml" title="Fieldnotes RSS feed" href="{% url 'posts:feed' %}">
   <title>{% block title %}{{ page_title|default:"Fieldnotes" }} · Fieldnotes{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
