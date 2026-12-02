@@ -1,9 +1,9 @@
 # Fieldnotes
 
 Fieldnotes is a server-rendered Django blog with Markdown articles, categories,
-tags, account registration and password reset, a staff author studio, moderated
-comments, RSS, and a sitemap. It uses SQLite by default and can use PostgreSQL
-through `DATABASE_URL`.
+tags, account registration and password reset, a member author studio,
+moderated comments, RSS, and a sitemap. It uses SQLite by default and can use
+PostgreSQL through `DATABASE_URL`.
 
 ## Windows PowerShell setup
 
@@ -53,12 +53,13 @@ cookies, HTTPS redirection, and HSTS; configure HTTPS at the serving layer.
 
 - `/` — paginated published stories; `/search/` searches title and body.
 - `/categories/`, `/tags/`, `/authors/<username>/` — browse stories.
-- `/accounts/` — staff author studio; registration, login, logout, and
-  password-reset pages are under `/accounts/`.
+- `/accounts/` — signed-in users' story dashboard; registration, login, logout,
+  and password-reset pages are under `/accounts/`.
 - `/feed/`, `/sitemap.xml`, `/robots.txt` — RSS and crawler endpoints.
 - `/admin/` — Django admin for posts, categories, tags, users, and comment
   moderation.
 
 Markdown output is sanitized before rendering. Comments are visible only after
-approval. The author studio is limited to staff and each author can manage
-only their own posts.
+approval. Any signed-in user can publish and manage their own stories; other
+users can read published stories but cannot edit or delete another author's
+work.

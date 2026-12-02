@@ -1,4 +1,4 @@
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import (
     LoginView,
     PasswordResetCompleteView,
@@ -28,17 +28,12 @@ class RegisterView(CreateView):
     success_url = reverse_lazy("accounts:login")
 
 
-class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    def test_func(self):
-        return self.request.user.is_staff
-
-
 class OwnedPostMixin:
     def get_queryset(self):
         return Post.objects.filter(author=self.request.user).select_related("author")
 
 
-class PostDashboardView(StaffRequiredMixin, ListView):
+class PostDashboardView(LoginRequiredMixin, ListView):
     template_name = "accounts/post_dashboard.html"
     context_object_name = "posts"
 
@@ -46,7 +41,7 @@ class PostDashboardView(StaffRequiredMixin, ListView):
         return Post.objects.filter(author=self.request.user).order_by("-updated_at")
 
 
-class PostCreateView(StaffRequiredMixin, CreateView):
+class PostCreateView(LoginRequiredMixin, CreateView):
     form_class = PostForm
     template_name = "accounts/post_form.html"
 
@@ -58,7 +53,7 @@ class PostCreateView(StaffRequiredMixin, CreateView):
         return reverse("accounts:post-preview", kwargs={"pk": self.object.pk})
 
 
-class PostUpdateView(StaffRequiredMixin, OwnedPostMixin, UpdateView):
+class PostUpdateView(LoginRequiredMixin, OwnedPostMixin, UpdateView):
     form_class = PostForm
     template_name = "accounts/post_form.html"
 
@@ -66,12 +61,12 @@ class PostUpdateView(StaffRequiredMixin, OwnedPostMixin, UpdateView):
         return reverse("accounts:post-preview", kwargs={"pk": self.object.pk})
 
 
-class PostDeleteView(StaffRequiredMixin, OwnedPostMixin, DeleteView):
+class PostDeleteView(LoginRequiredMixin, OwnedPostMixin, DeleteView):
     template_name = "accounts/post_confirm_delete.html"
     success_url = reverse_lazy("accounts:dashboard")
 
 
-class PostPreviewView(StaffRequiredMixin, OwnedPostMixin, DetailView):
+class PostPreviewView(LoginRequiredMixin, OwnedPostMixin, DetailView):
     template_name = "accounts/post_preview.html"
     context_object_name = "post"
 

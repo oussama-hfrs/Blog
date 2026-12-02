@@ -41,9 +41,7 @@
         </form>
         <button class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">◐</button>
         {% if user.is_authenticated %}
-          {% if user.is_staff %}
-            <a class="nav-account" href="{% url 'accounts:dashboard' %}">My posts</a>
-          {% endif %}
+          <a class="nav-account" href="{% url 'accounts:dashboard' %}">My stories</a>
           <a class="nav-account" href="{% url 'accounts:profile' %}">{{ user.get_username }}</a>
           <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}

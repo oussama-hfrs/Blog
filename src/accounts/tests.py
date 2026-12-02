@@ -67,7 +67,7 @@ class AccountAndAuthorWorkflowTests(TestCase):
                 "password": "A-strong-example-password-998",
             },
         )
-        self.assertRedirects(login, reverse("posts:home"))
+        self.assertRedirects(login, reverse("accounts:dashboard"))
         logout = self.client.post(reverse("accounts:logout"))
         self.assertRedirects(logout, reverse("posts:home"))
         self.assertNotIn("_auth_user_id", self.client.session)
@@ -122,7 +122,7 @@ class AccountAndAuthorWorkflowTests(TestCase):
         self.author.refresh_from_db()
         self.assertTrue(self.author.check_password("A-different-strong-password-449"))
 
-    def test_anonymous_and_non_staff_users_cannot_use_author_workflow(self):
+    def test_anonymous_users_are_redirected_and_registered_users_can_open_studio(self):
         response = self.client.get(reverse("accounts:post-create"))
         self.assertRedirects(
             response,
@@ -130,19 +130,22 @@ class AccountAndAuthorWorkflowTests(TestCase):
         )
 
         self.client.force_login(self.reader)
-        response = self.client.get(reverse("accounts:post-create"))
+        dashboard = self.client.get(reverse("accounts:dashboard"))
+        create = self.client.get(reverse("accounts:post-create"))
 
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertContains(dashboard, "My stories")
+        self.assertEqual(create.status_code, 200)
 
-    def test_staff_can_create_and_preview_their_own_draft(self):
-        self.client.force_login(self.author)
+    def test_registered_user_can_create_and_preview_their_own_draft(self):
+        self.client.force_login(self.reader)
         response = self.client.post(
             reverse("accounts:post-create"),
             self.post_form_data(),
         )
 
         created = Post.objects.get(title="A New Draft")
-        self.assertEqual(created.author, self.author)
+        self.assertEqual(created.author, self.reader)
         self.assertRedirects(
             response,
             reverse("accounts:post-preview", args=[created.pk]),
@@ -151,30 +154,61 @@ class AccountAndAuthorWorkflowTests(TestCase):
         self.assertContains(preview, "Draft preview")
         self.assertContains(preview, "Draft body")
 
-    def test_author_can_update_and_delete_only_their_own_post(self):
-        self.client.force_login(self.author)
-        edit = self.client.post(
-            reverse("accounts:post-edit", args=[self.post.pk]),
-            self.post_form_data(title="Updated Draft"),
+    def test_registered_user_can_publish_and_read_their_story(self):
+        self.client.force_login(self.reader)
+        response = self.client.post(
+            reverse("accounts:post-create"),
+            self.post_form_data(status=Post.Status.PUBLISHED),
         )
+        post = Post.objects.get(title="A New Draft")
+        self.assertEqual(post.author, self.reader)
         self.assertRedirects(
-            edit,
-            reverse("accounts:post-preview", args=[self.post.pk]),
+            response,
+            reverse("accounts:post-preview", args=[post.pk]),
         )
-        self.post.refresh_from_db()
-        self.assertEqual(self.post.title, "Updated Draft")
 
-        self.client.force_login(self.other_author)
+        self.client.logout()
+        public_story = self.client.get(post.get_absolute_url())
+
+        self.assertContains(public_story, "A New Draft")
+
+    def test_registered_user_cannot_manage_another_users_post(self):
+        self.client.force_login(self.reader)
         for route_name in ("post-edit", "post-delete", "post-preview"):
             response = self.client.get(
                 reverse(f"accounts:{route_name}", args=[self.post.pk])
             )
             self.assertEqual(response.status_code, 404)
 
-        self.client.force_login(self.author)
-        deleted = self.client.post(reverse("accounts:post-delete", args=[self.post.pk]))
+    def test_registered_user_can_update_and_delete_only_their_own_post(self):
+        post = Post.objects.create(
+            title="Reader's Story",
+            body="Draft content",
+            author=self.reader,
+        )
+        self.client.force_login(self.reader)
+        edit = self.client.post(
+            reverse("accounts:post-edit", args=[post.pk]),
+            self.post_form_data(title="Updated Draft"),
+        )
+        self.assertRedirects(
+            edit,
+            reverse("accounts:post-preview", args=[post.pk]),
+        )
+        post.refresh_from_db()
+        self.assertEqual(post.title, "Updated Draft")
+
+        self.client.force_login(self.other_author)
+        for route_name in ("post-edit", "post-delete", "post-preview"):
+            response = self.client.get(
+                reverse(f"accounts:{route_name}", args=[post.pk])
+            )
+            self.assertEqual(response.status_code, 404)
+
+        self.client.force_login(self.reader)
+        deleted = self.client.post(reverse("accounts:post-delete", args=[post.pk]))
         self.assertRedirects(deleted, reverse("accounts:dashboard"))
-        self.assertFalse(Post.objects.filter(pk=self.post.pk).exists())
+        self.assertFalse(Post.objects.filter(pk=post.pk).exists())
 
     def test_dashboard_contains_only_the_current_authors_posts(self):
         Post.objects.create(

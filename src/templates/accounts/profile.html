@@ -8,8 +8,6 @@
       <p class="lede">{{ profile.first_name }} {{ profile.last_name }}</p>
     {% endif %}
     <p>{{ profile.email }}</p>
-    {% if profile.is_staff %}
-      <a class="button" href="{% url 'accounts:dashboard' %}">Open author studio</a>
-    {% endif %}
+    <a class="button" href="{% url 'accounts:dashboard' %}">Manage your stories</a>
   </section>
 {% endblock %}
