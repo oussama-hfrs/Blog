@@ -36,6 +36,9 @@ class PostDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["rendered_body"] = render_markdown(self.object.body)
+        context["comments"] = self.object.comments.filter(approved=True).select_related(
+            "author"
+        )
         return context
 
 
