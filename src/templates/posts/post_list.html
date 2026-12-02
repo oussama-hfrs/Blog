@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-heading">
+    <p class="eyebrow">The journal</p>
+    <h1>{{ page_title|default:"Latest stories" }}</h1>
+    <p class="lede">{{ page_description|default:"Thoughtful articles, ideas, and practical guides." }}</p>
+  </section>
+  {% include "posts/_post_grid.html" %}
+{% endblock %}

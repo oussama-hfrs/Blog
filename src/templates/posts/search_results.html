@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-heading">
+    <p class="eyebrow">Find something useful</p>
+    <h1>Search stories</h1>
+    <form class="search-form" action="{% url 'posts:search' %}" method="get">
+      <label class="visually-hidden" for="search-query">Search stories</label>
+      <input id="search-query" type="search" name="q" value="{{ query }}" placeholder="Try a topic or phrase">
+      <button class="button" type="submit">Search</button>
+    </form>
+    {% if query %}<p class="lede">Results for “{{ query }}”</p>{% endif %}
+  </section>
+  {% include "posts/_post_grid.html" %}
+{% endblock %}

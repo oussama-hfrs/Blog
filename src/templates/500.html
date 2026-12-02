@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Something went wrong · Fieldnotes{% endblock %}
+{% block content %}
+  <section class="page-heading error-page">
+    <p class="eyebrow">500</p>
+    <h1>We hit a snag.</h1>
+    <p class="lede">Please try again in a little while.</p>
+    <a class="button" href="{% url 'posts:home' %}">Back to stories</a>
+  </section>
+{% endblock %}

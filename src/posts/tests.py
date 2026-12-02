@@ -35,3 +35,82 @@ class PostModelTests(TestCase):
 
         self.assertEqual(category.slug, "web-development")
         self.assertEqual(tag.slug, "django-tips")
+
+
+class PublicPostViewTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.author = get_user_model().objects.create_user(
+            username="writer",
+            password="test-password",
+        )
+        cls.category = Category.objects.create(name="Engineering")
+        cls.tag = Tag.objects.create(name="Django")
+        cls.post = Post.objects.create(
+            title="A Published Story",
+            body="A searchable phrase in the story.",
+            excerpt="A short introduction.",
+            author=cls.author,
+            status=Post.Status.PUBLISHED,
+        )
+        cls.post.categories.add(cls.category)
+        cls.post.tags.add(cls.tag)
+        cls.draft = Post.objects.create(
+            title="A Private Draft",
+            body="This should remain private.",
+            author=cls.author,
+        )
+
+    def test_home_and_detail_only_show_published_posts(self):
+        home = self.client.get("/")
+        detail = self.client.get(f"/{self.post.slug}/")
+        draft = self.client.get(f"/{self.draft.slug}/")
+
+        self.assertContains(home, "A Published Story")
+        self.assertNotContains(home, "A Private Draft")
+        self.assertContains(detail, "A searchable phrase in the story.")
+        self.assertEqual(draft.status_code, 404)
+
+    def test_category_tag_and_author_pages_list_published_posts(self):
+        category = self.client.get(f"/categories/{self.category.slug}/")
+        tag = self.client.get(f"/tags/{self.tag.slug}/")
+        author = self.client.get(f"/authors/{self.author.username}/")
+
+        for response in (category, tag, author):
+            self.assertContains(response, "A Published Story")
+            self.assertNotContains(response, "A Private Draft")
+
+    def test_search_matches_title_and_body_but_not_drafts(self):
+        title_results = self.client.get("/search/", {"q": "Published Story"})
+        body_results = self.client.get("/search/", {"q": "searchable phrase"})
+        draft_results = self.client.get("/search/", {"q": "Private Draft"})
+
+        self.assertContains(title_results, "A Published Story")
+        self.assertContains(body_results, "A Published Story")
+        self.assertNotContains(draft_results, "A Private Draft")
+
+    def test_markdown_output_is_sanitized(self):
+        self.post.body = '<script>alert("unsafe")</script>\n\n**Safe text**'
+        self.post.save()
+
+        response = self.client.get(f"/{self.post.slug}/")
+
+        self.assertNotContains(response, "<script>")
+        self.assertContains(response, "<strong>Safe text</strong>")
+
+    def test_home_query_count_is_constant_as_posts_grow(self):
+        with self.assertNumQueries(4):
+            self.client.get("/")
+
+        for number in range(12):
+            post = Post.objects.create(
+                title=f"Additional Story {number}",
+                body="Body",
+                author=self.author,
+                status=Post.Status.PUBLISHED,
+            )
+            post.categories.add(self.category)
+            post.tags.add(self.tag)
+
+        with self.assertNumQueries(4):
+            self.client.get("/")

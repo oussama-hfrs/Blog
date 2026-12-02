@@ -1,0 +1,9 @@
+{% extends "posts/post_list.html" %}
+
+{% block content %}
+  <section class="page-heading">
+    <p class="eyebrow">Author</p>
+    <h1>{{ author.get_username }}</h1>
+  </section>
+  {% include "posts/_post_grid.html" %}
+{% endblock %}

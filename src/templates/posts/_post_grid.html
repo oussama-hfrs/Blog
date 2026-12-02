@@ -1,0 +1,48 @@
+{% if posts %}
+  <div class="post-grid">
+    {% for post in posts %}
+      <article class="post-card">
+        {% if post.cover_image %}
+          <a class="cover-link" href="{% url 'posts:detail' post.slug %}">
+            <img class="post-cover" src="{{ post.cover_image.url }}" alt="">
+          </a>
+        {% endif %}
+        <div class="post-card-content">
+          <p class="post-meta">
+            <a href="{% url 'posts:author' post.author.get_username %}">{{ post.author.get_username }}</a>
+            <span aria-hidden="true">·</span>
+            <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"M j, Y" }}</time>
+          </p>
+          <h2><a href="{% url 'posts:detail' post.slug %}">{{ post.title }}</a></h2>
+          <p class="post-excerpt">{{ post.excerpt|default:post.body|truncatewords:28 }}</p>
+          {% if post.categories.all %}
+            <div class="tag-row">
+              {% for category in post.categories.all %}
+                <a class="chip" href="{% url 'posts:category' category.slug %}">{{ category.name }}</a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <h2>No stories here yet</h2>
+    <p>Try another search or check back soon.</p>
+  </div>
+{% endif %}
+
+{% if is_paginated %}
+  <nav class="pagination" aria-label="Pagination">
+    {% if page_obj.has_previous %}
+      <a class="button button-secondary" href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+    {% else %}
+      <span></span>
+    {% endif %}
+    <span class="page-count">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a class="button button-secondary" href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+    {% endif %}
+  </nav>
+{% endif %}

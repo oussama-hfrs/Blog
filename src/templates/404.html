@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found · Fieldnotes{% endblock %}
+{% block content %}
+  <section class="page-heading error-page">
+    <p class="eyebrow">404</p>
+    <h1>This page wandered off.</h1>
+    <p class="lede">The link may be old, or the story may have moved.</p>
+    <a class="button" href="{% url 'posts:home' %}">Back to stories</a>
+  </section>
+{% endblock %}

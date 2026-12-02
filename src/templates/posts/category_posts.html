@@ -1,0 +1,10 @@
+{% extends "posts/post_list.html" %}
+
+{% block content %}
+  <section class="page-heading">
+    <p class="eyebrow">Category</p>
+    <h1>{{ category.name }}</h1>
+    {% if category.description %}<p class="lede">{{ category.description }}</p>{% endif %}
+  </section>
+  {% include "posts/_post_grid.html" %}
+{% endblock %}

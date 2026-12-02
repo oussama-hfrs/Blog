@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ page_description|default:'A thoughtful space for ideas and stories.' }}">
+  <title>{% block title %}{{ page_title|default:"Fieldnotes" }} · Fieldnotes{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="{% url 'posts:home' %}">Fieldnotes<span>.</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="{% url 'posts:home' %}">Stories</a>
+        <a href="{% url 'posts:category-index' %}">Categories</a>
+        <a href="{% url 'posts:tag-index' %}">Tags</a>
+      </nav>
+      <div class="header-actions">
+        <form class="nav-search" action="{% url 'posts:search' %}" method="get">
+          <label class="visually-hidden" for="nav-search">Search stories</label>
+          <input id="nav-search" type="search" name="q" placeholder="Search">
+        </form>
+        <button class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">◐</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="shell page-main">
+    {% if messages %}
+      <div class="messages" role="status">
+        {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="{% url 'posts:home' %}">Fieldnotes<span>.</span></a>
+      <p>Ideas worth keeping.</p>
+    </div>
+  </footer>
+  <script src="{% static 'js/site.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
