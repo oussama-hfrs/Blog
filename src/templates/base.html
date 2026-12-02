@@ -25,6 +25,19 @@
           <input id="nav-search" type="search" name="q" placeholder="Search">
         </form>
         <button class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">◐</button>
+        {% if user.is_authenticated %}
+          {% if user.is_staff %}
+            <a class="nav-account" href="{% url 'accounts:dashboard' %}">My posts</a>
+          {% endif %}
+          <a class="nav-account" href="{% url 'accounts:profile' %}">{{ user.get_username }}</a>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button class="text-button" type="submit">Log out</button>
+          </form>
+        {% else %}
+          <a class="nav-account" href="{% url 'accounts:login' %}">Log in</a>
+          <a class="nav-account" href="{% url 'accounts:register' %}">Join</a>
+        {% endif %}
       </div>
     </div>
   </header>

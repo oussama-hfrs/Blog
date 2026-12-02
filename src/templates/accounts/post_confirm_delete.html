@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="form-panel">
+    <p class="eyebrow">Author studio</p>
+    <h1>Delete “{{ object.title }}”?</h1>
+    <p>This action cannot be undone.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button class="button button-danger" type="submit">Delete story</button>
+      <a class="button button-secondary" href="{% url 'accounts:dashboard' %}">Cancel</a>
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-heading">
+    <p class="eyebrow">Author studio</p>
+    <h1>Your stories</h1>
+    <a class="button" href="{% url 'accounts:post-create' %}">Write a story</a>
+  </section>
+  <div class="dashboard-list">
+    {% for post in posts %}
+      <article class="dashboard-row">
+        <div>
+          <p class="post-meta">{{ post.get_status_display }} · Updated {{ post.updated_at|date:"M j, Y" }}</p>
+          <h2>{{ post.title }}</h2>
+        </div>
+        <div class="dashboard-actions">
+          <a href="{% url 'accounts:post-preview' post.pk %}">Preview</a>
+          <a href="{% url 'accounts:post-edit' post.pk %}">Edit</a>
+          <a href="{% url 'accounts:post-delete' post.pk %}">Delete</a>
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty-state"><p>You have not written a story yet.</p></div>
+    {% endfor %}
+  </div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="form-panel">
+    <p class="eyebrow">Create an account</p>
+    <h1>Join Fieldnotes</h1>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="button" type="submit">Create account</button>
+    </form>
+    <p class="form-note">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a>.</p>
+  </section>
+{% endblock %}

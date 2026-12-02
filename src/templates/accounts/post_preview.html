@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Preview: {{ post.title }} · Fieldnotes{% endblock %}
+{% block content %}
+  <article class="article">
+    <header class="article-header">
+      <p class="eyebrow">{% if post.status == "published" %}Published{% else %}Draft preview{% endif %}</p>
+      <h1>{{ post.title }}</h1>
+      <p class="post-meta">By {{ post.author.get_username }}</p>
+      <a class="button button-secondary" href="{% url 'accounts:post-edit' post.pk %}">Edit story</a>
+    </header>
+    <div class="prose">{{ rendered_body }}</div>
+  </article>
+{% endblock %}
