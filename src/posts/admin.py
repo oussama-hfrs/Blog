@@ -19,8 +19,15 @@ class TagAdmin(admin.ModelAdmin):
 
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
-    list_display = ("title", "author", "status", "published_at", "updated_at")
-    list_filter = ("status", "categories", "tags", "published_at")
+    list_display = (
+        "title",
+        "author",
+        "post_type",
+        "status",
+        "published_at",
+        "updated_at",
+    )
+    list_filter = ("status", "post_type", "categories", "tags", "published_at")
     search_fields = ("title", "body", "excerpt", "author__username")
     prepopulated_fields = {"slug": ("title",)}
     autocomplete_fields = ("author",)

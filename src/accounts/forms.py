@@ -2,11 +2,15 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import UploadedFile
+from django.core.validators import URLValidator
 from django.utils.html import strip_tags
 from PIL import Image, UnidentifiedImageError
 
 from posts.models import Category, Post, Tag
 from posts.services import markdown_link_count, render_markdown
+
+from .models import Profile
 
 MAX_COVER_IMAGE_SIZE = 2 * 1024 * 1024
 ALLOWED_IMAGE_FORMATS = {
@@ -14,6 +18,33 @@ ALLOWED_IMAGE_FORMATS = {
     "PNG": ".png",
     "WEBP": ".webp",
 }
+
+
+def validate_image_upload(image, label):
+    if not isinstance(image, UploadedFile):
+        return image
+    if image.size > MAX_COVER_IMAGE_SIZE:
+        raise ValidationError(f"{label} images must be 2 MB or smaller.")
+
+    try:
+        with Image.open(image) as opened_image:
+            image_format = opened_image.format
+            opened_image.verify()
+    except (
+        Image.DecompressionBombError,
+        OSError,
+        UnidentifiedImageError,
+        ValueError,
+    ):
+        raise ValidationError("Upload a valid JPEG, PNG, or WebP image.") from None
+
+    extension = ALLOWED_IMAGE_FORMATS.get(image_format)
+    if extension is None:
+        raise ValidationError("Upload a valid JPEG, PNG, or WebP image.")
+
+    image.name = f"upload{extension}"
+    image.seek(0)
+    return image
 
 
 class RegistrationForm(UserCreationForm):
@@ -117,31 +148,7 @@ class SubmissionForm(forms.ModelForm):
         return ""
 
     def clean_cover_image(self):
-        image = self.cleaned_data.get("cover_image")
-        if not image:
-            return image
-        if image.size > MAX_COVER_IMAGE_SIZE:
-            raise ValidationError("Cover images must be 2 MB or smaller.")
-
-        try:
-            with Image.open(image) as opened_image:
-                image_format = opened_image.format
-                opened_image.verify()
-        except (
-            Image.DecompressionBombError,
-            OSError,
-            UnidentifiedImageError,
-            ValueError,
-        ):
-            raise ValidationError("Upload a valid JPEG, PNG, or WebP image.") from None
-
-        extension = ALLOWED_IMAGE_FORMATS.get(image_format)
-        if extension is None:
-            raise ValidationError("Upload a valid JPEG, PNG, or WebP image.")
-
-        image.name = f"cover{extension}"
-        image.seek(0)
-        return image
+        return validate_image_upload(self.cleaned_data.get("cover_image"), "Cover")
 
     def generated_excerpt(self):
         excerpt = self.cleaned_data.get("excerpt", "").strip()
@@ -157,3 +164,52 @@ class SubmissionForm(forms.ModelForm):
             Tag.objects.get_or_create(name=name)[0]
             for name in self.cleaned_data["tags"]
         ]
+
+
+class ProfileForm(forms.ModelForm):
+    social_links = forms.CharField(
+        required=False,
+        help_text="Add one http(s) URL per line.",
+        widget=forms.Textarea(attrs={"rows": 4}),
+    )
+
+    class Meta:
+        model = Profile
+        fields = ("avatar", "bio", "website", "email_notifications")
+        widgets = {
+            "bio": forms.Textarea(attrs={"rows": 4, "maxlength": 300}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["social_links"].initial = "\n".join(
+            self.instance.social_links or []
+        )
+
+    def clean_avatar(self):
+        return validate_image_upload(self.cleaned_data.get("avatar"), "Avatar")
+
+    def clean_social_links(self):
+        validator = URLValidator(schemes=["http", "https"])
+        links = []
+        for value in self.cleaned_data["social_links"].splitlines():
+            link = value.strip()
+            if not link:
+                continue
+            try:
+                validator(link)
+            except ValidationError:
+                raise ValidationError(
+                    "Enter valid http(s) URLs, one per line."
+                ) from None
+            if link not in links:
+                links.append(link)
+        return links
+
+    def save(self, commit=True):
+        profile = super().save(commit=False)
+        profile.social_links = self.cleaned_data["social_links"]
+        if commit:
+            profile.save()
+            self.save_m2m()
+        return profile

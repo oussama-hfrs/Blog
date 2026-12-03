@@ -47,6 +47,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "accounts.context_processors.unread_notification_count",
             ],
         },
     },
@@ -91,12 +92,13 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
-    },
-}
+EMAIL_BACKEND = env(
+    "EMAIL_BACKEND",
+    default=env(
+        "MAILER_BACKEND",
+        default="django.core.mail.backends.console.EmailBackend",
+    ),
+)
 
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -108,3 +110,4 @@ REQUIRE_VERIFIED_EMAIL_TO_PUBLISH = env.bool(
     "REQUIRE_VERIFIED_EMAIL_TO_PUBLISH",
     default=False,
 )
+REPORT_AUTO_HIDE_THRESHOLD = env.int("REPORT_AUTO_HIDE_THRESHOLD", default=3)

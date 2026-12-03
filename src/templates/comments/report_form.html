@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="form-panel">
+    <p class="eyebrow">Community moderation</p>
+    <h1>Report this {% if target.title %}post{% else %}comment{% endif %}</h1>
+    {% if target.title %}
+      <p class="muted-copy">{{ target.title }}</p>
+    {% else %}
+      <p class="muted-copy">{{ target.body }}</p>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="button" type="submit">Send report</button>
+      <a class="button button-secondary" href="{% if target.title %}{{ target.get_absolute_url }}{% else %}{% url 'posts:detail' target.post.slug %}#comments{% endif %}">Cancel</a>
+    </form>
+  </section>
+{% endblock %}

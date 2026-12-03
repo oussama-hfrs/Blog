@@ -20,12 +20,66 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
-from accounts.views import PostCreateView, PostDashboardView
+from accounts.views import (
+    FollowingPostListView,
+    FollowToggleView,
+    NotificationListView,
+    NotificationMarkAllReadView,
+    NotificationMarkReadView,
+    PostCreateView,
+    PostDashboardView,
+    ProfileSettingsView,
+    PublicProfileView,
+)
+from comments.views import (
+    ModerationActionView,
+    ModerationQueueView,
+    ReportCreateView,
+)
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("submit/", PostCreateView.as_view(submission_mode=True), name="submit_post"),
     path("my-posts/", PostDashboardView.as_view(), name="my_posts"),
+    path("following/", FollowingPostListView.as_view(), name="following"),
+    path("notifications/", NotificationListView.as_view(), name="notifications"),
+    path(
+        "notifications/read-all/",
+        NotificationMarkAllReadView.as_view(),
+        name="notifications-read-all",
+    ),
+    path(
+        "notifications/<int:pk>/read/",
+        NotificationMarkReadView.as_view(),
+        name="notification-read",
+    ),
+    path(
+        "u/<str:username>/follow/",
+        FollowToggleView.as_view(),
+        name="follow-toggle",
+    ),
+    path("u/<str:username>/", PublicProfileView.as_view(), name="public_profile"),
+    path(
+        "settings/profile/",
+        ProfileSettingsView.as_view(),
+        name="profile_settings",
+    ),
+    path("moderation/", ModerationQueueView.as_view(), name="moderation_queue"),
+    path(
+        "moderation/reports/<int:report_id>/",
+        ModerationActionView.as_view(),
+        name="moderation_action",
+    ),
+    path(
+        "reports/posts/<int:pk>/",
+        ReportCreateView.as_view(content_kind="post"),
+        name="report_post",
+    ),
+    path(
+        "reports/comments/<int:pk>/",
+        ReportCreateView.as_view(content_kind="comment"),
+        name="report_comment",
+    ),
     path("accounts/", include("accounts.urls")),
     path("comments/", include("comments.urls")),
     path("", include("posts.urls")),

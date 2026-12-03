@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-heading">
+    <p class="eyebrow">Your library</p>
+    <h1>Bookmarks</h1>
+    <p class="lede">Posts you have saved for later.</p>
+  </section>
+  {% include "posts/_post_grid.html" with posts=posts %}
+{% endblock %}

@@ -16,6 +16,42 @@
     setTheme(theme);
   });
 
+  document.querySelectorAll("[data-post-relation]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const error = form.querySelector(".interaction-error");
+      const button = form.querySelector("button");
+      error.textContent = "";
+      fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+      })
+        .then((response) => {
+          if (response.redirected) {
+            window.location.assign(response.url);
+            return null;
+          }
+          if (!response.ok) throw new Error("The action could not be completed.");
+          return response.json();
+        })
+        .then((result) => {
+          if (!result) return;
+          const isActive = result[form.dataset.relation === "like" ? "liked" : "bookmarked"];
+          button.setAttribute("aria-pressed", String(isActive));
+          button.querySelector("[data-relation-label]").textContent =
+            form.dataset.relation === "like"
+              ? (isActive ? "Unlike" : "Like")
+              : (isActive ? "Remove bookmark" : "Bookmark");
+          const count = button.querySelector("[data-relation-count]");
+          if (count) count.textContent = result.count;
+        })
+        .catch((failure) => {
+          error.textContent = failure.message || "The action could not be completed.";
+        });
+    });
+  });
+
   const draftKey = "fieldnotes-post-draft-v1";
   if (document.querySelector(".message.clear-post-draft")) {
     localStorage.removeItem(draftKey);

@@ -55,7 +55,17 @@ cookies, HTTPS redirection, and HSTS; configure HTTPS at the serving layer.
   home page. `/types/article/` and `/types/story/` list each post type.
 - `/submit/` — logged-in post composer with publish-now and draft actions.
 - `/my-posts/` — the signed-in user's post dashboard.
+- `/u/<username>/` — a public author profile and published posts.
+- `/settings/profile/` — edit the signed-in user's avatar, bio, website, and
+  social links.
+- `/bookmarks/` — the signed-in user's saved published posts.
+- `/following/` — the latest posts from authors the signed-in user follows.
+- `/notifications/` — in-app alerts with individual and bulk read actions.
+- `/<post-slug>/like/` and `/<post-slug>/bookmark/` — POST-only interaction
+  toggles for a published post.
+- `/u/<username>/follow/` — POST-only follow toggle.
 - `/categories/`, `/tags/`, `/authors/<username>/` — browse stories.
+- `/moderation/` — staff review queue for reported content.
 - `/accounts/` — signed-in users' story dashboard; registration, login, logout,
   password-reset, and the original author-studio routes are under `/accounts/`.
 - `/feed/`, `/sitemap.xml`, `/robots.txt` — RSS and crawler endpoints.
@@ -65,6 +75,8 @@ cookies, HTTPS redirection, and HSTS; configure HTTPS at the serving layer.
 Markdown output is sanitized before rendering, user links receive
 `rel="nofollow ugc"`, and submissions are limited by account age and recent
 post volume. Drafts are private; only published posts appear in public
-discovery. Comments are visible only after staff approval. Any signed-in user
-can publish and manage their own posts; other users can read published posts
-but cannot edit or delete another author's work.
+discovery. Comments support one-level replies and author editing/deletion,
+and remain visible only after staff approval. Signed-in readers can report
+posts and comments; staff can review reports and hide content.
+Any signed-in user can publish and manage their own posts; other users can
+read published posts but cannot edit or delete another author's work.

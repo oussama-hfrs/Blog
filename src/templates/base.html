@@ -43,7 +43,16 @@
         <button class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">◐</button>
         {% if user.is_authenticated %}
           <a class="nav-account" href="{% url 'my_posts' %}">My posts</a>
-          <a class="nav-account" href="{% url 'accounts:profile' %}">{{ user.get_username }}</a>
+          <a class="nav-account" href="{% url 'posts:bookmarks' %}">Bookmarks</a>
+          <a class="nav-account" href="{% url 'following' %}">Following</a>
+          <a class="nav-account" href="{% url 'notifications' %}" aria-label="Notifications">
+            Notifications{% if unread_notification_count %} <span class="notification-count">{{ unread_notification_count }}</span>{% endif %}
+          </a>
+          <a class="nav-account" href="{% url 'public_profile' user.get_username %}">{{ user.get_username }}</a>
+          <a class="nav-account" href="{% url 'profile_settings' %}">Settings</a>
+          {% if user.is_staff %}
+            <a class="nav-account" href="{% url 'moderation_queue' %}">Moderation</a>
+          {% endif %}
           <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}
             <button class="text-button" type="submit">Log out</button>

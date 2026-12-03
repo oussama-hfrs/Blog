@@ -4,14 +4,19 @@ from io import BytesIO
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
+from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
 from django.test import TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from PIL import Image
 
+from accounts.models import Follow, Notification
+from accounts.services import create_notification
 from posts.models import Category, Post
 
 
@@ -523,3 +528,319 @@ class InstantSubmissionTests(TestCase):
         post.refresh_from_db()
         self.assertEqual(post.status, Post.Status.PUBLISHED)
         self.assertEqual(post.published_at, published_at)
+
+
+class UserProfileTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        user_model = get_user_model()
+        cls.author = user_model.objects.create_user(
+            username="profile-author",
+            password="Secure-test-password-231",
+            email="profile-author@example.test",
+        )
+        cls.other_user = user_model.objects.create_user(
+            username="another-profile",
+            password="Secure-test-password-231",
+        )
+
+    def test_public_profile_shows_only_published_posts_and_profile_details(self):
+        profile = self.author.profile
+        profile.bio = "I write about community."
+        profile.website = "https://author.example.test"
+        profile.social_links = ["https://social.example.test/author"]
+        profile.save()
+        Post.objects.create(
+            title="Public profile post",
+            body="Published body",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+        )
+        Post.objects.create(
+            title="Private profile draft",
+            body="Draft body",
+            author=self.author,
+        )
+
+        response = self.client.get(
+            reverse("public_profile", args=[self.author.username])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "I write about community.")
+        self.assertContains(response, "1 published post")
+        self.assertContains(response, "Public profile post")
+        self.assertNotContains(response, "Private profile draft")
+        self.assertNotContains(response, self.author.email)
+        self.assertEqual(
+            self.client.get(
+                reverse("public_profile", args=["missing-user"])
+            ).status_code,
+            404,
+        )
+
+    def test_profile_settings_are_private_and_extra_fields_are_ignored(self):
+        settings_url = reverse("profile_settings")
+        anonymous_response = self.client.get(settings_url)
+        self.assertRedirects(
+            anonymous_response,
+            f"{reverse('accounts:login')}?next={settings_url}",
+        )
+
+        self.client.force_login(self.author)
+        response = self.client.post(
+            settings_url,
+            {
+                "bio": "A short biography.",
+                "website": "https://author.example.test",
+                "social_links": "https://social.example.test/author",
+                "email_notifications": "on",
+                "banned_from_publishing": "on",
+                "email_verified": "on",
+                "user": self.other_user.pk,
+            },
+        )
+
+        self.assertRedirects(response, settings_url)
+        self.author.profile.refresh_from_db()
+        self.other_user.profile.refresh_from_db()
+        self.assertEqual(self.author.profile.bio, "A short biography.")
+        self.assertEqual(
+            self.author.profile.social_links,
+            ["https://social.example.test/author"],
+        )
+        self.assertTrue(self.author.profile.email_notifications)
+        self.assertFalse(self.author.profile.banned_from_publishing)
+        self.assertFalse(self.author.profile.email_verified)
+        self.assertEqual(self.author.profile.user, self.author)
+        self.assertEqual(self.other_user.profile.bio, "")
+
+    def test_profile_form_validates_urls_bio_and_real_avatar_type(self):
+        self.client.force_login(self.author)
+        invalid_gif_buffer = BytesIO()
+        Image.new("RGB", (2, 2), color="blue").save(invalid_gif_buffer, format="GIF")
+        invalid_gif = SimpleUploadedFile(
+            "avatar.png",
+            invalid_gif_buffer.getvalue(),
+            content_type="image/png",
+        )
+        invalid = self.client.post(
+            reverse("profile_settings"),
+            {
+                "bio": "x" * 301,
+                "website": "javascript:alert(1)",
+                "social_links": "not-a-url",
+                "avatar": invalid_gif,
+            },
+        )
+
+        self.assertEqual(invalid.status_code, 200)
+        self.assertIn("bio", invalid.context["form"].errors)
+        self.assertIn("website", invalid.context["form"].errors)
+        self.assertIn("social_links", invalid.context["form"].errors)
+        self.assertIn("avatar", invalid.context["form"].errors)
+
+    def test_profile_avatar_uses_randomized_filename(self):
+        self.client.force_login(self.author)
+        buffer = BytesIO()
+        Image.new("RGB", (2, 2), color="green").save(buffer, format="PNG")
+
+        response = self.client.post(
+            reverse("profile_settings"),
+            {
+                "bio": "",
+                "website": "",
+                "social_links": "",
+                "avatar": SimpleUploadedFile(
+                    "user-controlled-name.png",
+                    buffer.getvalue(),
+                    content_type="image/png",
+                ),
+            },
+        )
+
+        self.assertRedirects(response, reverse("profile_settings"))
+        self.author.profile.refresh_from_db()
+        self.assertRegex(
+            self.author.profile.avatar.name,
+            r"^avatars/[0-9a-f]{32}\.png$",
+        )
+
+
+class FollowAndNotificationTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        user_model = get_user_model()
+        cls.author = user_model.objects.create_user(
+            username="followed-author",
+            password="Secure-test-password-231",
+            email="author@example.test",
+        )
+        cls.follower = user_model.objects.create_user(
+            username="follower",
+            password="Secure-test-password-231",
+            email="follower@example.test",
+        )
+        cls.other_user = user_model.objects.create_user(
+            username="notification-reader",
+            password="Secure-test-password-231",
+        )
+        cls.post = Post.objects.create(
+            title="A Followed Post",
+            body="Published text.",
+            author=cls.author,
+            status=Post.Status.PUBLISHED,
+        )
+
+    def test_follow_toggle_updates_profile_and_private_following_feed(self):
+        url = reverse("follow-toggle", args=[self.author.username])
+        self.assertRedirects(
+            self.client.post(url),
+            f"{reverse('accounts:login')}?next={url}",
+        )
+
+        self.client.force_login(self.follower)
+        followed = self.client.post(url)
+        self.assertRedirects(
+            followed, reverse("public_profile", args=[self.author.username])
+        )
+        self.assertTrue(
+            Follow.objects.filter(follower=self.follower, author=self.author).exists()
+        )
+        self.assertEqual(
+            Notification.objects.filter(
+                recipient=self.author,
+                verb=Notification.Verb.NEW_FOLLOWER,
+            ).count(),
+            1,
+        )
+        profile = self.client.get(
+            reverse("public_profile", args=[self.author.username])
+        )
+        self.assertContains(profile, "1 follower")
+
+        Post.objects.create(
+            title="A Private Followed Draft",
+            body="Draft text.",
+            author=self.author,
+        )
+        feed = self.client.get(reverse("following"))
+        self.assertContains(feed, "A Followed Post")
+        self.assertNotContains(feed, "A Private Followed Draft")
+
+        unfollowed = self.client.post(url)
+        self.assertRedirects(
+            unfollowed, reverse("public_profile", args=[self.author.username])
+        )
+        self.assertFalse(
+            Follow.objects.filter(follower=self.follower, author=self.author).exists()
+        )
+        self.assertNotContains(self.client.get(reverse("following")), "A Followed Post")
+
+    def test_self_follow_is_rejected_without_self_notification(self):
+        self.client.force_login(self.author)
+        response = self.client.post(
+            reverse("follow-toggle", args=[self.author.username])
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("public_profile", args=[self.author.username]),
+        )
+        self.assertFalse(Follow.objects.filter(follower=self.author).exists())
+        self.assertFalse(
+            Notification.objects.filter(
+                recipient=self.author,
+                actor=self.author,
+            ).exists()
+        )
+
+    def test_notifications_are_private_and_can_be_marked_read(self):
+        notification = create_notification(
+            recipient=self.follower,
+            actor=self.author,
+            verb=Notification.Verb.LIKE_ON_POST,
+            target=self.post,
+        )
+        private_notification = create_notification(
+            recipient=self.other_user,
+            actor=self.author,
+            verb=Notification.Verb.LIKE_ON_POST,
+            target=self.post,
+        )
+        self.client.force_login(self.follower)
+
+        page = self.client.get(reverse("notifications"))
+        self.assertContains(page, "1 unread notification")
+        self.assertContains(page, "like on your post")
+        self.assertEqual(page.context["unread_notification_count"], 1)
+
+        marked = self.client.post(reverse("notification-read", args=[notification.pk]))
+        self.assertRedirects(marked, reverse("notifications"))
+        notification.refresh_from_db()
+        self.assertTrue(notification.read)
+        self.assertEqual(
+            self.client.post(
+                reverse("notification-read", args=[private_notification.pk])
+            ).status_code,
+            404,
+        )
+
+        unread = create_notification(
+            recipient=self.follower,
+            actor=self.author,
+            verb=Notification.Verb.NEW_POST,
+            target=self.post,
+        )
+        marked_all = self.client.post(reverse("notifications-read-all"))
+        self.assertRedirects(marked_all, reverse("notifications"))
+        unread.refresh_from_db()
+        self.assertTrue(unread.read)
+        self.assertContains(self.client.get(reverse("notifications")), "0 unread")
+
+    def test_notification_query_count_stays_constant_as_rows_grow(self):
+        create_notification(
+            recipient=self.follower,
+            actor=self.author,
+            verb=Notification.Verb.NEW_POST,
+            target=self.post,
+        )
+        self.client.force_login(self.follower)
+
+        def notification_query_count():
+            with CaptureQueriesContext(connection) as queries:
+                response = self.client.get(reverse("notifications"))
+            self.assertEqual(response.status_code, 200)
+            return len(queries)
+
+        baseline = notification_query_count()
+        for _ in range(10):
+            create_notification(
+                recipient=self.follower,
+                actor=self.author,
+                verb=Notification.Verb.NEW_POST,
+                target=self.post,
+            )
+        self.assertEqual(notification_query_count(), baseline)
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_email_notifications_require_user_preference_and_skip_self(self):
+        self.author.profile.email_notifications = True
+        self.author.profile.save(update_fields=["email_notifications"])
+
+        create_notification(
+            recipient=self.author,
+            actor=self.follower,
+            verb=Notification.Verb.NEW_FOLLOWER,
+            target=self.follower,
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [self.author.email])
+
+        create_notification(
+            recipient=self.author,
+            actor=self.author,
+            verb=Notification.Verb.NEW_FOLLOWER,
+            target=self.author,
+        )
+        self.assertEqual(len(mail.outbox), 1)

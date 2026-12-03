@@ -3,11 +3,16 @@ from io import StringIO
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
+from django.db import connection
 from django.test import RequestFactory, TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
+from django.urls import reverse
 from django.utils import timezone
 from django.views.defaults import server_error
 
-from .models import Category, Post, Tag
+from accounts.models import Follow, Notification
+
+from .models import Bookmark, Category, Like, Post, Tag
 from .services import estimate_reading_time
 
 
@@ -250,3 +255,165 @@ class SeedDemoCommandTests(TestCase):
         self.assertEqual(Post.objects.count(), 15)
         self.assertEqual(Comment.objects.count(), 4)
         self.assertIn("0 new posts", output.getvalue())
+
+
+class LikeAndBookmarkTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        user_model = get_user_model()
+        cls.author = user_model.objects.create_user(
+            username="interaction-author",
+            password="Secure-test-password-231",
+        )
+        cls.reader = user_model.objects.create_user(
+            username="interaction-reader",
+            password="Secure-test-password-231",
+        )
+        cls.other_reader = user_model.objects.create_user(
+            username="other-reader",
+            password="Secure-test-password-231",
+        )
+        cls.post = Post.objects.create(
+            title="A Post To Save",
+            body="Published post body.",
+            author=cls.author,
+            status=Post.Status.PUBLISHED,
+        )
+        cls.draft = Post.objects.create(
+            title="A Private Post",
+            body="Draft post body.",
+            author=cls.author,
+        )
+
+    def test_like_toggles_for_one_user_and_returns_count(self):
+        url = reverse("posts:like-toggle", args=[self.post.slug])
+        self.assertRedirects(
+            self.client.post(url),
+            f"{reverse('accounts:login')}?next={url}",
+        )
+        self.client.force_login(self.reader)
+
+        liked = self.client.post(url, HTTP_ACCEPT="application/json")
+        unliked = self.client.post(url, HTTP_ACCEPT="application/json")
+
+        self.assertEqual(liked.status_code, 200)
+        self.assertEqual(liked.json(), {"liked": True, "count": 1})
+        self.assertEqual(unliked.json(), {"liked": False, "count": 0})
+        self.assertFalse(Like.objects.filter(user=self.reader, post=self.post).exists())
+        self.assertEqual(
+            self.client.get(url).status_code,
+            405,
+        )
+
+    def test_like_and_bookmark_uniqueness_is_enforced_by_database(self):
+        from django.db import IntegrityError, transaction
+
+        Like.objects.create(user=self.reader, post=self.post)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Like.objects.create(user=self.reader, post=self.post)
+        Bookmark.objects.create(user=self.reader, post=self.post)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Bookmark.objects.create(user=self.reader, post=self.post)
+
+    def test_liking_your_own_post_does_not_create_a_self_notification(self):
+        self.client.force_login(self.author)
+        self.client.post(reverse("posts:like-toggle", args=[self.post.slug]))
+
+        self.assertTrue(Like.objects.filter(user=self.author, post=self.post).exists())
+        self.assertFalse(
+            Notification.objects.filter(
+                recipient=self.author,
+                actor=self.author,
+            ).exists()
+        )
+
+    def test_bookmarks_are_private_toggleable_and_exclude_nonpublic_posts(self):
+        bookmarks_url = reverse("posts:bookmarks")
+        self.assertRedirects(
+            self.client.get(bookmarks_url),
+            f"{reverse('accounts:login')}?next={bookmarks_url}",
+        )
+
+        self.client.force_login(self.reader)
+        bookmark_url = reverse("posts:bookmark-toggle", args=[self.post.slug])
+        added = self.client.post(bookmark_url, HTTP_ACCEPT="application/json")
+        self.assertEqual(added.json(), {"bookmarked": True, "count": 1})
+
+        saved = self.client.get(bookmarks_url)
+        self.assertContains(saved, "A Post To Save")
+        self.assertNotContains(saved, "A Private Post")
+
+        self.client.force_login(self.other_reader)
+        private_to_another_user = self.client.get(bookmarks_url)
+        self.assertNotContains(private_to_another_user, "A Post To Save")
+
+        self.client.force_login(self.reader)
+        removed = self.client.post(bookmark_url, HTTP_ACCEPT="application/json")
+        self.assertEqual(removed.json(), {"bookmarked": False, "count": 0})
+        self.assertFalse(
+            Bookmark.objects.filter(user=self.reader, post=self.post).exists()
+        )
+
+    def test_toggles_reject_drafts_and_support_non_javascript_forms(self):
+        self.client.force_login(self.reader)
+        like_url = reverse("posts:like-toggle", args=[self.draft.slug])
+        bookmark_url = reverse("posts:bookmark-toggle", args=[self.draft.slug])
+        self.assertEqual(self.client.post(like_url).status_code, 404)
+        self.assertEqual(self.client.post(bookmark_url).status_code, 404)
+
+        response = self.client.post(reverse("posts:like-toggle", args=[self.post.slug]))
+        self.assertRedirects(response, self.post.get_absolute_url())
+        self.assertTrue(Like.objects.filter(user=self.reader, post=self.post).exists())
+
+    def test_detail_like_count_queries_stay_constant_as_likes_grow(self):
+        def detail_query_count():
+            with CaptureQueriesContext(connection) as queries:
+                response = self.client.get(self.post.get_absolute_url())
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(
+                response.context["post"].like_count,
+                Like.objects.filter(post=self.post).count(),
+            )
+            return len(queries)
+
+        baseline = detail_query_count()
+        for number in range(10):
+            user = get_user_model().objects.create_user(
+                username=f"liker-{number}",
+                password="Secure-test-password-231",
+            )
+            Like.objects.create(user=user, post=self.post)
+
+        self.assertEqual(detail_query_count(), baseline)
+
+
+class NewPostNotificationTests(TestCase):
+    def test_followers_are_notified_when_a_post_becomes_published(self):
+        user_model = get_user_model()
+        author = user_model.objects.create_user(
+            username="notification-author",
+            password="Secure-test-password-231",
+        )
+        follower = user_model.objects.create_user(
+            username="post-follower",
+            password="Secure-test-password-231",
+        )
+        Follow.objects.create(follower=follower, author=author)
+
+        draft = Post.objects.create(
+            title="A Draft Before Publishing",
+            body="Draft content.",
+            author=author,
+        )
+        self.assertFalse(Notification.objects.filter(recipient=follower).exists())
+
+        draft.status = Post.Status.PUBLISHED
+        draft.save(update_fields=["status"])
+        notification = Notification.objects.get(recipient=follower)
+        self.assertEqual(notification.actor, author)
+        self.assertEqual(notification.verb, Notification.Verb.NEW_POST)
+        self.assertEqual(notification.target, draft)
+
+        draft.body = "Updated after publishing."
+        draft.save(update_fields=["body"])
+        self.assertEqual(Notification.objects.filter(recipient=follower).count(), 1)

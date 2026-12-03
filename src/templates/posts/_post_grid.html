@@ -10,9 +10,10 @@
         <div class="post-card-content">
           <p class="post-meta">
             <span class="chip post-type-label">{{ post.get_post_type_display }}</span>
-            <a href="{% url 'posts:author' post.author.get_username %}">{{ post.author.get_username }}</a>
+            <a href="{% url 'public_profile' post.author.get_username %}">{{ post.author.get_username }}</a>
             <span aria-hidden="true">·</span>
             <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"M j, Y" }}</time>
+            <span aria-label="{{ post.like_count }} likes">♥ {{ post.like_count }}</span>
           </p>
           <h2><a href="{% url 'posts:detail' post.slug %}">{{ post.title }}</a></h2>
           <p class="post-excerpt">{{ post.excerpt|default:post.body|truncatewords:28 }}</p>

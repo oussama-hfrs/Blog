@@ -7,8 +7,10 @@
     <form method="post">
       {% csrf_token %}
       {{ form.website }}
+      {{ form.parent }}
       {% if form.non_field_errors %}<div class="errorlist">{{ form.non_field_errors }}</div>{% endif %}
       {% if form.website.errors %}<div class="errorlist">{{ form.website.errors }}</div>{% endif %}
+      {% if form.parent.errors %}<div class="errorlist">{{ form.parent.errors }}</div>{% endif %}
       <p>
         {{ form.body.label_tag }}
         {{ form.body }}

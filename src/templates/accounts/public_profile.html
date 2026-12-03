@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-heading public-profile">
+    {% if profile.avatar %}
+      <img class="profile-avatar" src="{{ profile.avatar.url }}" alt="">
+    {% endif %}
+    <p class="eyebrow">Writer</p>
+    <h1>{{ author.get_username }}</h1>
+    {% if profile.bio %}<p class="lede">{{ profile.bio }}</p>{% endif %}
+    <p class="muted-copy">
+      Joined {{ author.date_joined|date:"F Y" }}
+      · {{ profile.published_post_count }} published post{{ profile.published_post_count|pluralize }}
+      · {{ follower_count }} follower{{ follower_count|pluralize }}
+    </p>
+    <div class="profile-links">
+      {% if profile.website %}
+        <a href="{{ profile.website }}" rel="nofollow ugc">Website</a>
+      {% endif %}
+      {% for link in profile.social_links %}
+        <a href="{{ link }}" rel="nofollow ugc">{{ link|cut:"https://"|cut:"http://"|truncatechars:40 }}</a>
+      {% endfor %}
+    </div>
+    {% if user == author %}
+      <a class="button button-secondary" href="{% url 'profile_settings' %}">Edit profile</a>
+    {% elif user.is_authenticated %}
+      <form method="post" action="{% url 'follow-toggle' author.get_username %}">
+        {% csrf_token %}
+        <button class="button button-secondary" type="submit">
+          {% if is_following %}Unfollow{% else %}Follow{% endif %}
+        </button>
+      </form>
+    {% else %}
+      <a class="button button-secondary" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">Log in to follow</a>
+    {% endif %}
+  </section>
+
+  <section aria-label="Published posts by {{ author.get_username }}">
+    <h2 class="section-title">Published posts</h2>
+    {% include "posts/_post_grid.html" with posts=posts %}
+  </section>
+{% endblock %}

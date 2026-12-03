@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-heading">
+    <p class="eyebrow">Your community</p>
+    <h1>Following</h1>
+    <p class="lede">The latest published posts from writers you follow.</p>
+  </section>
+  {% if posts %}
+    {% include "posts/_post_grid.html" with posts=posts %}
+  {% else %}
+    <div class="empty-state">
+      <h2>No posts from followed writers yet</h2>
+      <p>Explore author profiles and follow writers to build your feed.</p>
+      <a class="button button-secondary" href="{% url 'posts:home' %}">Explore posts</a>
+    </div>
+  {% endif %}
+{% endblock %}

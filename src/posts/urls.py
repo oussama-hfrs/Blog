@@ -23,6 +23,7 @@ sitemaps = {
 urlpatterns = [
     path("", views.PostListView.as_view(), name="home"),
     path("search/", views.SearchView.as_view(), name="search"),
+    path("bookmarks/", views.BookmarkListView.as_view(), name="bookmarks"),
     path("feed/", LatestPostsFeed(), name="feed"),
     path("robots.txt", robots_txt, name="robots"),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
@@ -43,6 +44,16 @@ urlpatterns = [
         "authors/<str:username>/",
         views.AuthorPostListView.as_view(),
         name="author",
+    ),
+    path(
+        "<slug:slug>/like/",
+        views.LikeToggleView.as_view(),
+        name="like-toggle",
+    ),
+    path(
+        "<slug:slug>/bookmark/",
+        views.BookmarkToggleView.as_view(),
+        name="bookmark-toggle",
     ),
     path("<slug:slug>/", views.PostDetailView.as_view(), name="detail"),
 ]

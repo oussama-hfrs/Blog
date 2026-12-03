@@ -1,10 +1,17 @@
 from django.contrib.auth import get_user_model
-from django.http import Http404
-from django.shortcuts import get_object_or_404
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Prefetch
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, redirect
 from django.utils.html import strip_tags
+from django.views import View
 from django.views.generic import DetailView, ListView
 
-from .models import Category, Post, Tag
+from accounts.models import Notification
+from accounts.services import create_notification
+from comments.models import Comment
+
+from .models import Bookmark, Category, Like, Post, Tag
 from .services import (
     adjacent_published_posts,
     estimate_reading_time,
@@ -70,9 +77,35 @@ class PostDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         rendered_body = render_markdown(self.object.body)
         context["rendered_body"] = rendered_body
-        context["comments"] = self.object.comments.filter(approved=True).select_related(
-            "author"
+        context["comments"] = (
+            self.object.comments.filter(
+                approved=True,
+                hidden=False,
+                parent__isnull=True,
+            )
+            .select_related("author")
+            .prefetch_related(
+                Prefetch(
+                    "replies",
+                    queryset=Comment.objects.filter(
+                        approved=True,
+                        hidden=False,
+                    ).select_related("author"),
+                )
+            )
         )
+        if self.request.user.is_authenticated:
+            context["user_has_liked"] = Like.objects.filter(
+                user=self.request.user,
+                post=self.object,
+            ).exists()
+            context["user_has_bookmarked"] = Bookmark.objects.filter(
+                user=self.request.user,
+                post=self.object,
+            ).exists()
+        else:
+            context["user_has_liked"] = False
+            context["user_has_bookmarked"] = False
         context["reading_time"] = estimate_reading_time(self.object.body)
         context["next_post"], context["previous_post"] = adjacent_published_posts(
             self.object
@@ -91,6 +124,70 @@ class PostDetailView(DetailView):
                 self.object.cover_image.url
             )
         return context
+
+
+class PostRelationToggleView(LoginRequiredMixin, View):
+    relation_model = None
+    result_key = ""
+
+    def post(self, request, slug):
+        post = get_object_or_404(published_posts(), slug=slug)
+        relation, created = self.relation_model.objects.get_or_create(
+            user=request.user,
+            post=post,
+        )
+        if created:
+            self.on_created(request, post)
+        else:
+            relation.delete()
+        active = created
+        if request.headers.get("Accept") == "application/json":
+            return JsonResponse(
+                {
+                    self.result_key: active,
+                    "count": self.count_for(post),
+                }
+            )
+        return redirect(post.get_absolute_url())
+
+    def on_created(self, request, post):
+        return None
+
+    def count_for(self, post):
+        raise NotImplementedError
+
+
+class LikeToggleView(PostRelationToggleView):
+    relation_model = Like
+    result_key = "liked"
+
+    def count_for(self, post):
+        return post.likes.count()
+
+    def on_created(self, request, post):
+        create_notification(
+            recipient=post.author,
+            actor=request.user,
+            verb=Notification.Verb.LIKE_ON_POST,
+            target=post,
+        )
+
+
+class BookmarkToggleView(PostRelationToggleView):
+    relation_model = Bookmark
+    result_key = "bookmarked"
+
+    def count_for(self, post):
+        return Bookmark.objects.filter(post=post).count()
+
+
+class BookmarkListView(LoginRequiredMixin, ListView):
+    template_name = "posts/bookmarks.html"
+    context_object_name = "posts"
+    paginate_by = 10
+
+    def get_queryset(self):
+        return published_posts().filter(bookmarks__user=self.request.user)
 
 
 class CategoryIndexView(ListView):

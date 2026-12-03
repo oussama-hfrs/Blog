@@ -4,7 +4,7 @@ from math import ceil
 
 import bleach
 import markdown
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
@@ -62,6 +62,8 @@ def published_posts():
             status=Post.Status.PUBLISHED,
             published_at__lte=timezone.now(),
         )
+        .annotate(like_count=Count("likes", distinct=True))
+        .order_by("-published_at", "-created_at")
         .select_related("author")
         .prefetch_related("categories", "tags")
     )
