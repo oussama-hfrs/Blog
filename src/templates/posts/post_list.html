@@ -6,5 +6,10 @@
     <h1>{{ page_title|default:"Latest stories" }}</h1>
     <p class="lede">{{ page_description|default:"Thoughtful articles, ideas, and practical guides." }}</p>
   </section>
+  <nav class="post-type-filter" aria-label="Filter posts by type">
+    <a class="{% if not selected_type %}is-selected{% endif %}" href="{% url 'posts:home' %}">All</a>
+    <a class="{% if selected_type == 'article' %}is-selected{% endif %}" href="{% url 'posts:home' %}?type=article">Articles</a>
+    <a class="{% if selected_type == 'story' %}is-selected{% endif %}" href="{% url 'posts:home' %}?type=story">Stories</a>
+  </nav>
   {% include "posts/_post_grid.html" %}
 {% endblock %}

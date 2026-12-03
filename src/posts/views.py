@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils.html import strip_tags
 from django.views.generic import DetailView, ListView
@@ -21,15 +22,39 @@ class PostListView(ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        return published_posts()
+        posts = published_posts()
+        self.selected_type = self.request.GET.get("type", "")
+        if self.selected_type in Post.PostType.values:
+            return posts.filter(post_type=self.selected_type)
+        self.selected_type = ""
+        return posts
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.setdefault("page_title", "Latest stories")
+        context["selected_type"] = getattr(self, "selected_type", "")
         context.setdefault(
             "page_description",
             "Thoughtful articles, ideas, and practical guides.",
         )
+        return context
+
+
+class PostTypeListView(PostListView):
+    def get_queryset(self):
+        self.post_type = self.kwargs["post_type"]
+        if self.post_type not in Post.PostType.values:
+            raise Http404
+        self.selected_type = self.post_type
+        return published_posts().filter(post_type=self.post_type)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        label = dict(Post.PostType.choices)[self.post_type]
+        context["page_title"] = (
+            "Stories" if self.post_type == Post.PostType.STORY else "Articles"
+        )
+        context["page_description"] = f"Published {label.lower()} posts."
         return context
 
 
@@ -138,8 +163,14 @@ class SearchView(PostListView):
     def get_queryset(self):
         self.query = self.request.GET.get("q", "").strip()
         if not self.query:
-            return published_posts().none()
-        return search_posts(self.query)
+            posts = published_posts().none()
+        else:
+            posts = search_posts(self.query)
+        self.selected_type = self.request.GET.get("type", "")
+        if self.selected_type in Post.PostType.values:
+            return posts.filter(post_type=self.selected_type)
+        self.selected_type = ""
+        return posts
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

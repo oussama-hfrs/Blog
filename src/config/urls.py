@@ -20,8 +20,12 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from accounts.views import PostCreateView, PostDashboardView
+
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("submit/", PostCreateView.as_view(submission_mode=True), name="submit_post"),
+    path("my-posts/", PostDashboardView.as_view(), name="my_posts"),
     path("accounts/", include("accounts.urls")),
     path("comments/", include("comments.urls")),
     path("", include("posts.urls")),

@@ -73,6 +73,13 @@ class PublicPostViewTests(TestCase):
             body="This should remain private.",
             author=cls.author,
         )
+        cls.removed = Post.objects.create(
+            title="A Removed Post",
+            body="This should not be public.",
+            author=cls.author,
+            status=Post.Status.REMOVED,
+            removed_reason="Reported",
+        )
 
     def test_home_and_detail_only_show_published_posts(self):
         home = self.client.get("/")
@@ -81,8 +88,27 @@ class PublicPostViewTests(TestCase):
 
         self.assertContains(home, "A Published Story")
         self.assertNotContains(home, "A Private Draft")
+        self.assertNotContains(home, "A Removed Post")
         self.assertContains(detail, "A searchable phrase in the story.")
         self.assertEqual(draft.status_code, 404)
+        self.assertEqual(
+            self.client.get(self.removed.get_absolute_url()).status_code, 404
+        )
+
+    def test_type_page_lists_only_the_requested_type(self):
+        story = Post.objects.create(
+            title="An Actual Story",
+            body="A story body.",
+            author=self.author,
+            post_type=Post.PostType.STORY,
+            status=Post.Status.PUBLISHED,
+        )
+
+        response = self.client.get("/types/story/")
+
+        self.assertContains(response, story.title)
+        self.assertNotContains(response, self.post.title)
+        self.assertEqual(self.client.get("/types/unknown/").status_code, 404)
 
     def test_category_tag_and_author_pages_list_published_posts(self):
         category = self.client.get(f"/categories/{self.category.slug}/")
@@ -103,13 +129,17 @@ class PublicPostViewTests(TestCase):
         self.assertNotContains(draft_results, "A Private Draft")
 
     def test_markdown_output_is_sanitized(self):
-        self.post.body = '<script>alert("unsafe")</script>\n\n**Safe text**'
+        self.post.body = (
+            '<script>alert("unsafe")</script>\n\n**Safe text**\n\n'
+            "[External](https://example.test/)"
+        )
         self.post.save()
 
         response = self.client.get(f"/{self.post.slug}/")
 
         self.assertNotContains(response, "<script>")
         self.assertContains(response, "<strong>Safe text</strong>")
+        self.assertContains(response, 'rel="nofollow ugc"', html=False)
 
     def test_home_query_count_is_constant_as_posts_grow(self):
         with self.assertNumQueries(4):
@@ -175,6 +205,8 @@ class PublicPostViewTests(TestCase):
         self.assertEqual(feed.status_code, 200)
         self.assertContains(feed, "A Published Story")
         self.assertNotContains(feed, "A Private Draft")
+        self.assertNotContains(feed, "A Removed Post")
+        self.assertNotContains(sitemap, self.removed.get_absolute_url())
 
     @override_settings(DEBUG=False)
     def test_custom_404_and_500_templates_render(self):

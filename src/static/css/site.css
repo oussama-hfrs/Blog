@@ -51,6 +51,10 @@ h1, h2, p { margin-top: 0; }
 .page-heading h1, .article-header h1 { margin-bottom: .7rem; font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: 1.08; letter-spacing: -.055em; }
 .lede { color: var(--muted); font-size: 1.12rem; }
 .post-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.post-type-filter { display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem; margin: -1.5rem 0 2.5rem; }
+.post-type-filter a { border: 1px solid var(--line); border-radius: 999px; padding: .4rem .9rem; color: var(--muted); text-decoration: none; }
+.post-type-filter a.is-selected { border-color: var(--accent); background: var(--chip); color: var(--accent-strong); }
+.post-type-label { margin-right: .25rem; }
 .post-card, .taxonomy-card { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
 .post-card-content { padding: 1.5rem; }
 .post-card h2 { margin: .35rem 0 .6rem; font-size: 1.55rem; line-height: 1.2; letter-spacing: -.035em; }
@@ -66,6 +70,8 @@ h1, h2, p { margin-top: 0; }
 .button { display: inline-flex; justify-content: center; border: 1px solid var(--accent); border-radius: 999px; padding: .7rem 1.15rem; background: var(--accent); color: var(--page); font-weight: 700; text-decoration: none; cursor: pointer; }
 .button:hover { background: var(--accent-strong); color: var(--page); }
 .button-secondary { background: transparent; color: var(--accent); }
+.button-small { padding: .45rem .8rem; font-size: .85rem; }
+.nav-write { white-space: nowrap; }
 .search-form { display: flex; gap: .75rem; max-width: 560px; margin: 1.7rem auto; }
 .search-form input { min-width: 0; background: var(--surface); }
 .taxonomy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
@@ -112,6 +118,9 @@ h1, h2, p { margin-top: 0; }
 .form-panel input[type="checkbox"] { width: auto; }
 .form-panel .helptext, .form-panel ul { color: var(--muted); font-size: .85rem; }
 .form-panel .errorlist { color: #b42318; }
+.markdown-preview-panel { margin: 1.5rem 0; border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.25rem; background: var(--page); }
+.markdown-preview-panel h2 { margin-bottom: .75rem; font-size: 1.1rem; }
+.markdown-preview-panel .prose { min-height: 3rem; font-size: 1rem; }
 .form-note { margin: 1.2rem 0 0; color: var(--muted); }
 .button-danger { border-color: #b42318; background: #b42318; color: #fff; }
 .dashboard-list { display: grid; gap: .8rem; }

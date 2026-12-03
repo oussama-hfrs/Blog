@@ -1,9 +1,9 @@
 # Fieldnotes
 
-Fieldnotes is a server-rendered Django blog with Markdown articles, categories,
-tags, account registration and password reset, a member author studio,
-moderated comments, RSS, and a sitemap. It uses SQLite by default and can use
-PostgreSQL through `DATABASE_URL`.
+Fieldnotes is a server-rendered Django blog with Markdown articles and stories,
+categories, tags, account registration and password reset, instant member
+publishing, moderated comments, RSS, and a sitemap. It uses SQLite by default
+and can use PostgreSQL through `DATABASE_URL`.
 
 ## Windows PowerShell setup
 
@@ -51,15 +51,20 @@ cookies, HTTPS redirection, and HSTS; configure HTTPS at the serving layer.
 
 ## Routes
 
-- `/` — paginated published stories; `/search/` searches title and body.
+- `/` — paginated published posts; `?type=article` and `?type=story` filter the
+  home page. `/types/article/` and `/types/story/` list each post type.
+- `/submit/` — logged-in post composer with publish-now and draft actions.
+- `/my-posts/` — the signed-in user's post dashboard.
 - `/categories/`, `/tags/`, `/authors/<username>/` — browse stories.
 - `/accounts/` — signed-in users' story dashboard; registration, login, logout,
-  and password-reset pages are under `/accounts/`.
+  password-reset, and the original author-studio routes are under `/accounts/`.
 - `/feed/`, `/sitemap.xml`, `/robots.txt` — RSS and crawler endpoints.
 - `/admin/` — Django admin for posts, categories, tags, users, and comment
   moderation.
 
-Markdown output is sanitized before rendering. Comments are visible only after
-approval. Any signed-in user can publish and manage their own stories; other
-users can read published stories but cannot edit or delete another author's
-work.
+Markdown output is sanitized before rendering, user links receive
+`rel="nofollow ugc"`, and submissions are limited by account age and recent
+post volume. Drafts are private; only published posts appear in public
+discovery. Comments are visible only after staff approval. Any signed-in user
+can publish and manage their own posts; other users can read published posts
+but cannot edit or delete another author's work.

@@ -2,13 +2,27 @@
 
 {% block content %}
   <section class="form-panel form-panel-wide">
-    <p class="eyebrow">Author studio</p>
-    <h1>{% if object %}Edit story{% else %}Write a story{% endif %}</h1>
-    <form method="post" enctype="multipart/form-data">
+    <p class="eyebrow">{% if submission_mode %}Community publishing{% else %}Author studio{% endif %}</p>
+    <h1>{% if object %}Edit story{% elif submission_mode %}Write a post{% else %}Write a story{% endif %}</h1>
+    <form
+      method="post"
+      enctype="multipart/form-data"
+      {% if submission_mode %}data-post-submission data-bound="{% if form.is_bound %}true{% else %}false{% endif %}"{% endif %}
+    >
       {% csrf_token %}
       {{ form.as_p }}
-      <button class="button" type="submit">Save and preview</button>
-      <a class="button button-secondary" href="{% url 'accounts:dashboard' %}">Cancel</a>
+      {% if submission_mode %}
+        <section class="markdown-preview-panel" aria-live="polite">
+          <h2>Live preview</h2>
+          <div class="prose" data-markdown-preview><p class="muted-copy">Your preview will appear here.</p></div>
+        </section>
+        <button class="button" type="submit" name="action" value="publish">Publish now</button>
+        <button class="button button-secondary" type="submit" name="action" value="draft">Save as draft</button>
+        <a class="button button-secondary" href="{% url 'my_posts' %}">Cancel</a>
+      {% else %}
+        <button class="button" type="submit">Save and preview</button>
+        <a class="button button-secondary" href="{% url 'accounts:dashboard' %}">Cancel</a>
+      {% endif %}
     </form>
   </section>
 {% endblock %}

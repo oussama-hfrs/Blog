@@ -35,13 +35,14 @@
         <a href="{% url 'posts:tag-index' %}">Tags</a>
       </nav>
       <div class="header-actions">
+        <a class="button button-small nav-write" href="{% url 'submit_post' %}">Write</a>
         <form class="nav-search" action="{% url 'posts:search' %}" method="get">
           <label class="visually-hidden" for="nav-search">Search stories</label>
           <input id="nav-search" type="search" name="q" placeholder="Search">
         </form>
         <button class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">◐</button>
         {% if user.is_authenticated %}
-          <a class="nav-account" href="{% url 'accounts:dashboard' %}">My stories</a>
+          <a class="nav-account" href="{% url 'my_posts' %}">My posts</a>
           <a class="nav-account" href="{% url 'accounts:profile' %}">{{ user.get_username }}</a>
           <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}

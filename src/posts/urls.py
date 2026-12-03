@@ -28,6 +28,11 @@ urlpatterns = [
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
     path("categories/", views.CategoryIndexView.as_view(), name="category-index"),
     path(
+        "types/<slug:post_type>/",
+        views.PostTypeListView.as_view(),
+        name="type",
+    ),
+    path(
         "categories/<slug:slug>/",
         views.CategoryPostListView.as_view(),
         name="category",

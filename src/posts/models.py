@@ -1,9 +1,17 @@
+import os
+from uuid import uuid4
+
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 
 from .services import unique_slug
+
+
+def post_cover_upload_to(instance, filename):
+    extension = os.path.splitext(filename)[1].lower()
+    return f"covers/{uuid4().hex}{extension}"
 
 
 class Category(models.Model):
@@ -49,15 +57,25 @@ class Tag(models.Model):
 
 
 class Post(models.Model):
+    class PostType(models.TextChoices):
+        ARTICLE = "article", "Article"
+        STORY = "story", "Story"
+
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft"
         PUBLISHED = "published", "Published"
+        REMOVED = "removed", "Removed"
 
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True, blank=True)
+    post_type = models.CharField(
+        max_length=10,
+        choices=PostType.choices,
+        default=PostType.ARTICLE,
+    )
     body = models.TextField(help_text="Write the post body in Markdown.")
     cover_image = models.ImageField(
-        upload_to="covers/%Y/%m/",
+        upload_to=post_cover_upload_to,
         blank=True,
     )
     excerpt = models.CharField(max_length=300, blank=True)
@@ -66,6 +84,7 @@ class Post(models.Model):
         choices=Status.choices,
         default=Status.DRAFT,
     )
+    removed_reason = models.TextField(blank=True)
     published_at = models.DateTimeField(blank=True, null=True)
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,

@@ -1,3 +1,5 @@
+import re
+from datetime import timedelta
 from math import ceil
 
 import bleach
@@ -37,7 +39,7 @@ ALLOWED_MARKDOWN_TAGS = [
     "ul",
 ]
 ALLOWED_MARKDOWN_ATTRIBUTES = {
-    "a": ["href", "title"],
+    "a": ["href", "rel", "title"],
     "img": ["src", "alt", "title"],
 }
 
@@ -100,6 +102,12 @@ def estimate_reading_time(source, words_per_minute=220):
     return max(1, ceil(word_count / words_per_minute))
 
 
+def _nofollow_ugc(attrs, new=False):
+    if (None, "href") in attrs:
+        attrs[(None, "rel")] = "nofollow ugc"
+    return attrs
+
+
 def render_markdown(source):
     rendered = markdown.markdown(
         source,
@@ -111,4 +119,30 @@ def render_markdown(source):
         attributes=ALLOWED_MARKDOWN_ATTRIBUTES,
         strip=True,
     )
-    return mark_safe(sanitized)
+    linked = bleach.linkify(
+        sanitized,
+        callbacks=[_nofollow_ugc],
+        skip_tags=["code", "pre"],
+    )
+    return mark_safe(linked)
+
+
+def markdown_link_count(source):
+    return len(re.findall(r"<a\b", str(render_markdown(source)), flags=re.IGNORECASE))
+
+
+def submission_rate_limit_message(user, now=None):
+    from .models import Post
+
+    now = now or timezone.now()
+    recent_posts = Post.objects.filter(author=user)
+    if user.date_joined >= now - timedelta(hours=24):
+        if recent_posts.filter(created_at__gte=now - timedelta(days=1)).count() >= 2:
+            return "New accounts can create up to 2 posts per 24 hours. Please try again later."
+        return None
+
+    if recent_posts.filter(created_at__gte=now - timedelta(hours=1)).count() >= 5:
+        return "You can create up to 5 posts per hour. Please try again later."
+    if recent_posts.filter(created_at__gte=now - timedelta(days=1)).count() >= 20:
+        return "You can create up to 20 posts per day. Please try again later."
+    return None

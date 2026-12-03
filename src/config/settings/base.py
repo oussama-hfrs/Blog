@@ -104,3 +104,7 @@ SESSION_COOKIE_HTTPONLY = True
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "accounts:dashboard"
 LOGOUT_REDIRECT_URL = "posts:home"
+REQUIRE_VERIFIED_EMAIL_TO_PUBLISH = env.bool(
+    "REQUIRE_VERIFIED_EMAIL_TO_PUBLISH",
+    default=False,
+)

@@ -1,11 +1,18 @@
+import os
+from datetime import timedelta
+from io import BytesIO
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
+from PIL import Image
 
-from posts.models import Post
+from posts.models import Category, Post
 
 
 class AccountAndAuthorWorkflowTests(TestCase):
@@ -134,7 +141,7 @@ class AccountAndAuthorWorkflowTests(TestCase):
         create = self.client.get(reverse("accounts:post-create"))
 
         self.assertEqual(dashboard.status_code, 200)
-        self.assertContains(dashboard, "My stories")
+        self.assertContains(dashboard, "My posts")
         self.assertEqual(create.status_code, 200)
 
     def test_registered_user_can_create_and_preview_their_own_draft(self):
@@ -222,3 +229,297 @@ class AccountAndAuthorWorkflowTests(TestCase):
 
         self.assertContains(response, "Author&#x27;s Draft")
         self.assertNotContains(response, "Other author&#x27;s story")
+
+
+class InstantSubmissionTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        user_model = get_user_model()
+        cls.author = user_model.objects.create_user(
+            username="submitter",
+            password="Secure-test-password-231",
+        )
+        cls.other_author = user_model.objects.create_user(
+            username="different-author",
+            password="Secure-test-password-231",
+        )
+        cls.category = Category.objects.create(name="Community")
+
+    def submission_data(self, **overrides):
+        data = {
+            "title": "A Community Post",
+            "post_type": Post.PostType.ARTICLE,
+            "category": self.category.pk,
+            "tags": "community, writing",
+            "excerpt": "",
+            "body": "A useful community post with enough detail. " * 4,
+            "website": "",
+            "action": "publish",
+        }
+        data.update(overrides)
+        return data
+
+    @staticmethod
+    def image_upload(image_format, filename=None, size=(2, 2)):
+        file_buffer = BytesIO()
+        Image.new("RGB", size, color="red").save(file_buffer, format=image_format)
+        return SimpleUploadedFile(
+            filename or f"cover.{image_format.lower()}",
+            file_buffer.getvalue(),
+            content_type=f"image/{image_format.lower()}",
+        )
+
+    def test_submit_requires_login_and_returns_to_submit_after_login(self):
+        response = self.client.get(reverse("submit_post"))
+
+        self.assertRedirects(
+            response,
+            f"{reverse('accounts:login')}?next={reverse('submit_post')}",
+        )
+
+    def test_article_and_story_publish_immediately_for_anonymous_readers(self):
+        self.client.force_login(self.author)
+        article_response = self.client.post(
+            reverse("submit_post"),
+            self.submission_data(author=self.other_author.pk),
+        )
+        article = Post.objects.get(title="A Community Post")
+        story_response = self.client.post(
+            reverse("submit_post"),
+            self.submission_data(
+                title="A Community Story",
+                post_type=Post.PostType.STORY,
+            ),
+        )
+        story = Post.objects.get(title="A Community Story")
+
+        self.assertRedirects(article_response, article.get_absolute_url())
+        self.assertRedirects(story_response, story.get_absolute_url())
+        self.assertEqual(article.author, self.author)
+        self.assertEqual(article.status, Post.Status.PUBLISHED)
+        self.assertLessEqual(article.published_at, timezone.now())
+        self.assertEqual(article.excerpt, self.submission_data()["body"].strip())
+        self.assertEqual(list(article.categories.all()), [self.category])
+        self.assertEqual(
+            set(article.tags.values_list("name", flat=True)),
+            {"community", "writing"},
+        )
+        self.assertEqual(story.post_type, Post.PostType.STORY)
+
+        self.client.logout()
+        home = self.client.get(reverse("posts:home"))
+        stories = self.client.get(reverse("posts:home"), {"type": "story"})
+        self.assertContains(home, "A Community Post")
+        self.assertContains(home, "A Community Story")
+        self.assertContains(home, "Article")
+        self.assertContains(home, "Story")
+        self.assertContains(stories, "A Community Story")
+        self.assertNotContains(stories, "A Community Post")
+
+    def test_drafts_are_private_and_action_cannot_set_removed_status(self):
+        self.client.force_login(self.author)
+        response = self.client.post(
+            reverse("submit_post"),
+            self.submission_data(action="draft", status=Post.Status.REMOVED),
+        )
+        draft = Post.objects.get(title="A Community Post")
+
+        self.assertRedirects(
+            response,
+            reverse("accounts:post-preview", args=[draft.pk]),
+        )
+        self.assertEqual(draft.status, Post.Status.DRAFT)
+        self.client.logout()
+        self.assertNotContains(self.client.get("/"), "A Community Post")
+        self.assertEqual(self.client.get(draft.get_absolute_url()).status_code, 404)
+
+    def test_validation_rejects_short_title_body_and_more_than_five_tags(self):
+        self.client.force_login(self.author)
+        invalid_submissions = (
+            ({"title": "Four"}, "title"),
+            ({"title": "T" * 151}, "title"),
+            ({"body": "Too short"}, "body"),
+            ({"tags": "one, two, three, four, five, six"}, "tags"),
+            (
+                {
+                    "body": "A valid opening paragraph. "
+                    + "\n".join(
+                        f"[link {number}](https://example.test/{number})"
+                        for number in range(11)
+                    )
+                },
+                "body",
+            ),
+        )
+        for overrides, field in invalid_submissions:
+            with self.subTest(field=field):
+                response = self.client.post(
+                    reverse("submit_post"),
+                    self.submission_data(**overrides),
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(field, response.context["form"].errors)
+        self.assertEqual(Post.objects.count(), 0)
+
+    def test_honeypot_rejects_submission(self):
+        self.client.force_login(self.author)
+
+        response = self.client.post(
+            reverse("submit_post"),
+            self.submission_data(website="filled by a bot"),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("website", response.context["form"].errors)
+        self.assertEqual(Post.objects.count(), 0)
+
+    @override_settings(REQUIRE_VERIFIED_EMAIL_TO_PUBLISH=True)
+    def test_verified_email_setting_blocks_unverified_publishing(self):
+        self.client.force_login(self.author)
+
+        response = self.client.post(
+            reverse("submit_post"),
+            self.submission_data(),
+        )
+
+        self.assertContains(response, "Verify your email address")
+        self.assertEqual(Post.objects.count(), 0)
+
+    def test_legacy_form_cannot_set_removed_status(self):
+        self.client.force_login(self.author)
+
+        response = self.client.post(
+            reverse("accounts:post-create"),
+            {
+                "title": "A Removed Post",
+                "slug": "",
+                "body": "Body",
+                "excerpt": "",
+                "status": Post.Status.REMOVED,
+                "published_at": "",
+                "categories": [],
+                "tags": [],
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("status", response.context["form"].errors)
+        self.assertFalse(Post.objects.filter(title="A Removed Post").exists())
+
+    def test_cover_image_checks_real_format_and_size_and_uses_random_name(self):
+        self.client.force_login(self.author)
+        gif_named_png = self.image_upload("GIF", filename="cover.png")
+        invalid_format = self.client.post(
+            reverse("submit_post"),
+            self.submission_data(cover_image=gif_named_png),
+        )
+        self.assertEqual(invalid_format.status_code, 200)
+        self.assertIn("cover_image", invalid_format.context["form"].errors)
+
+        large_buffer = BytesIO()
+        large_image = Image.frombytes("RGB", (900, 900), os.urandom(900 * 900 * 3))
+        large_image.save(large_buffer, format="PNG")
+        oversized = SimpleUploadedFile(
+            "cover.png",
+            large_buffer.getvalue(),
+            content_type="image/png",
+        )
+        too_large = self.client.post(
+            reverse("submit_post"),
+            self.submission_data(cover_image=oversized),
+        )
+        self.assertEqual(too_large.status_code, 200)
+        self.assertIn("cover_image", too_large.context["form"].errors)
+
+        valid_image = self.image_upload("PNG", filename="user-controlled.png")
+        published = self.client.post(
+            reverse("submit_post"),
+            self.submission_data(cover_image=valid_image),
+        )
+        post = Post.objects.get(title="A Community Post")
+        self.assertRedirects(published, post.get_absolute_url())
+        self.assertRegex(post.cover_image.name, r"^covers/[0-9a-f]{32}\.png$")
+
+    def test_new_and_existing_account_rate_limits(self):
+        self.client.force_login(self.author)
+        for number in range(2):
+            Post.objects.create(
+                title=f"New account post {number}",
+                body="body",
+                author=self.author,
+            )
+        limited_new = self.client.post(
+            reverse("submit_post"),
+            self.submission_data(title="Third new account post"),
+        )
+        self.assertContains(limited_new, "2 posts per 24 hours")
+
+        old_author = get_user_model().objects.create_user(
+            username="established",
+            password="Secure-test-password-231",
+            date_joined=timezone.now() - timedelta(days=2),
+        )
+        for number in range(5):
+            Post.objects.create(
+                title=f"Hourly post {number}",
+                body="body",
+                author=old_author,
+            )
+        self.client.force_login(old_author)
+        limited_hourly = self.client.post(
+            reverse("submit_post"),
+            self.submission_data(title="Sixth hourly post"),
+        )
+        self.assertContains(limited_hourly, "5 posts per hour")
+
+        daily_author = get_user_model().objects.create_user(
+            username="daily-writer",
+            password="Secure-test-password-231",
+            date_joined=timezone.now() - timedelta(days=2),
+        )
+        for number in range(20):
+            Post.objects.create(
+                title=f"Daily post {number}",
+                body="body",
+                author=daily_author,
+            )
+        Post.objects.filter(author=daily_author).update(
+            created_at=timezone.now() - timedelta(hours=2),
+        )
+        self.client.force_login(daily_author)
+        limited_daily = self.client.post(
+            reverse("submit_post"),
+            self.submission_data(title="Twenty-first daily post"),
+        )
+        self.assertContains(limited_daily, "20 posts per day")
+
+    def test_legacy_post_edit_cannot_unpublish_an_existing_published_post(self):
+        post = Post.objects.create(
+            title="Published before edit",
+            body="Existing body",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+        )
+        published_at = post.published_at
+        self.client.force_login(self.author)
+        response = self.client.post(
+            reverse("accounts:post-edit", args=[post.pk]),
+            {
+                "title": post.title,
+                "slug": post.slug,
+                "body": post.body,
+                "excerpt": "",
+                "status": Post.Status.DRAFT,
+                "published_at": "",
+                "categories": [],
+                "tags": [],
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("accounts:post-preview", args=[post.pk]),
+        )
+        post.refresh_from_db()
+        self.assertEqual(post.status, Post.Status.PUBLISHED)
+        self.assertEqual(post.published_at, published_at)
