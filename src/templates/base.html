@@ -4,9 +4,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="{{ page_description|default:'A thoughtful space for ideas and stories.' }}">
+  <meta name="description" content="{{ page_description|default:'A thoughtful space for ideas and articles.' }}">
   <meta property="og:title" content="{{ page_title|default:'Fieldnotes' }}">
-  <meta property="og:description" content="{{ page_description|default:'A thoughtful space for ideas and stories.' }}">
+  <meta property="og:description" content="{{ page_description|default:'A thoughtful space for ideas and articles.' }}">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   {% if canonical_url %}
     <meta property="og:url" content="{{ canonical_url }}">
@@ -30,14 +30,14 @@
     <div class="shell header-inner">
       <a class="brand" href="{% url 'posts:home' %}">Fieldnotes<span>.</span></a>
       <nav class="main-nav" aria-label="Main navigation">
-        <a href="{% url 'posts:home' %}">Stories</a>
+        <a href="{% url 'posts:home' %}">Articles</a>
         <a href="{% url 'posts:category-index' %}">Categories</a>
         <a href="{% url 'posts:tag-index' %}">Tags</a>
       </nav>
       <div class="header-actions">
         <a class="button button-small nav-write" href="{% url 'submit_post' %}">Write</a>
         <form class="nav-search" action="{% url 'posts:search' %}" method="get">
-          <label class="visually-hidden" for="nav-search">Search stories</label>
+          <label class="visually-hidden" for="nav-search">Search articles</label>
           <input id="nav-search" type="search" name="q" placeholder="Search">
         </form>
         <button class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">◐</button>

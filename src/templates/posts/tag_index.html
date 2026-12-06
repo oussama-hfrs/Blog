@@ -9,7 +9,7 @@
     {% for tag in tags %}
       <a class="chip" href="{% url 'posts:tag' tag.slug %}">{{ tag.name }}</a>
     {% empty %}
-      <p class="empty-state">Tags will appear here as stories are published.</p>
+      <p class="empty-state">Tags will appear here as articles are published.</p>
     {% endfor %}
   </div>
 {% endblock %}

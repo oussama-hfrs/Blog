@@ -3,7 +3,7 @@
 {% block content %}
   <section class="form-panel form-panel-wide">
     <p class="eyebrow">{% if submission_mode %}Community publishing{% else %}Author studio{% endif %}</p>
-    <h1>{% if object %}Edit story{% elif submission_mode %}Write a post{% else %}Write a story{% endif %}</h1>
+    <h1>{% if object %}Edit article{% elif submission_mode %}Write an article{% else %}Write an article{% endif %}</h1>
     <form
       method="post"
       enctype="multipart/form-data"

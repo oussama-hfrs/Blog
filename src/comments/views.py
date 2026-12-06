@@ -192,13 +192,13 @@ class ModerationQueueView(LoginRequiredMixin, UserPassesTestMixin, TemplateView)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        post_type = ContentType.objects.get_for_model(Post)
+        post_content_type = ContentType.objects.get_for_model(Post)
         comment_type = ContentType.objects.get_for_model(Comment)
         reports = list(
             Report.objects.filter(
                 Q(status=Report.Status.OPEN)
                 | Q(
-                    content_type=post_type,
+                    content_type=post_content_type,
                     object_id__in=Post.objects.filter(
                         status=Post.Status.REMOVED,
                     ).values("pk"),
@@ -215,7 +215,7 @@ class ModerationQueueView(LoginRequiredMixin, UserPassesTestMixin, TemplateView)
         post_ids = {
             report.object_id
             for report in reports
-            if report.content_type_id == post_type.pk
+            if report.content_type_id == post_content_type.pk
         }
         comment_ids = {
             report.object_id
@@ -232,7 +232,7 @@ class ModerationQueueView(LoginRequiredMixin, UserPassesTestMixin, TemplateView)
         for report in reports:
             target = (
                 posts.get(report.object_id)
-                if report.content_type_id == post_type.pk
+                if report.content_type_id == post_content_type.pk
                 else comments.get(report.object_id)
             )
             if target:

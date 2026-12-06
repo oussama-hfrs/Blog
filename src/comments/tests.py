@@ -28,13 +28,13 @@ class CommentWorkflowTests(TestCase):
             password="Secure-test-password-231",
         )
         cls.post = Post.objects.create(
-            title="A Published Story",
+            title="A Published Article",
             body="A post body.",
             author=cls.author,
             status=Post.Status.PUBLISHED,
         )
         cls.draft = Post.objects.create(
-            title="A Draft Story",
+            title="A Draft Article",
             body="A private body.",
             author=cls.author,
         )
@@ -486,7 +486,6 @@ class ReportAndModerationTests(TestCase):
             submit_url,
             {
                 "title": "Blocked publication",
-                "post_type": Post.PostType.ARTICLE,
                 "body": "A valid long body. " * 8,
                 "action": "publish",
             },

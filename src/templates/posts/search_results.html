@@ -3,9 +3,9 @@
 {% block content %}
   <section class="page-heading">
     <p class="eyebrow">Find something useful</p>
-    <h1>Search stories</h1>
+    <h1>Search articles</h1>
     <form class="search-form" action="{% url 'posts:search' %}" method="get">
-      <label class="visually-hidden" for="search-query">Search stories</label>
+      <label class="visually-hidden" for="search-query">Search articles</label>
       <input id="search-query" type="search" name="q" value="{{ query }}" placeholder="Try a topic or phrase">
       <button class="button" type="submit">Search</button>
     </form>

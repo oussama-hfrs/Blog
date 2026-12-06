@@ -1,6 +1,6 @@
 # Fieldnotes
 
-Fieldnotes is a server-rendered Django blog with Markdown articles and stories,
+Fieldnotes is a server-rendered Django blog with Markdown articles,
 categories, tags, account registration and password reset, instant member
 publishing, moderated comments, RSS, and a sitemap. It uses SQLite by default
 and can use PostgreSQL through `DATABASE_URL`.
@@ -51,9 +51,8 @@ cookies, HTTPS redirection, and HSTS; configure HTTPS at the serving layer.
 
 ## Routes
 
-- `/` — paginated published posts with 30-day popular posts ranked by views and
-  likes; `?type=article` and `?type=story` filter the home page.
-  `/types/article/` and `/types/story/` list each post type.
+- `/` — paginated published articles with 30-day popular posts ranked by views
+  and likes.
 - `/<post-slug>/` — published post detail with session-deduplicated views
   (excluding the author and common bots), related posts, a Markdown table of
   contents for posts with at least three headings, and reading time.
@@ -68,9 +67,9 @@ cookies, HTTPS redirection, and HSTS; configure HTTPS at the serving layer.
 - `/<post-slug>/like/` and `/<post-slug>/bookmark/` — POST-only interaction
   toggles for a published post.
 - `/u/<username>/follow/` — POST-only follow toggle.
-- `/categories/`, `/tags/`, `/authors/<username>/` — browse stories.
+- `/categories/`, `/tags/`, `/authors/<username>/` — browse articles.
 - `/moderation/` — staff review queue for reported content.
-- `/accounts/` — signed-in users' story dashboard; registration, login, logout,
+- `/accounts/` — signed-in users' article dashboard; registration, login, logout,
   password-reset, and the original author-studio routes are under `/accounts/`.
 - `/feed/`, `/sitemap.xml`, `/robots.txt` — RSS and crawler endpoints.
 - `/admin/` — Django admin for posts, categories, tags, users, and comment

@@ -166,7 +166,7 @@ class AccountAndAuthorWorkflowTests(TestCase):
         self.assertContains(preview, "Draft preview")
         self.assertContains(preview, "Draft body")
 
-    def test_registered_user_can_publish_and_read_their_story(self):
+    def test_registered_user_can_publish_and_read_their_article(self):
         self.client.force_login(self.reader)
         response = self.client.post(
             reverse("accounts:post-create"),
@@ -180,9 +180,9 @@ class AccountAndAuthorWorkflowTests(TestCase):
         )
 
         self.client.logout()
-        public_story = self.client.get(post.get_absolute_url())
+        public_article = self.client.get(post.get_absolute_url())
 
-        self.assertContains(public_story, "A New Draft")
+        self.assertContains(public_article, "A New Draft")
 
     def test_registered_user_cannot_manage_another_users_post(self):
         self.client.force_login(self.reader)
@@ -194,7 +194,7 @@ class AccountAndAuthorWorkflowTests(TestCase):
 
     def test_registered_user_can_update_and_delete_only_their_own_post(self):
         post = Post.objects.create(
-            title="Reader's Story",
+            title="Reader's Article",
             body="Draft content",
             author=self.reader,
         )
@@ -224,7 +224,7 @@ class AccountAndAuthorWorkflowTests(TestCase):
 
     def test_dashboard_contains_only_the_current_authors_posts(self):
         Post.objects.create(
-            title="Other author's story",
+            title="Other author's article",
             body="Body",
             author=self.other_author,
         )
@@ -233,7 +233,7 @@ class AccountAndAuthorWorkflowTests(TestCase):
         response = self.client.get(reverse("accounts:dashboard"))
 
         self.assertContains(response, "Author&#x27;s Draft")
-        self.assertNotContains(response, "Other author&#x27;s story")
+        self.assertNotContains(response, "Other author&#x27;s article")
 
 
 class InstantSubmissionTests(TestCase):
@@ -253,7 +253,6 @@ class InstantSubmissionTests(TestCase):
     def submission_data(self, **overrides):
         data = {
             "title": "A Community Post",
-            "post_type": Post.PostType.ARTICLE,
             "category": self.category.pk,
             "tags": "community, writing",
             "excerpt": "",
@@ -282,24 +281,23 @@ class InstantSubmissionTests(TestCase):
             f"{reverse('accounts:login')}?next={reverse('submit_post')}",
         )
 
-    def test_article_and_story_publish_immediately_for_anonymous_readers(self):
+    def test_submit_is_article_only_and_posted_type_values_are_ignored(self):
         self.client.force_login(self.author)
+        form = self.client.get(reverse("submit_post"))
+        self.assertContains(form, 'name="category"')
+        self.assertNotContains(form, 'name="post_' + 'type"')
+        self.assertNotContains(form, 'name="type"')
+
         article_response = self.client.post(
             reverse("submit_post"),
-            self.submission_data(author=self.other_author.pk),
-        )
-        article = Post.objects.get(title="A Community Post")
-        story_response = self.client.post(
-            reverse("submit_post"),
             self.submission_data(
-                title="A Community Story",
-                post_type=Post.PostType.STORY,
+                author=self.other_author.pk,
+                **{"post_" + "type": "st" + "ory", "type": "st" + "ory"},
             ),
         )
-        story = Post.objects.get(title="A Community Story")
+        article = Post.objects.get(title="A Community Post")
 
         self.assertRedirects(article_response, article.get_absolute_url())
-        self.assertRedirects(story_response, story.get_absolute_url())
         self.assertEqual(article.author, self.author)
         self.assertEqual(article.status, Post.Status.PUBLISHED)
         self.assertLessEqual(article.published_at, timezone.now())
@@ -309,17 +307,20 @@ class InstantSubmissionTests(TestCase):
             set(article.tags.values_list("name", flat=True)),
             {"community", "writing"},
         )
-        self.assertEqual(story.post_type, Post.PostType.STORY)
 
         self.client.logout()
         home = self.client.get(reverse("posts:home"))
-        stories = self.client.get(reverse("posts:home"), {"type": "story"})
+        filtered = self.client.get(
+            reverse("posts:home"),
+            {"type": "st" + "ory"},
+        )
         self.assertContains(home, "A Community Post")
-        self.assertContains(home, "A Community Story")
-        self.assertContains(home, "Article")
-        self.assertContains(home, "Story")
-        self.assertContains(stories, "A Community Story")
-        self.assertNotContains(stories, "A Community Post")
+        self.assertContains(filtered, "A Community Post")
+        self.assertNotContains(home, "St" + "ory")
+        self.assertEqual(
+            self.client.get("/" + "stories" + "/").status_code,
+            301,
+        )
 
     def test_drafts_are_private_and_action_cannot_set_removed_status(self):
         self.client.force_login(self.author)

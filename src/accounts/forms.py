@@ -103,7 +103,7 @@ class SubmissionForm(forms.ModelForm):
 
     class Meta:
         model = Post
-        fields = ("title", "post_type", "excerpt", "body", "cover_image")
+        fields = ("title", "excerpt", "body", "cover_image")
         widgets = {
             "excerpt": forms.Textarea(attrs={"rows": 3}),
             "body": forms.Textarea(

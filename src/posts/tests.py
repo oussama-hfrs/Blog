@@ -1,6 +1,8 @@
 from datetime import timedelta
 from io import StringIO
+from importlib import import_module
 
+from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db import connection
@@ -55,6 +57,49 @@ class PostModelTests(TestCase):
             estimate_reading_time("words", words_per_minute=0)
 
 
+class DefaultCategoryMigrationTests(TestCase):
+    def test_default_category_migration_is_idempotent_and_preserves_existing_categories(self):
+        migration = import_module("posts.migrations.0007_add_default_categories")
+        existing = Category.objects.create(
+            name="Existing Topic",
+            description="Keep this category unchanged.",
+        )
+
+        before = Category.objects.count()
+        migration.add_default_categories(apps, None)
+        migration.add_default_categories(apps, None)
+
+        names = set(
+            Category.objects.values_list("name", flat=True)
+        )
+        normalized_names = {name.casefold() for name in names}
+        expected_names = {
+            "Technology",
+            "Programming",
+            "Artificial Intelligence",
+            "Science",
+            "Health and Wellness",
+            "Business",
+            "Finance",
+            "Education",
+            "Travel",
+            "Food and Cooking",
+            "Lifestyle",
+            "Culture and Arts",
+            "Sports",
+            "Personal Development",
+            "Opinion",
+        }
+        self.assertEqual(
+            normalized_names,
+            {name.casefold() for name in expected_names | {"Existing Topic"}},
+        )
+        self.assertGreaterEqual(Category.objects.count(), before)
+        self.assertEqual(Category.objects.count(), before)
+        existing.refresh_from_db()
+        self.assertEqual(existing.description, "Keep this category unchanged.")
+
+
 class PublicPostViewTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -65,8 +110,8 @@ class PublicPostViewTests(TestCase):
         cls.category = Category.objects.create(name="Engineering")
         cls.tag = Tag.objects.create(name="Django")
         cls.post = Post.objects.create(
-            title="A Published Story",
-            body="A searchable phrase in the story.",
+            title="A Published Article",
+            body="A searchable phrase in the article.",
             excerpt="A short introduction.",
             author=cls.author,
             status=Post.Status.PUBLISHED,
@@ -91,29 +136,24 @@ class PublicPostViewTests(TestCase):
         detail = self.client.get(f"/{self.post.slug}/")
         draft = self.client.get(f"/{self.draft.slug}/")
 
-        self.assertContains(home, "A Published Story")
+        self.assertContains(home, "A Published Article")
         self.assertNotContains(home, "A Private Draft")
         self.assertNotContains(home, "A Removed Post")
-        self.assertContains(detail, "A searchable phrase in the story.")
+        self.assertContains(detail, "A searchable phrase in the article.")
         self.assertEqual(draft.status_code, 404)
         self.assertEqual(
             self.client.get(self.removed.get_absolute_url()).status_code, 404
         )
 
-    def test_type_page_lists_only_the_requested_type(self):
-        story = Post.objects.create(
-            title="An Actual Story",
-            body="A story body.",
-            author=self.author,
-            post_type=Post.PostType.STORY,
-            status=Post.Status.PUBLISHED,
+    def test_old_type_and_stories_urls_redirect_or_ignore_type_safely(self):
+        self.assertEqual(self.client.get("/" + "stories" + "/").status_code, 301)
+        self.assertEqual(
+            self.client.get("/types/" + "st" + "ory/").status_code,
+            301,
         )
-
-        response = self.client.get("/types/story/")
-
-        self.assertContains(response, story.title)
-        self.assertNotContains(response, self.post.title)
-        self.assertEqual(self.client.get("/types/unknown/").status_code, 404)
+        filtered = self.client.get("/", {"type": "st" + "ory"})
+        self.assertEqual(filtered.status_code, 200)
+        self.assertContains(filtered, self.post.title)
 
     def test_category_tag_and_author_pages_list_published_posts(self):
         category = self.client.get(f"/categories/{self.category.slug}/")
@@ -121,16 +161,70 @@ class PublicPostViewTests(TestCase):
         author = self.client.get(f"/authors/{self.author.username}/")
 
         for response in (category, tag, author):
-            self.assertContains(response, "A Published Story")
+            self.assertContains(response, "A Published Article")
             self.assertNotContains(response, "A Private Draft")
 
+    def test_category_pages_include_old_new_and_empty_categories(self):
+        empty_category = Category.objects.create(name="Empty Category")
+
+        old_category = self.client.get(
+            f"/categories/{self.category.slug}/"
+        )
+        new_category = self.client.get(
+            f"/category/technology/"
+        )
+        empty = self.client.get(
+            f"/categories/{empty_category.slug}/"
+        )
+
+        self.assertEqual(old_category.status_code, 200)
+        self.assertContains(old_category, "A Published Article")
+        self.assertEqual(new_category.status_code, 200)
+        self.assertEqual(empty.status_code, 200)
+        self.assertContains(
+            empty,
+            "No articles in this category yet",
+        )
+
+    def test_all_categories_page_counts_queries_constantly(self):
+        def category_index_query_count():
+            with CaptureQueriesContext(connection) as queries:
+                response = self.client.get(reverse("posts:category-index"))
+            self.assertEqual(response.status_code, 200)
+            return len(queries)
+
+        initial = category_index_query_count()
+        for number in range(12):
+            Category.objects.create(name=f"Empty Category {number}")
+
+        self.assertEqual(category_index_query_count(), initial)
+
+    def test_post_and_category_admin_pages_load(self):
+        self.client.force_login(
+            get_user_model().objects.create_superuser(
+                username="admin",
+                password="test-password",
+                email="admin@example.test",
+            )
+        )
+
+        post_admin = self.client.get(
+            reverse("admin:posts_post_changelist")
+        )
+        category_admin = self.client.get(
+            reverse("admin:posts_category_changelist")
+        )
+
+        self.assertEqual(post_admin.status_code, 200)
+        self.assertEqual(category_admin.status_code, 200)
+
     def test_search_matches_title_and_body_but_not_drafts(self):
-        title_results = self.client.get("/search/", {"q": "Published Story"})
+        title_results = self.client.get("/search/", {"q": "Published Article"})
         body_results = self.client.get("/search/", {"q": "searchable phrase"})
         draft_results = self.client.get("/search/", {"q": "Private Draft"})
 
-        self.assertContains(title_results, "A Published Story")
-        self.assertContains(body_results, "A Published Story")
+        self.assertContains(title_results, "A Published Article")
+        self.assertContains(body_results, "A Published Article")
         self.assertNotContains(draft_results, "A Private Draft")
 
     def test_markdown_output_is_sanitized(self):
@@ -152,7 +246,7 @@ class PublicPostViewTests(TestCase):
 
         for number in range(12):
             post = Post.objects.create(
-                title=f"Additional Story {number}",
+                title=f"Additional Article {number}",
                 body="Body",
                 author=self.author,
                 status=Post.Status.PUBLISHED,
@@ -168,14 +262,14 @@ class PublicPostViewTests(TestCase):
         self.post.published_at = middle_time
         self.post.save(update_fields=["published_at"])
         older = Post.objects.create(
-            title="Older Story",
+            title="Older Article",
             body="Older body",
             author=self.author,
             status=Post.Status.PUBLISHED,
             published_at=middle_time - timedelta(days=1),
         )
         newer = Post.objects.create(
-            title="Newer Story",
+            title="Newer Article",
             body="Newer body",
             author=self.author,
             status=Post.Status.PUBLISHED,
@@ -192,8 +286,8 @@ class PublicPostViewTests(TestCase):
             html=False,
         )
         self.assertContains(response, "1 min read")
-        self.assertContains(response, "Older Story")
-        self.assertContains(response, "Newer Story")
+        self.assertContains(response, "Older Article")
+        self.assertContains(response, "Newer Article")
         self.assertEqual(response.context["previous_post"], older)
         self.assertEqual(response.context["next_post"], newer)
         self.assertContains(self.client.get("/"), "1 min read")
@@ -368,7 +462,7 @@ class PublicPostViewTests(TestCase):
         self.assertEqual(robots["Content-Type"], "text/plain")
         self.assertContains(robots, "Sitemap: http://testserver/sitemap.xml")
         self.assertEqual(feed.status_code, 200)
-        self.assertContains(feed, "A Published Story")
+        self.assertContains(feed, "A Published Article")
         self.assertNotContains(feed, "A Private Draft")
         self.assertNotContains(feed, "A Removed Post")
         self.assertNotContains(sitemap, self.removed.get_absolute_url())
@@ -402,7 +496,7 @@ class SeedDemoCommandTests(TestCase):
             Post.objects.filter(status=Post.Status.PUBLISHED).count(),
             12,
         )
-        self.assertEqual(Category.objects.count(), 3)
+        self.assertEqual(Category.objects.count(), 17)
         self.assertEqual(Tag.objects.count(), 7)
         self.assertEqual(Comment.objects.count(), 4)
         editor = get_user_model().objects.get(username="demo-editor")

@@ -9,7 +9,6 @@
         {% endif %}
         <div class="post-card-content">
           <p class="post-meta">
-            <span class="chip post-type-label">{{ post.get_post_type_display }}</span>
             <a href="{% url 'public_profile' post.author.get_username %}">{{ post.author.get_username }}</a>
             <span aria-hidden="true">·</span>
             <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"M j, Y" }}</time>
@@ -31,10 +30,14 @@
   </div>
 {% else %}
   <div class="empty-state">
-    <h2>No stories here yet</h2>
-    <p>Try another search or check back soon.</p>
-    {% if user.is_authenticated %}
-      <a class="button button-secondary" href="{% url 'submit_post' %}">Write the first post</a>
+    {% if category %}
+      <h2>No articles in this category yet</h2>
+    {% else %}
+      <h2>No articles here yet</h2>
+      <p>Try another search or check back soon.</p>
+      {% if user.is_authenticated %}
+        <a class="button button-secondary" href="{% url 'submit_post' %}">Write the first post</a>
+      {% endif %}
     {% endif %}
   </div>
 {% endif %}
@@ -42,13 +45,13 @@
 {% if is_paginated %}
   <nav class="pagination" aria-label="Pagination">
     {% if page_obj.has_previous %}
-      <a class="button button-secondary" href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}{% if request.GET.type %}type={{ request.GET.type|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+      <a class="button button-secondary" href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
     {% else %}
       <span></span>
     {% endif %}
     <span class="page-count">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
     {% if page_obj.has_next %}
-      <a class="button button-secondary" href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}{% if request.GET.type %}type={{ request.GET.type|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+      <a class="button button-secondary" href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
     {% endif %}
   </nav>
 {% endif %}

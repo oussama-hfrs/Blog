@@ -10,7 +10,7 @@
     {% for post in posts %}
       <article class="dashboard-row">
         <div>
-          <p class="post-meta">{{ post.get_post_type_display }} · {{ post.get_status_display }} · Updated {{ post.updated_at|date:"M j, Y" }}</p>
+          <p class="post-meta">{{ post.get_status_display }} · Updated {{ post.updated_at|date:"M j, Y" }}</p>
           <h2>{{ post.title }}</h2>
           {% if post.status == "removed" and post.removed_reason %}
             <p class="muted-copy">Removal reason: {{ post.removed_reason }}</p>

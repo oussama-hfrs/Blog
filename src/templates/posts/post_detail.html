@@ -44,7 +44,7 @@
     </header>
     {% if table_of_contents %}
       <nav class="table-of-contents" aria-label="Table of contents">
-        <h2>In this story</h2>
+        <h2>In this article</h2>
         {{ table_of_contents }}
       </nav>
     {% endif %}
@@ -58,19 +58,19 @@
       </footer>
     {% endif %}
   </article>
-  <nav class="post-navigation" aria-label="More stories">
+  <nav class="post-navigation" aria-label="More articles">
     {% if previous_post %}
-      <a href="{{ previous_post.get_absolute_url }}"><span>Older story</span><strong>{{ previous_post.title }}</strong></a>
+      <a href="{{ previous_post.get_absolute_url }}"><span>Older article</span><strong>{{ previous_post.title }}</strong></a>
     {% else %}
       <span></span>
     {% endif %}
     {% if next_post %}
-      <a class="post-navigation-next" href="{{ next_post.get_absolute_url }}"><span>Newer story</span><strong>{{ next_post.title }}</strong></a>
+      <a class="post-navigation-next" href="{{ next_post.get_absolute_url }}"><span>Newer article</span><strong>{{ next_post.title }}</strong></a>
     {% endif %}
   </nav>
   {% if related_posts %}
     <section class="related-posts" aria-labelledby="related-posts-heading">
-      <h2 id="related-posts-heading">Related stories</h2>
+      <h2 id="related-posts-heading">Related articles</h2>
       {% include "posts/_post_grid.html" with posts=related_posts %}
     </section>
   {% endif %}

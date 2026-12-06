@@ -5,7 +5,7 @@ from .services import published_posts, render_markdown
 
 
 class LatestPostsFeed(Feed):
-    title = "Fieldnotes — Latest stories"
+    title = "Fieldnotes — Latest articles"
     link = "/"
     description = "Thoughtful articles, ideas, and practical guides."
 

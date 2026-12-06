@@ -1,9 +1,10 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import F, Prefetch
+from django.db.models import Count, F, Prefetch, Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.html import strip_tags
+from django.utils import timezone
 from django.views import View
 from django.views.generic import DetailView, ListView
 
@@ -33,17 +34,13 @@ class PostListView(ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        posts = published_posts()
-        self.selected_type = self.request.GET.get("type", "")
-        if self.selected_type in Post.PostType.values:
-            return posts.filter(post_type=self.selected_type)
         self.selected_type = ""
-        return posts
+        return published_posts()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context.setdefault("page_title", "Latest stories")
-        context["selected_type"] = getattr(self, "selected_type", "")
+        context.setdefault("page_title", "Latest articles")
+        context["selected_type"] = ""
         context.setdefault(
             "page_description",
             "Thoughtful articles, ideas, and practical guides.",
@@ -52,27 +49,7 @@ class PostListView(ListView):
             self.request.resolver_match
             and self.request.resolver_match.url_name == "home"
         ):
-            context["popular_posts"] = popular_posts(
-                post_type=self.selected_type or None,
-            )
-        return context
-
-
-class PostTypeListView(PostListView):
-    def get_queryset(self):
-        self.post_type = self.kwargs["post_type"]
-        if self.post_type not in Post.PostType.values:
-            raise Http404
-        self.selected_type = self.post_type
-        return published_posts().filter(post_type=self.post_type)
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        label = dict(Post.PostType.choices)[self.post_type]
-        context["page_title"] = (
-            "Stories" if self.post_type == Post.PostType.STORY else "Articles"
-        )
-        context["page_description"] = f"Published {label.lower()} posts."
+            context["popular_posts"] = popular_posts()
         return context
 
 
@@ -152,7 +129,7 @@ class PostDetailView(DetailView):
         context["page_description"] = (
             self.object.excerpt
             or strip_tags(rendered_body)[:160]
-            or "Read this story on Fieldnotes."
+            or "Read this article on Fieldnotes."
         )
         context["canonical_url"] = self.request.build_absolute_uri(
             self.object.get_absolute_url()
@@ -233,6 +210,18 @@ class CategoryIndexView(ListView):
     template_name = "posts/category_index.html"
     context_object_name = "categories"
 
+    def get_queryset(self):
+        return Category.objects.annotate(
+            article_count=Count(
+                "posts",
+                filter=Q(
+                    posts__status=Post.Status.PUBLISHED,
+                    posts__published_at__lte=timezone.now(),
+                ),
+                distinct=True,
+            )
+        ).order_by("name")
+
 
 class CategoryPostListView(PostListView):
     template_name = "posts/category_posts.html"
@@ -246,7 +235,8 @@ class CategoryPostListView(PostListView):
         context["category"] = self.category
         context["page_title"] = self.category.name
         context["page_description"] = (
-            self.category.description or f"Posts filed under {self.category.name}."
+            self.category.description
+            or f"Articles filed under {self.category.name}."
         )
         return context
 
@@ -285,9 +275,9 @@ class AuthorPostListView(PostListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["author"] = self.author
-        context["page_title"] = f"Stories by {self.author.get_username()}"
+        context["page_title"] = f"Articles by {self.author.get_username()}"
         context["page_description"] = (
-            f"Published stories by {self.author.get_username()}."
+            f"Published articles by {self.author.get_username()}."
         )
         return context
 
@@ -301,9 +291,6 @@ class SearchView(PostListView):
             posts = published_posts().none()
         else:
             posts = search_posts(self.query)
-        self.selected_type = self.request.GET.get("type", "")
-        if self.selected_type in Post.PostType.values:
-            return posts.filter(post_type=self.selected_type)
         self.selected_type = ""
         return posts
 
@@ -313,5 +300,5 @@ class SearchView(PostListView):
         context["page_title"] = (
             f"Search results for {self.query}" if self.query else "Search"
         )
-        context["page_description"] = "Search published stories."
+        context["page_description"] = "Search published articles."
         return context

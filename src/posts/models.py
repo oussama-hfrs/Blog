@@ -57,10 +57,6 @@ class Tag(models.Model):
 
 
 class Post(models.Model):
-    class PostType(models.TextChoices):
-        ARTICLE = "article", "Article"
-        STORY = "story", "Story"
-
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft"
         PUBLISHED = "published", "Published"
@@ -68,11 +64,6 @@ class Post(models.Model):
 
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True, blank=True)
-    post_type = models.CharField(
-        max_length=10,
-        choices=PostType.choices,
-        default=PostType.ARTICLE,
-    )
     body = models.TextField(help_text="Write the post body in Markdown.")
     cover_image = models.ImageField(
         upload_to=post_cover_upload_to,

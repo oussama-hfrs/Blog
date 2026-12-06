@@ -1,4 +1,5 @@
 from django.contrib.sitemaps.views import sitemap
+from django.views.generic import RedirectView
 from django.urls import path
 
 from . import views
@@ -28,11 +29,10 @@ urlpatterns = [
     path("robots.txt", robots_txt, name="robots"),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
     path("categories/", views.CategoryIndexView.as_view(), name="category-index"),
-    path(
-        "types/<slug:post_type>/",
-        views.PostTypeListView.as_view(),
-        name="type",
-    ),
+    path("category/<slug:slug>/", views.CategoryPostListView.as_view(), name="category-alias"),
+    path("types/<slug:type_name>/", RedirectView.as_view(url="/", permanent=True)),
+    path("stories/", RedirectView.as_view(pattern_name="posts:home", permanent=True)),
+    path("articles/", RedirectView.as_view(pattern_name="posts:home", permanent=True)),
     path(
         "categories/<slug:slug>/",
         views.CategoryPostListView.as_view(),

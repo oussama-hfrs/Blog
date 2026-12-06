@@ -79,12 +79,10 @@ def posts_by_author(author):
     return published_posts().filter(author=author)
 
 
-def popular_posts(limit=5, now=None, post_type=None):
+def popular_posts(limit=5, now=None):
 
     now = now or timezone.now()
     posts = published_posts().filter(published_at__gte=now - timedelta(days=30))
-    if post_type:
-        posts = posts.filter(post_type=post_type)
     return posts.annotate(popularity_score=F("view_count") + F("like_count")).order_by(
         "-popularity_score", "-published_at", "-created_at"
     )[:limit]

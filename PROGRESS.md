@@ -2,9 +2,11 @@
 
 ## Status
 
-- Current phase: **Phase 7 — Discovery and reading experience**.
-- Exact stop point: Phase 7 passed its checks and full-suite gate and is being
-  committed; browser smoke tests remain.
+- Current phase: **Final browser smoke and closure**.
+- Exact stop point: Phase 7 is committed. Browser smoke covered registration/
+  login, profile editing and public profile, publishing an article, and seeing it
+  on `/` while logged out. The user then requested stopping the browser/server
+  before like/bookmark, reply, follow, notification, and moderation checks.
 - Phase gates:
   - Phase 1 — **PASSED** (38 passed, 5 subtests; 98.57% coverage at its gate).
   - Phase 2 — **PASSED** (45 passed, 5 subtests; 97.45% coverage).
@@ -21,14 +23,14 @@
   check commands used a temporary test-only `SECRET_KEY`.
 - Step 0 baseline: a baseline test-suite result was **not recorded** in the
   saved session history. Do not infer one from later phase results.
-- No development server or long-running process was started in this work
-  segment. The earlier requested server run was stopped and verified stopped.
+- The local development server used for browser smoke tests was stopped at the
+  user's request; a request to port 8000 confirmed it no longer responds.
 - Existing development database was not reset or backed up. Do not commit
   `.env`, `src/db.sqlite3`, the virtual environment, or media files.
 
 ## Done
 
-- Phase 1: implemented `/submit/`, public article/story filters and discovery,
+- Phase 1: implemented `/submit/`, public article discovery,
   drafts, validation, sanitization, rate limits, preview/autosave, and author
   editing. Main files: `src/accounts/forms.py`, `src/accounts/views.py`,
   `src/posts/services.py`, `src/posts/views.py`, `src/config/urls.py`,
@@ -123,14 +125,17 @@ test files; the schema gap is now resolved by the migration recorded above.
   **72 passed, 5 subtests, 3 warnings, 97.66% coverage**.
 - [x] Commit Phase 7 after its gate passes.
 - [ ] Run end-to-end browser smoke tests at exact local routes: register/login;
-  publish a story and view it logged out at `/`; edit profile and open `/u/<username>/`;
+  publish an article and view it logged out at `/`; edit profile and open `/u/<username>/`;
   like and bookmark a post; open `/bookmarks/`; reply to a comment; follow an
   author and open `/following/`; inspect and mark `/notifications/`; report
   content and inspect `/moderation/` as staff. Also verify the comment still
-  awaits approval.
-- [ ] Confirm final `git status` and migration state. Do not include `.env`,
-  `src/db.sqlite3`, the venv, or media in commits.
-- [ ] Deliver the final report with files/routes, actual test output, smoke
+  awaits approval. Partial smoke passed registration/login, profile editing
+  and display, and publish/logged-out home visibility; remaining checks were
+  stopped at the user's request.
+- [x] Confirm final `git status` and migration state. Worktree was clean and
+  Accounts through `0003` and Posts through `0004` are applied. Do not include
+  `.env`, `src/db.sqlite3`, the venv, or media in commits.
+- [x] Deliver the final report with files/routes, actual test output, smoke
   steps, and any remaining decisions or incomplete items.
 
 ## Decisions and open questions
@@ -141,16 +146,15 @@ test files; the schema gap is now resolved by the migration recorded above.
 - Approved: preserve the existing 5-per-10-minute comment rate limiter.
 - Approved: apply reversible migrations to the development database after
   summarizing the planned migration; no database reset or backup.
-- No unanswered user decision is currently blocking Phase 6.
+- No unanswered user decision is blocking implementation; the remaining smoke
+  checks are incomplete at the user's request to stop the browser/server.
 
 ## Resume instructions
 
-1. Implement Phase 7 view counting, popular/related discovery, Markdown TOC,
-   and reading-time display, adding focused tests.
-2. Verify Phase 7 migrations, checks, and the full suite before its phase
-   commit.
-3. Run browser smoke tests at the listed routes, then confirm final Git and
-   migration state.
+1. If requested, resume browser smoke tests for interactions, notifications,
+   comment moderation, and staff moderation; then verify the comment remains
+   unapproved.
+2. Keep the local server stopped unless asked to run it again.
 
 Continue following the user's autonomy and permission rules: work only in the
 repository; do not install packages, read `.env`, reset/back up the database,

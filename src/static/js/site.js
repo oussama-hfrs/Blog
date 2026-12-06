@@ -62,7 +62,7 @@
 
   const preview = form.querySelector("[data-markdown-preview]");
   const body = form.querySelector("[data-markdown-editor]");
-  const savedFields = ["title", "post_type", "category", "tags", "excerpt", "body"];
+  const savedFields = ["title", "category", "tags", "excerpt", "body"];
   const getField = (name) =>
     name === "body" ? body : form.querySelector(`[name="${name}"]`);
 
