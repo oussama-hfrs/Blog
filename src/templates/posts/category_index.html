@@ -10,9 +10,10 @@
       <a class="taxonomy-card" href="{% url 'posts:category' category.slug %}">
         <h2>{{ category.name }}</h2>
         {% if category.description %}<p>{{ category.description }}</p>{% endif %}
+        <p>{{ category.article_count }} article{{ category.article_count|pluralize }}</p>
       </a>
     {% empty %}
-      <p class="empty-state">Categories will appear here as stories are published.</p>
+      <p class="empty-state">No categories are available yet.</p>
     {% endfor %}
   </div>
 {% endblock %}

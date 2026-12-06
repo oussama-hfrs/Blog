@@ -22,10 +22,7 @@ class CategorySitemap(Sitemap):
     priority = 0.5
 
     def items(self):
-        return Category.objects.filter(
-            posts__status=Post.Status.PUBLISHED,
-            posts__published_at__lte=timezone.now(),
-        ).distinct()
+        return Category.objects.all()
 
 
 class TagSitemap(Sitemap):
