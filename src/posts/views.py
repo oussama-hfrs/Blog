@@ -3,6 +3,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count, F, Prefetch, Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
 from django.utils.html import strip_tags
 from django.utils import timezone
 from django.views import View
@@ -15,6 +16,7 @@ from comments.models import Comment
 from .models import Bookmark, Category, Like, Post, Tag
 from .services import (
     adjacent_published_posts,
+    categories_with_published_article_counts,
     popular_posts,
     posts_by_author,
     published_posts,
@@ -27,7 +29,19 @@ VIEWED_POSTS_SESSION_KEY = "viewed_post_ids"
 BOT_USER_AGENT_MARKERS = ("bot", "crawler", "spider", "slurp")
 
 
-class PostListView(ListView):
+class CategorySidebarMixin:
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["category_sidebar"] = list(categories_with_published_article_counts())
+        context["selected_category_slug"] = getattr(
+            self,
+            "selected_category_slug",
+            "",
+        )
+        return context
+
+
+class PostListView(CategorySidebarMixin, ListView):
     model = Post
     template_name = "posts/post_list.html"
     context_object_name = "posts"
@@ -228,15 +242,19 @@ class CategoryPostListView(PostListView):
 
     def get_queryset(self):
         self.category = get_object_or_404(Category, slug=self.kwargs["slug"])
+        self.selected_category_slug = self.category.slug
         return super().get_queryset().filter(categories=self.category)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["category"] = self.category
-        context["page_title"] = self.category.name
+        context["page_title"] = f"{self.category.name} articles"
         context["page_description"] = (
             self.category.description
             or f"Articles filed under {self.category.name}."
+        )
+        context["canonical_url"] = self.request.build_absolute_uri(
+            reverse("posts:category-alias", kwargs={"slug": self.category.slug})
         )
         return context
 
@@ -287,11 +305,15 @@ class SearchView(PostListView):
 
     def get_queryset(self):
         self.query = self.request.GET.get("q", "").strip()
+        category_slug = self.request.GET.get("category", "").strip()
+        self.selected_category_slug = category_slug
         if not self.query:
             posts = published_posts().none()
         else:
             posts = search_posts(self.query)
-        self.selected_type = ""
+        if category_slug:
+            category = get_object_or_404(Category, slug=category_slug)
+            posts = posts.filter(categories=category)
         return posts
 
     def get_context_data(self, **kwargs):
@@ -301,4 +323,7 @@ class SearchView(PostListView):
             f"Search results for {self.query}" if self.query else "Search"
         )
         context["page_description"] = "Search published articles."
+        context["canonical_url"] = self.request.build_absolute_uri(
+            reverse("posts:search")
+        )
         return context

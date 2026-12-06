@@ -11,5 +11,10 @@
     </form>
     {% if query %}<p class="lede">Results for “{{ query }}”</p>{% endif %}
   </section>
-  {% include "posts/_post_grid.html" %}
+  <div class="article-list-layout">
+    {% include "includes/category_sidebar.html" %}
+    <div class="article-list-main">
+      {% include "posts/_post_grid.html" %}
+    </div>
+  </div>
 {% endblock %}

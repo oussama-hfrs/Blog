@@ -69,6 +69,25 @@ def published_posts():
     )
 
 
+def categories_with_published_article_counts():
+    from .models import Category, Post
+
+    return (
+        Category.objects.annotate(
+            published_article_count=Count(
+                "posts",
+                filter=Q(
+                    posts__status=Post.Status.PUBLISHED,
+                    posts__published_at__lte=timezone.now(),
+                ),
+                distinct=True,
+            )
+        )
+        .filter(published_article_count__gt=0)
+        .order_by("name")
+    )
+
+
 def search_posts(query):
     return published_posts().filter(
         Q(title__icontains=query) | Q(body__icontains=query)

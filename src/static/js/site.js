@@ -16,6 +16,17 @@
     setTheme(theme);
   });
 
+  const categoryFilter = document.querySelector("[data-category-filter]");
+  if (categoryFilter) {
+    categoryFilter.addEventListener("input", () => {
+      const needle = categoryFilter.value.trim().toLocaleLowerCase();
+      document.querySelectorAll("[data-category-name]").forEach((item) => {
+        const name = (item.dataset.categoryName || "").toLocaleLowerCase();
+        item.hidden = needle !== "" && name !== "all" && !name.includes(needle);
+      });
+    });
+  }
+
   document.querySelectorAll("[data-post-relation]").forEach((form) => {
     form.addEventListener("submit", (event) => {
       event.preventDefault();

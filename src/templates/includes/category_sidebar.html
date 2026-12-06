@@ -1,0 +1,45 @@
+<aside class="category-sidebar">
+  <details class="category-filter" open>
+    <summary>Filter by category</summary>
+    <nav aria-label="Categories">
+      <h2>Categories</h2>
+      {% if category_sidebar|length >= 10 %}
+        <label class="visually-hidden" for="category-filter-search">Filter category names</label>
+        <input
+          class="category-filter-search"
+          id="category-filter-search"
+          type="search"
+          placeholder="Filter categories"
+          autocomplete="off"
+          data-category-filter
+        >
+      {% endif %}
+      <ul class="category-filter-list">
+        <li data-category-name="All">
+          {% if request.resolver_match.url_name == "search" and query %}
+            <a href="{% url 'posts:search' %}?q={{ query|urlencode }}"
+              {% if not selected_category_slug %}aria-current="page"{% endif %}>All</a>
+          {% else %}
+            <a href="{% url 'posts:home' %}"
+              {% if not selected_category_slug %}aria-current="page"{% endif %}>All</a>
+          {% endif %}
+        </li>
+        {% for category in category_sidebar %}
+          <li data-category-name="{{ category.name }}">
+            {% if request.resolver_match.url_name == "search" %}
+              <a
+                href="{% url 'posts:search' %}?{% if query %}q={{ query|urlencode }}&amp;{% endif %}category={{ category.slug|urlencode }}"
+                {% if selected_category_slug == category.slug %}aria-current="page"{% endif %}
+              >{{ category.name }} ({{ category.published_article_count }})</a>
+            {% else %}
+              <a
+                href="{% url 'posts:category-alias' category.slug %}"
+                {% if selected_category_slug == category.slug %}aria-current="page"{% endif %}
+              >{{ category.name }} ({{ category.published_article_count }})</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </details>
+</aside>

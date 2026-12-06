@@ -15,7 +15,7 @@ from django.views.defaults import server_error
 from accounts.models import Follow, Notification
 
 from .models import Bookmark, Category, Like, Post, Tag
-from .services import estimate_reading_time
+from .services import categories_with_published_article_counts, estimate_reading_time
 
 
 class PostModelTests(TestCase):
@@ -164,6 +164,233 @@ class PublicPostViewTests(TestCase):
             self.assertContains(response, "A Published Article")
             self.assertNotContains(response, "A Private Draft")
 
+    def test_category_sidebar_renders_on_home_category_and_search_pages(self):
+        home = self.client.get("/")
+        category = self.client.get(
+            f"/category/{self.category.slug}/"
+        )
+        search = self.client.get("/search/", {"q": "Published"})
+
+        for response in (home, category, search):
+            self.assertContains(
+                response,
+                '<nav aria-label="Categories">',
+                html=False,
+            )
+            self.assertContains(response, "Categories")
+            self.assertContains(response, "All")
+
+        self.assertContains(
+            home,
+            f'{self.category.name} ({1})',
+        )
+        self.assertContains(
+            category,
+            'aria-current="page"',
+            html=False,
+        )
+
+    def test_sidebar_counts_published_posts_and_hides_empty_categories(self):
+        empty = Category.objects.create(name="Zero Articles")
+        draft = Post.objects.create(
+            title="Draft in Engineering",
+            body="Draft body",
+            author=self.author,
+        )
+        draft.categories.add(self.category)
+        removed = Post.objects.create(
+            title="Removed from Engineering",
+            body="Removed body",
+            author=self.author,
+            status=Post.Status.REMOVED,
+        )
+        removed.categories.add(self.category)
+
+        response = self.client.get("/")
+
+        self.assertContains(response, f"{self.category.name} (1)")
+        self.assertNotContains(response, empty.name)
+        self.assertContains(response, 'aria-current="page"', html=False)
+        empty_response = self.client.get(
+            f"/category/{empty.slug}/"
+        )
+        self.assertEqual(empty_response.status_code, 200)
+        self.assertContains(
+            empty_response,
+            "No articles in this category yet",
+        )
+
+    def test_sidebar_is_alphabetical_and_all_is_current_on_home(self):
+        Category.objects.create(name="Zebra")
+        Category.objects.create(name="Alpha")
+
+        response = self.client.get("/")
+        names = list(
+            response.context["category_sidebar"]
+        )
+        names = [category.name for category in names]
+
+        self.assertEqual(names, sorted(names))
+        self.assertContains(
+            response,
+            'href="/"',
+            html=False,
+        )
+        self.assertContains(
+            response,
+            'aria-current="page"',
+            html=False,
+        )
+
+    def test_category_filter_shows_matching_articles_and_unknown_slug_404(self):
+        second_category = Category.objects.create(name="Operations")
+        matching = Post.objects.create(
+            title="Operations article",
+            body="Operations body",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+        )
+        matching.categories.add(second_category)
+
+        response = self.client.get(
+            f"/category/{second_category.slug}/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, matching.title)
+        self.assertNotContains(response, self.post.title)
+        self.assertContains(
+            response,
+            f'{second_category.name} (1)',
+        )
+        self.assertContains(
+            response,
+            'aria-current="page"',
+            html=False,
+        )
+        self.assertContains(
+            response,
+            f'<title>{second_category.name} articles · Fieldnotes</title>',
+            html=False,
+        )
+        self.assertContains(
+            response,
+            f'<link rel="canonical" href="http://testserver/category/{second_category.slug}/">',
+            html=False,
+        )
+        self.assertEqual(
+            self.client.get("/category/does-not-exist/").status_code,
+            404,
+        )
+
+    def test_category_pagination_stays_filtered_and_category_links_reset_page(self):
+        for number in range(12):
+            post = Post.objects.create(
+                title=f"Engineering Page Article {number}",
+                body="Body",
+                author=self.author,
+                status=Post.Status.PUBLISHED,
+                published_at=timezone.now() - timedelta(minutes=number),
+            )
+            post.categories.add(self.category)
+
+        first_page = self.client.get(
+            f"/category/{self.category.slug}/"
+        )
+        second_page = self.client.get(
+            f"/category/{self.category.slug}/",
+            {"page": 2},
+        )
+
+        self.assertEqual(first_page.status_code, 200)
+        self.assertEqual(second_page.status_code, 200)
+        self.assertContains(first_page, "Engineering Page Article")
+        self.assertContains(
+            first_page,
+            f'href="/category/{self.category.slug}/"',
+            html=False,
+        )
+        self.assertNotContains(
+            first_page,
+            f"/category/{self.category.slug}/?page=",
+        )
+
+    def test_category_filter_search_preserves_query_and_unknown_category_404(self):
+        response = self.client.get(
+            "/search/",
+            {
+                "q": "Published",
+                "category": self.category.slug,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.post.title)
+        self.assertContains(
+            response,
+            f"category={self.category.slug}",
+            html=False,
+        )
+        self.assertEqual(
+            self.client.get(
+                "/search/",
+                {"q": "Published", "category": "missing"},
+            ).status_code,
+            404,
+        )
+
+    def test_category_sidebar_query_count_is_constant_for_many_categories(self):
+        def sidebar_query_count(category_count):
+            start = Category.objects.count()
+            for number in range(category_count):
+                category = Category.objects.create(
+                    name=f"Sidebar Category {start}-{number}"
+                )
+                post = Post.objects.create(
+                    title=f"Sidebar Post {start}-{number}",
+                    body="Body",
+                    author=self.author,
+                    status=Post.Status.PUBLISHED,
+                )
+                post.categories.add(category)
+
+            with CaptureQueriesContext(connection) as queries:
+                list(categories_with_published_article_counts())
+            return len(queries)
+
+        three_count = sidebar_query_count(3)
+        thirty_count = sidebar_query_count(27)
+
+        self.assertEqual(three_count, 1)
+        self.assertEqual(thirty_count, three_count)
+
+    def test_sidebar_category_names_and_article_titles_are_escaped(self):
+        category = Category.objects.create(
+            name="<script>Topic & Tips</script>"
+        )
+        post = Post.objects.create(
+            title="<b>Article & Notes</b>",
+            body="Body",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+        )
+        post.categories.add(category)
+
+        response = self.client.get("/")
+
+        self.assertNotContains(response, "<script>")
+        self.assertNotContains(response, "<b>Article & Notes</b>")
+        self.assertContains(
+            response,
+            "&lt;script&gt;Topic &amp; Tips&lt;/script&gt;",
+            html=False,
+        )
+        self.assertContains(
+            response,
+            "&lt;b&gt;Article &amp; Notes&lt;/b&gt;",
+            html=False,
+        )
+
     def test_category_pages_include_old_new_and_empty_categories(self):
         empty_category = Category.objects.create(name="Empty Category")
 
@@ -241,7 +468,7 @@ class PublicPostViewTests(TestCase):
         self.assertContains(response, 'rel="nofollow ugc"', html=False)
 
     def test_home_query_count_is_constant_as_posts_grow(self):
-        with self.assertNumQueries(7):
+        with self.assertNumQueries(8):
             self.client.get("/")
 
         for number in range(12):
@@ -254,7 +481,7 @@ class PublicPostViewTests(TestCase):
             post.categories.add(self.category)
             post.tags.add(self.tag)
 
-        with self.assertNumQueries(7):
+        with self.assertNumQueries(8):
             self.client.get("/")
 
     def test_detail_metadata_canonical_and_article_navigation(self):
