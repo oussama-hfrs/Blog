@@ -2,22 +2,25 @@
 
 ## Status
 
-- Current phase: **Phase 6 — Follows and notifications**.
-- Exact stop point: the Follow/Notification models, email preference, services,
-  notification hooks, routes, context processor, templates, and tests were added
-  or edited. The Accounts migration for those new model fields/tables has not
-  been generated. The required full-suite run then failed.
+- Current phase: **Phase 7 — Discovery and reading experience**.
+- Exact stop point: Phase 6 passed its full test and quality gates and is ready
+  for its phase commit. Phase 7 implementation has not started.
 - Phase gates:
   - Phase 1 — **PASSED** (38 passed, 5 subtests; 98.57% coverage at its gate).
   - Phase 2 — **PASSED** (45 passed, 5 subtests; 97.45% coverage).
   - Phase 3 — **PASSED** (49 passed, 5 subtests; 97.60% coverage).
   - Phase 4 — **PASSED** (54 passed, 5 subtests; 97.60% coverage).
   - Phase 5 — **PASSED** (59 passed, 5 subtests; 97.78% coverage).
-  - Phase 6 — **IN PROGRESS**.
+  - Phase 6 — **PASSED** (66 passed, 5 subtests; 97.60% coverage).
   - Phase 7 — **NOT STARTED**.
-- Last test result: `pytest -q` reported **5 failed, 61 errors** in 37.90s;
-  coverage was 24.75%, below the configured 80% threshold. The common error
-  was `OperationalError: no such column: accounts_profile.email_notifications`.
+- Last test result: full suite **66 passed, 5 subtests, 3 warnings** in 62.18s;
+  coverage was 97.60%, above the configured 80% threshold. The initial rerun
+  reproduced the missing `accounts_profile.email_notifications` column error;
+  applying the missing Accounts migration resolved it.
+- Resume verification: the worktree was clean before this task. The project
+  venv's pip reports Django 6.1.3. PowerShell blocked `Activate.ps1` under its
+  execution policy, so the venv executables were invoked directly. Test and
+  check commands used a temporary test-only `SECRET_KEY`.
 - Step 0 baseline: a baseline test-suite result was **not recorded** in the
   saved session history. Do not infer one from later phase results.
 - No development server or long-running process was started in this work
@@ -51,59 +54,53 @@
   `comments.0003_comment_is_deleted_comment_parent` was applied.
 - Existing comment pre-moderation was preserved. The user chose to keep its
   **5 comments per 10 minutes** rate limit rather than switch to 10 per hour.
-- Before the pause, Django 6.1 rejected combining the project's legacy
+- Django 6.1 rejected combining the project's legacy
   `MAILERS` setting with `EMAIL_BACKEND`. The settings were changed to use
   Django's `EMAIL_BACKEND` (console by default; SMTP in production, with the
-  old `MAILER_BACKEND` environment variable retained as a fallback). This
-  adjustment still needs validation.
+  old `MAILER_BACKEND` environment variable retained as a fallback). The dev
+  and production settings both pass Django's system check. Ruff formatting
+  removed the pre-existing trailing blank line in `dev.py`.
+- Phase 6: generated and applied
+  `accounts.0003_profile_email_notifications_follow_notification`. Focused
+  Phase 6 tests passed (30 passed, 36 deselected). Ruff lint, formatting,
+  Django system checks, and `makemigrations --check --dry-run` pass. The full
+  suite passes at 97.60% coverage.
 
-## Unfinished step (where to resume)
+## Previous stop point
 
-- Phase 6 is incomplete. `accounts.models.Profile` now has
-  `email_notifications`; `Follow` and `Notification` models and their
-  constraints/indexes are in the source, but there is no Accounts migration
-  for them yet. The migration graph therefore builds a test database without
-  the `email_notifications` column while the user-creation signal reads the
-  new Profile model.
-- The last suite's 61 setup errors and 5 failures all show the missing
-  `accounts_profile.email_notifications` column as their common underlying
-  database error. This strongly points to the missing Phase 6 migration; rerun
-  after generating it rather than changing/weakening tests.
-- Phase 6 changes are spread across `src/accounts/models.py`,
-  `src/accounts/forms.py`, `src/accounts/views.py`, new
-  `src/accounts/services.py` and `src/accounts/context_processors.py`,
-  `src/accounts/admin.py`, `src/posts/signals.py`, `src/posts/apps.py`,
-  `src/posts/views.py`, `src/comments/services.py`, `src/comments/admin.py`,
-  `src/comments/views.py`, `src/config/settings/base.py`,
-  `src/config/settings/dev.py`, `src/config/settings/prod.py`,
-  `src/config/urls.py`, templates under `src/templates/accounts/`,
-  `src/templates/base.html`, and the account/post/comment tests.
-- No Phase 6 full-suite gate has passed. The full suite must be rerun and any
-  remaining genuine failures fixed after the schema is migrated.
+Phase 6 had stopped at the missing Accounts migration. Its full original
+implementation spans account, post, comment, settings, route, template, and
+test files; the schema gap is now resolved by the migration recorded above.
 
 ## Remaining work (from the stop point to the very end)
 
 - [x] Stop-point test run completed; exact result is recorded above.
 - [x] Record the incomplete state and next actions in this file.
-- [ ] Resume Phase 6 by running `makemigrations --check --dry-run`, then
+- [x] Resume Phase 6 by running `makemigrations --check --dry-run`, then
   generate and inspect an Accounts migration for `Profile.email_notifications`,
   `Follow`, and `Notification` (including the self-follow and unique-follow
-  constraints and notification index).
-- [ ] Before each `migrate`, report the planned migration summary; then apply
+  constraints and notification index). Generated
+  `accounts.0003_profile_email_notifications_follow_notification`; its
+  operations include all of those fields, models, constraints, and index.
+- [x] Before each `migrate`, report the planned migration summary; then apply
   the reversible migration to the existing development database. Do not reset
-  or back up `src/db.sqlite3`.
-- [ ] Validate that Django 6.1 accepts the standard email settings in dev and
+  or back up `src/db.sqlite3`. Applied
+  `accounts.0003_profile_email_notifications_follow_notification`.
+- [x] Validate that Django 6.1 accepts the standard email settings in dev and
   production; remove any leftover blank-line/style issue in
-  `src/config/settings/dev.py` if present.
-- [ ] Run focused Phase 6 tests for follow/unfollow, self-follow rejection,
+  `src/config/settings/dev.py` if present. `manage.py check` passed with both
+  settings modules; no settings style change was needed.
+- [x] Run focused Phase 6 tests for follow/unfollow, self-follow rejection,
   following-feed visibility, post-publish notifications, comment-approval
   notifications, like notifications, moderation remove/restore notifications,
   no self-notifications, email preferences, private/read notification routes,
-  unread counts, and constant notification query counts.
-- [ ] Fix Phase 6 root causes without weakening tests; run Ruff, formatting,
-  Django `check`, and `makemigrations --check --dry-run`.
-- [ ] Run the full suite. Phase 6 passes only when all tests pass and the
-  requested coverage threshold is met; then commit the verified phase.
+  unread counts, and constant notification query counts. Focused run:
+  **30 passed, 36 deselected** (3 Django `EMAIL_BACKEND` deprecation warnings).
+- [x] Fix Phase 6 root causes without weakening tests; run Ruff, formatting,
+  Django `check`, and `makemigrations --check --dry-run`. All checks pass.
+- [x] Run the full suite. Phase 6 passes only when all tests pass and the
+  requested coverage threshold is met; then commit the verified phase. Result:
+  **66 passed, 5 subtests, 3 warnings; 97.60% coverage**.
 - [ ] Implement Phase 7: session-scoped view counts that skip author views and
   simple bot user agents; 30-day popular posts using views/likes; related
   published posts by category/tags excluding the current post and hidden
@@ -139,12 +136,12 @@
 
 ## Resume instructions
 
-1. Inspect `git status`, the current Accounts model/migrations, and the last
-   test output; verify no server/process was left running.
-2. Generate and review the missing Accounts migration, then report its
-   planned changes before migrating.
-3. Rerun focused Phase 6 tests, fix the actual failures, and then run the
-   full suite and checks before declaring the Phase 6 gate passed.
+1. Implement Phase 7 view counting, popular/related discovery, Markdown TOC,
+   and reading-time display, adding focused tests.
+2. Verify Phase 7 migrations, checks, and the full suite before its phase
+   commit.
+3. Run browser smoke tests at the listed routes, then confirm final Git and
+   migration state.
 
 Continue following the user's autonomy and permission rules: work only in the
 repository; do not install packages, read `.env`, reset/back up the database,
