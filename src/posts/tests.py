@@ -147,7 +147,7 @@ class PublicPostViewTests(TestCase):
         self.assertContains(response, 'rel="nofollow ugc"', html=False)
 
     def test_home_query_count_is_constant_as_posts_grow(self):
-        with self.assertNumQueries(4):
+        with self.assertNumQueries(7):
             self.client.get("/")
 
         for number in range(12):
@@ -160,7 +160,7 @@ class PublicPostViewTests(TestCase):
             post.categories.add(self.category)
             post.tags.add(self.tag)
 
-        with self.assertNumQueries(4):
+        with self.assertNumQueries(7):
             self.client.get("/")
 
     def test_detail_metadata_canonical_and_article_navigation(self):
@@ -196,6 +196,166 @@ class PublicPostViewTests(TestCase):
         self.assertContains(response, "Newer Story")
         self.assertEqual(response.context["previous_post"], older)
         self.assertEqual(response.context["next_post"], newer)
+        self.assertContains(self.client.get("/"), "1 min read")
+
+    def test_post_views_are_counted_once_per_session(self):
+        url = self.post.get_absolute_url()
+
+        first_response = self.client.get(url)
+        second_response = self.client.get(url)
+
+        self.post.refresh_from_db()
+        self.assertEqual(first_response.context["post"].view_count, 1)
+        self.assertEqual(second_response.context["post"].view_count, 1)
+        self.assertEqual(self.post.view_count, 1)
+
+    def test_post_views_skip_author_and_common_bots(self):
+        self.client.force_login(self.author)
+        self.client.get(self.post.get_absolute_url())
+        self.client.logout()
+        self.client.get(self.post.get_absolute_url(), HTTP_USER_AGENT="ExampleSpider")
+
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.view_count, 0)
+
+        self.client.get(self.post.get_absolute_url(), HTTP_USER_AGENT="ExampleReader")
+        self.post.refresh_from_db()
+        self.assertEqual(self.post.view_count, 1)
+
+    def test_home_popular_posts_rank_recent_published_views_and_likes(self):
+        now = timezone.now()
+        self.post.published_at = now - timedelta(days=2)
+        self.post.view_count = 4
+        self.post.save(update_fields=["published_at", "view_count"])
+
+        second = Post.objects.create(
+            title="Popular by engagement",
+            body="Body",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+            published_at=now - timedelta(days=1),
+            view_count=1,
+        )
+        reader = get_user_model().objects.create_user(
+            username="popular-reader",
+            password="test-password",
+        )
+        other_reader = get_user_model().objects.create_user(
+            username="popular-reader-two",
+            password="test-password",
+        )
+        Like.objects.create(user=reader, post=second)
+        Like.objects.create(user=other_reader, post=second)
+        old = Post.objects.create(
+            title="Outside the popular window",
+            body="Body",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+            published_at=now - timedelta(days=31),
+            view_count=100,
+        )
+
+        response = self.client.get("/")
+
+        self.assertEqual(
+            list(response.context["popular_posts"]),
+            [self.post, second],
+        )
+        self.assertNotIn(old, response.context["popular_posts"])
+
+    def test_related_posts_rank_shared_categories_and_tags_and_hide_nonpublic(self):
+        now = timezone.now()
+        both = Post.objects.create(
+            title="Shared category and tag",
+            body="Body",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+            published_at=now,
+        )
+        both.categories.add(self.category)
+        both.tags.add(self.tag)
+
+        category_match = Post.objects.create(
+            title="Shared category only",
+            body="Body",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+            published_at=now - timedelta(days=2),
+        )
+        category_match.categories.add(self.category)
+        tag_match = Post.objects.create(
+            title="Shared tag only",
+            body="Body",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+            published_at=now - timedelta(days=1),
+        )
+        tag_match.tags.add(self.tag)
+        removed = Post.objects.create(
+            title="Removed related post",
+            body="Body",
+            author=self.author,
+            status=Post.Status.REMOVED,
+        )
+        removed.categories.add(self.category)
+        draft = Post.objects.create(
+            title="Draft related post", body="Body", author=self.author
+        )
+        draft.tags.add(self.tag)
+
+        response = self.client.get(self.post.get_absolute_url())
+
+        self.assertEqual(
+            list(response.context["related_posts"]),
+            [both, tag_match, category_match],
+        )
+        self.assertNotContains(response, removed.title)
+        self.assertNotContains(response, draft.title)
+
+    def test_related_post_query_count_stays_constant_as_candidates_grow(self):
+        def detail_query_count():
+            with CaptureQueriesContext(connection) as queries:
+                response = self.client.get(self.post.get_absolute_url())
+            self.assertEqual(response.status_code, 200)
+            return len(queries)
+
+        initial_candidate = Post.objects.create(
+            title="Initial related candidate",
+            body="Body",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+        )
+        initial_candidate.categories.add(self.category)
+        self.client.get(self.post.get_absolute_url())
+        baseline = detail_query_count()
+        for number in range(10):
+            candidate = Post.objects.create(
+                title=f"Related candidate {number}",
+                body="Body",
+                author=self.author,
+                status=Post.Status.PUBLISHED,
+            )
+            candidate.categories.add(self.category)
+
+        self.assertEqual(detail_query_count(), baseline)
+
+    def test_table_of_contents_requires_three_headings_and_links_to_anchors(self):
+        self.post.body = "## First heading\n\n## Second heading"
+        self.post.save(update_fields=["body"])
+        short_response = self.client.get(self.post.get_absolute_url())
+        self.assertFalse(short_response.context["table_of_contents"])
+
+        self.post.body = "## First heading\n\n## Second heading\n\n## Third heading"
+        self.post.save(update_fields=["body"])
+        full_response = self.client.get(self.post.get_absolute_url())
+
+        self.assertTrue(full_response.context["table_of_contents"])
+        self.assertContains(full_response, 'href="#first-heading"', html=False)
+        self.assertContains(
+            full_response,
+            '<h2 id="first-heading">First heading</h2>',
+            html=False,
+        )
 
     def test_sitemap_robots_and_rss_only_expose_published_content(self):
         sitemap = self.client.get("/sitemap.xml")
@@ -376,6 +536,7 @@ class LikeAndBookmarkTests(TestCase):
             )
             return len(queries)
 
+        self.client.get(self.post.get_absolute_url())
         baseline = detail_query_count()
         for number in range(10):
             user = get_user_model().objects.create_user(

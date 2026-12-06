@@ -6,7 +6,7 @@ from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 
-from .services import unique_slug
+from .services import estimate_reading_time, unique_slug
 
 
 def post_cover_upload_to(instance, filename):
@@ -84,6 +84,7 @@ class Post(models.Model):
         choices=Status.choices,
         default=Status.DRAFT,
     )
+    view_count = models.PositiveIntegerField(default=0)
     removed_reason = models.TextField(blank=True)
     published_at = models.DateTimeField(blank=True, null=True)
     author = models.ForeignKey(
@@ -116,6 +117,10 @@ class Post(models.Model):
 
     def get_absolute_url(self):
         return reverse("posts:detail", kwargs={"slug": self.slug})
+
+    @property
+    def reading_time(self):
+        return estimate_reading_time(self.body)
 
     def save(self, *args, **kwargs):
         if not self.slug:

@@ -228,6 +228,7 @@ class CommentWorkflowTests(TestCase):
             approved=True,
             parent=root,
         )
+        self.client.get(self.post.get_absolute_url())
         baseline = detail_query_count()
         for number in range(10):
             root = Comment.objects.create(

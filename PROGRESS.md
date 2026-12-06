@@ -3,8 +3,8 @@
 ## Status
 
 - Current phase: **Phase 7 — Discovery and reading experience**.
-- Exact stop point: Phase 6 passed its full test and quality gates and is ready
-  for its phase commit. Phase 7 implementation has not started.
+- Exact stop point: Phase 7 passed its checks and full-suite gate and is being
+  committed; browser smoke tests remain.
 - Phase gates:
   - Phase 1 — **PASSED** (38 passed, 5 subtests; 98.57% coverage at its gate).
   - Phase 2 — **PASSED** (45 passed, 5 subtests; 97.45% coverage).
@@ -12,11 +12,9 @@
   - Phase 4 — **PASSED** (54 passed, 5 subtests; 97.60% coverage).
   - Phase 5 — **PASSED** (59 passed, 5 subtests; 97.78% coverage).
   - Phase 6 — **PASSED** (66 passed, 5 subtests; 97.60% coverage).
-  - Phase 7 — **NOT STARTED**.
-- Last test result: full suite **66 passed, 5 subtests, 3 warnings** in 62.18s;
-  coverage was 97.60%, above the configured 80% threshold. The initial rerun
-  reproduced the missing `accounts_profile.email_notifications` column error;
-  applying the missing Accounts migration resolved it.
+  - Phase 7 — **PASSED** (72 passed, 5 subtests; 97.66% coverage).
+- Last test result: full suite **72 passed, 5 subtests, 3 warnings** in 66.88s;
+  coverage was 97.66%, above the configured 80% threshold.
 - Resume verification: the worktree was clean before this task. The project
   venv's pip reports Django 6.1.3. PowerShell blocked `Activate.ps1` under its
   execution policy, so the venv executables were invoked directly. Test and
@@ -64,7 +62,14 @@
   `accounts.0003_profile_email_notifications_follow_notification`. Focused
   Phase 6 tests passed (30 passed, 36 deselected). Ruff lint, formatting,
   Django system checks, and `makemigrations --check --dry-run` pass. The full
-  suite passes at 97.60% coverage.
+  suite passes at 97.60% coverage. Committed as `c5ac02d`.
+- Phase 7 implementation: added session-deduplicated post views with author and
+  common-bot exclusions; a 30-day popular list ranked by views plus likes;
+  relevance-ranked related published posts; a three-heading Markdown TOC; and
+  reading-time labels on cards and detail pages. Added and applied
+  `posts.0004_post_view_count`. Focused tests pass (**7 passed, 19 deselected**).
+  Ruff lint/format, Django `check`, and `makemigrations --check --dry-run` pass;
+  the full suite passes at 97.66% coverage.
 
 ## Previous stop point
 
@@ -89,7 +94,7 @@ test files; the schema gap is now resolved by the migration recorded above.
 - [x] Validate that Django 6.1 accepts the standard email settings in dev and
   production; remove any leftover blank-line/style issue in
   `src/config/settings/dev.py` if present. `manage.py check` passed with both
-  settings modules; no settings style change was needed.
+  settings modules; no configuration behavior change was needed.
 - [x] Run focused Phase 6 tests for follow/unfollow, self-follow rejection,
   following-feed visibility, post-publish notifications, comment-approval
   notifications, like notifications, moderation remove/restore notifications,
@@ -101,18 +106,22 @@ test files; the schema gap is now resolved by the migration recorded above.
 - [x] Run the full suite. Phase 6 passes only when all tests pass and the
   requested coverage threshold is met; then commit the verified phase. Result:
   **66 passed, 5 subtests, 3 warnings; 97.60% coverage**.
-- [ ] Implement Phase 7: session-scoped view counts that skip author views and
+- [x] Implement Phase 7: session-scoped view counts that skip author views and
   simple bot user agents; 30-day popular posts using views/likes; related
   published posts by category/tags excluding the current post and hidden
   content; a table of contents when rendered Markdown has at least three
-  headings; verify reading-time display on cards and detail pages.
-- [ ] Add Phase 7 tests for session de-duplication, author/bot exclusions,
+  headings; verify reading-time display on cards and detail pages. Applied
+  `posts.0004_post_view_count`; no database reset or backup was performed.
+- [x] Add Phase 7 tests for session de-duplication, author/bot exclusions,
   popular/related filtering and ordering, TOC generation threshold/anchors,
-  reading time, and constant query behavior where applicable.
-- [ ] For Phase 7, run `makemigrations --check --dry-run`; summarize planned
+  reading time, and constant query behavior where applicable. Focused tests:
+  **7 passed, 19 deselected**.
+- [x] For Phase 7, run `makemigrations --check --dry-run`; summarize planned
   migration(s) before applying them. Then run Ruff, formatting, Django checks,
   and the full test suite; fix failures without removing or weakening tests.
-- [ ] Commit Phase 7 after its gate passes.
+  Applied `posts.0004_post_view_count`; final checks pass and the suite reports
+  **72 passed, 5 subtests, 3 warnings, 97.66% coverage**.
+- [x] Commit Phase 7 after its gate passes.
 - [ ] Run end-to-end browser smoke tests at exact local routes: register/login;
   publish a story and view it logged out at `/`; edit profile and open `/u/<username>/`;
   like and bookmark a post; open `/bookmarks/`; reply to a comment; follow an

@@ -11,5 +11,18 @@
     <a class="{% if selected_type == 'article' %}is-selected{% endif %}" href="{% url 'posts:home' %}?type=article">Articles</a>
     <a class="{% if selected_type == 'story' %}is-selected{% endif %}" href="{% url 'posts:home' %}?type=story">Stories</a>
   </nav>
+  {% if popular_posts %}
+    <section class="popular-posts" aria-labelledby="popular-posts-heading">
+      <h2 id="popular-posts-heading">Popular this month</h2>
+      <ol>
+        {% for post in popular_posts %}
+          <li>
+            <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+            <span>{{ post.view_count }} views · {{ post.like_count }} likes</span>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
   {% include "posts/_post_grid.html" %}
 {% endblock %}

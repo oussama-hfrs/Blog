@@ -51,8 +51,12 @@ cookies, HTTPS redirection, and HSTS; configure HTTPS at the serving layer.
 
 ## Routes
 
-- `/` — paginated published posts; `?type=article` and `?type=story` filter the
-  home page. `/types/article/` and `/types/story/` list each post type.
+- `/` — paginated published posts with 30-day popular posts ranked by views and
+  likes; `?type=article` and `?type=story` filter the home page.
+  `/types/article/` and `/types/story/` list each post type.
+- `/<post-slug>/` — published post detail with session-deduplicated views
+  (excluding the author and common bots), related posts, a Markdown table of
+  contents for posts with at least three headings, and reading time.
 - `/submit/` — logged-in post composer with publish-now and draft actions.
 - `/my-posts/` — the signed-in user's post dashboard.
 - `/u/<username>/` — a public author profile and published posts.

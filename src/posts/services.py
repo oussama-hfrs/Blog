@@ -4,7 +4,7 @@ from math import ceil
 
 import bleach
 import markdown
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q
 from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
@@ -79,6 +79,50 @@ def posts_by_author(author):
     return published_posts().filter(author=author)
 
 
+def popular_posts(limit=5, now=None, post_type=None):
+
+    now = now or timezone.now()
+    posts = published_posts().filter(published_at__gte=now - timedelta(days=30))
+    if post_type:
+        posts = posts.filter(post_type=post_type)
+    return posts.annotate(popularity_score=F("view_count") + F("like_count")).order_by(
+        "-popularity_score", "-published_at", "-created_at"
+    )[:limit]
+
+
+def related_published_posts(post, limit=3):
+
+    category_ids = [category.pk for category in post.categories.all()]
+    tag_ids = [tag.pk for tag in post.tags.all()]
+    if not category_ids and not tag_ids:
+        return published_posts().none()
+
+    matches = Q()
+    if category_ids:
+        matches |= Q(categories__pk__in=category_ids)
+    if tag_ids:
+        matches |= Q(tags__pk__in=tag_ids)
+    return (
+        published_posts()
+        .filter(matches)
+        .exclude(pk=post.pk)
+        .annotate(
+            category_matches=Count(
+                "categories",
+                filter=Q(categories__pk__in=category_ids),
+                distinct=True,
+            ),
+            tag_matches=Count(
+                "tags",
+                filter=Q(tags__pk__in=tag_ids),
+                distinct=True,
+            ),
+        )
+        .annotate(relevance=F("category_matches") + F("tag_matches"))
+        .order_by("-relevance", "-published_at", "-created_at")[:limit]
+    )
+
+
 def adjacent_published_posts(post):
     from .models import Post
 
@@ -127,6 +171,48 @@ def render_markdown(source):
         skip_tags=["code", "pre"],
     )
     return mark_safe(linked)
+
+
+def render_markdown_with_toc(source):
+    markdown_parser = markdown.Markdown(
+        extensions=["fenced_code", "sane_lists", "tables", "toc"],
+    )
+    rendered = markdown_parser.convert(source)
+    heading_count = sum(
+        1 + sum(1 for _ in _walk_toc_tokens(item["children"]))
+        for item in markdown_parser.toc_tokens
+    )
+    heading_attributes = {
+        **ALLOWED_MARKDOWN_ATTRIBUTES,
+        **{f"h{level}": ["id"] for level in range(1, 7)},
+    }
+    sanitized_body = bleach.clean(
+        rendered,
+        tags=ALLOWED_MARKDOWN_TAGS,
+        attributes=heading_attributes,
+        strip=True,
+    )
+    linked_body = bleach.linkify(
+        sanitized_body,
+        callbacks=[_nofollow_ugc],
+        skip_tags=["code", "pre"],
+    )
+    if heading_count < 3:
+        return mark_safe(linked_body), ""
+
+    sanitized_toc = bleach.clean(
+        markdown_parser.toc,
+        tags=["div", "ul", "li", "a"],
+        attributes={"a": ["href"]},
+        strip=True,
+    )
+    return mark_safe(linked_body), mark_safe(sanitized_toc)
+
+
+def _walk_toc_tokens(tokens):
+    for token in tokens:
+        yield token
+        yield from _walk_toc_tokens(token["children"])
 
 
 def markdown_link_count(source):

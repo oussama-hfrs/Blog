@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Prefetch
+from django.db.models import F, Prefetch
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.html import strip_tags
@@ -14,12 +14,16 @@ from comments.models import Comment
 from .models import Bookmark, Category, Like, Post, Tag
 from .services import (
     adjacent_published_posts,
-    estimate_reading_time,
+    popular_posts,
     posts_by_author,
     published_posts,
-    render_markdown,
+    related_published_posts,
+    render_markdown_with_toc,
     search_posts,
 )
+
+VIEWED_POSTS_SESSION_KEY = "viewed_post_ids"
+BOT_USER_AGENT_MARKERS = ("bot", "crawler", "spider", "slurp")
 
 
 class PostListView(ListView):
@@ -44,6 +48,13 @@ class PostListView(ListView):
             "page_description",
             "Thoughtful articles, ideas, and practical guides.",
         )
+        if (
+            self.request.resolver_match
+            and self.request.resolver_match.url_name == "home"
+        ):
+            context["popular_posts"] = popular_posts(
+                post_type=self.selected_type or None,
+            )
         return context
 
 
@@ -73,10 +84,37 @@ class PostDetailView(DetailView):
     def get_queryset(self):
         return published_posts()
 
+    def get_object(self, queryset=None):
+        post = super().get_object(queryset)
+        if self._should_count_view(post):
+            Post.objects.filter(pk=post.pk).update(view_count=F("view_count") + 1)
+            post.view_count += 1
+        return post
+
+    def _should_count_view(self, post):
+        user = self.request.user
+        if user.is_authenticated and user.pk == post.author_id:
+            return False
+
+        user_agent = self.request.META.get("HTTP_USER_AGENT", "").lower()
+        if any(marker in user_agent for marker in BOT_USER_AGENT_MARKERS):
+            return False
+
+        viewed_post_ids = self.request.session.get(VIEWED_POSTS_SESSION_KEY, [])
+        if post.pk in viewed_post_ids:
+            return False
+        self.request.session[VIEWED_POSTS_SESSION_KEY] = [
+            *viewed_post_ids,
+            post.pk,
+        ]
+        return True
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        rendered_body = render_markdown(self.object.body)
+        rendered_body, table_of_contents = render_markdown_with_toc(self.object.body)
         context["rendered_body"] = rendered_body
+        context["table_of_contents"] = table_of_contents
+        context["related_posts"] = related_published_posts(self.object)
         context["comments"] = (
             self.object.comments.filter(
                 approved=True,
@@ -106,7 +144,7 @@ class PostDetailView(DetailView):
         else:
             context["user_has_liked"] = False
             context["user_has_bookmarked"] = False
-        context["reading_time"] = estimate_reading_time(self.object.body)
+        context["reading_time"] = self.object.reading_time
         context["next_post"], context["previous_post"] = adjacent_published_posts(
             self.object
         )
