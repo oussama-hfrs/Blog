@@ -190,6 +190,30 @@ class PublicPostViewTests(TestCase):
             html=False,
         )
 
+    def test_home_has_one_category_filter_and_responsive_article_region(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<main id="main"', html=False)
+        self.assertContains(response, '<aside class="category-sidebar">', html=False)
+        self.assertContains(
+            response,
+            '<section class="article-list-main" aria-label="Articles">',
+            html=False,
+        )
+        self.assertEqual(response.content.count(b'<aside class="category-sidebar">'), 1)
+        self.assertEqual(response.content.count(b'<nav aria-label="Categories">'), 1)
+        self.assertContains(
+            response,
+            '<details class="category-filter" open>',
+            html=False,
+        )
+        self.assertContains(
+            response,
+            "<summary>Filter by category</summary>",
+            html=False,
+        )
+
     def test_sidebar_counts_published_posts_and_hides_empty_categories(self):
         empty = Category.objects.create(name="Zero Articles")
         draft = Post.objects.create(
@@ -340,26 +364,28 @@ class PublicPostViewTests(TestCase):
         )
 
     def test_category_sidebar_query_count_is_constant_for_many_categories(self):
-        def sidebar_query_count(category_count):
-            start = Category.objects.count()
-            for number in range(category_count):
+        def add_categories(category_count, start):
+            for number in range(start, start + category_count):
                 category = Category.objects.create(
-                    name=f"Sidebar Category {start}-{number}"
+                    name=f"Sidebar Category {number}"
                 )
                 post = Post.objects.create(
-                    title=f"Sidebar Post {start}-{number}",
+                    title=f"Sidebar Post {number}",
                     body="Body",
                     author=self.author,
                     status=Post.Status.PUBLISHED,
                 )
                 post.categories.add(category)
 
+        def sidebar_query_count():
             with CaptureQueriesContext(connection) as queries:
                 list(categories_with_published_article_counts())
             return len(queries)
 
-        three_count = sidebar_query_count(3)
-        thirty_count = sidebar_query_count(27)
+        add_categories(2, 0)
+        three_count = sidebar_query_count()
+        add_categories(27, 2)
+        thirty_count = sidebar_query_count()
 
         self.assertEqual(three_count, 1)
         self.assertEqual(thirty_count, three_count)
@@ -375,6 +401,13 @@ class PublicPostViewTests(TestCase):
             status=Post.Status.PUBLISHED,
         )
         post.categories.add(category)
+        script_title = Post.objects.create(
+            title="<script>Article title</script>",
+            body="Body",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+        )
+        script_title.categories.add(category)
 
         response = self.client.get("/")
 
@@ -388,6 +421,11 @@ class PublicPostViewTests(TestCase):
         self.assertContains(
             response,
             "&lt;b&gt;Article &amp; Notes&lt;/b&gt;",
+            html=False,
+        )
+        self.assertContains(
+            response,
+            "&lt;script&gt;Article title&lt;/script&gt;",
             html=False,
         )
 
