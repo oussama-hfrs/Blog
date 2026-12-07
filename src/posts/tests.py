@@ -214,6 +214,58 @@ class PublicPostViewTests(TestCase):
             html=False,
         )
 
+    def test_popular_posts_lead_the_sidebar_and_are_removed_from_page_heading(self):
+        response = self.client.get("/")
+        html = response.content.decode()
+
+        layout_index = html.index('class="article-list-layout"')
+        aside_index = html.index('<aside class="category-sidebar">', layout_index)
+        popular_index = html.index('id="popular-posts-heading"', aside_index)
+        filter_index = html.index('class="category-filter"', aside_index)
+
+        self.assertLess(aside_index, popular_index)
+        self.assertLess(popular_index, filter_index)
+        self.assertEqual(html.count('id="popular-posts-heading"'), 1)
+        self.assertNotIn('<section class="popular-posts"', html[:layout_index])
+
+    def test_sidebar_shows_four_top_categories_then_collapsible_remainder(self):
+        expected_top_categories = [
+            Category.objects.create(name=f"Popular {rank}")
+            for rank in range(1, 6)
+        ]
+        for category, article_count in zip(expected_top_categories, (5, 4, 3, 2, 1)):
+            for number in range(article_count):
+                post = Post.objects.create(
+                    title=f"{category.name} article {number}",
+                    body="Body",
+                    author=self.author,
+                    status=Post.Status.PUBLISHED,
+                )
+                post.categories.add(category)
+
+        response = self.client.get("/")
+
+        self.assertEqual(
+            [category.name for category in response.context["popular_categories"]],
+            ["Popular 1", "Popular 2", "Popular 3", "Popular 4"],
+        )
+        self.assertEqual(
+            [category.name for category in response.context["other_categories"]],
+            ["Engineering", "Popular 5"],
+        )
+        self.assertContains(response, "More categories (2)")
+        self.assertContains(response, "Popular 5 (1)")
+        self.assertContains(response, '<details class="category-more">', html=False)
+
+        selected = self.client.get("/category/popular-5/")
+
+        self.assertContains(
+            selected,
+            '<details class="category-more" open>',
+            html=False,
+        )
+        self.assertContains(selected, 'aria-current="page"', html=False)
+
     def test_sidebar_counts_published_posts_and_hides_empty_categories(self):
         empty = Category.objects.create(name="Zero Articles")
         draft = Post.objects.create(

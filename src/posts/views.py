@@ -32,11 +32,31 @@ BOT_USER_AGENT_MARKERS = ("bot", "crawler", "spider", "slurp")
 class CategorySidebarMixin:
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["category_sidebar"] = list(categories_with_published_article_counts())
+        categories = list(categories_with_published_article_counts())
+        popular_categories = sorted(
+            categories,
+            key=lambda category: (
+                -category.published_article_count,
+                category.name.casefold(),
+            ),
+        )[:4]
+        popular_category_ids = {category.pk for category in popular_categories}
+        other_categories = [
+            category
+            for category in categories
+            if category.pk not in popular_category_ids
+        ]
+        context["category_sidebar"] = categories
+        context["popular_categories"] = popular_categories
+        context["other_categories"] = other_categories
         context["selected_category_slug"] = getattr(
             self,
             "selected_category_slug",
             "",
+        )
+        context["selected_category_in_other"] = any(
+            category.slug == context["selected_category_slug"]
+            for category in other_categories
         )
         return context
 

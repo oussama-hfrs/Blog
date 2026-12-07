@@ -1,4 +1,17 @@
 <aside class="category-sidebar">
+  {% if popular_posts %}
+    <section class="category-sidebar-popular" aria-labelledby="popular-posts-heading">
+      <h2 id="popular-posts-heading">Popular this month</h2>
+      <ol>
+        {% for post in popular_posts %}
+          <li>
+            <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+            <span>{{ post.view_count }} views · {{ post.like_count }} likes</span>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
   <details class="category-filter" open>
     <summary>Filter by category</summary>
     <nav aria-label="Categories">
@@ -24,21 +37,21 @@
               {% if not selected_category_slug %}aria-current="page"{% endif %}>All</a>
           {% endif %}
         </li>
-        {% for category in category_sidebar %}
-          <li data-category-name="{{ category.name }}">
-            {% if request.resolver_match.url_name == "search" %}
-              <a
-                href="{% url 'posts:search' %}?{% if query %}q={{ query|urlencode }}&amp;{% endif %}category={{ category.slug|urlencode }}"
-                {% if selected_category_slug == category.slug %}aria-current="page"{% endif %}
-              >{{ category.name }} ({{ category.published_article_count }})</a>
-            {% else %}
-              <a
-                href="{% url 'posts:category-alias' category.slug %}"
-                {% if selected_category_slug == category.slug %}aria-current="page"{% endif %}
-              >{{ category.name }} ({{ category.published_article_count }})</a>
-            {% endif %}
-          </li>
+        {% for category in popular_categories %}
+          {% include "includes/category_filter_item.html" %}
         {% endfor %}
+        {% if other_categories %}
+          <li class="category-more-item">
+            <details class="category-more"{% if selected_category_in_other %} open{% endif %}>
+              <summary>More categories ({{ other_categories|length }})</summary>
+              <ul class="category-filter-list category-filter-list-more">
+                {% for category in other_categories %}
+                  {% include "includes/category_filter_item.html" %}
+                {% endfor %}
+              </ul>
+            </details>
+          </li>
+        {% endif %}
       </ul>
     </nav>
   </details>

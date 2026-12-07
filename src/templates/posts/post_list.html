@@ -6,19 +6,6 @@
     <h1>{{ page_title|default:"Latest articles" }}</h1>
     <p class="lede">{{ page_description|default:"Thoughtful articles, ideas, and practical guides." }}</p>
   </section>
-  {% if popular_posts %}
-    <section class="popular-posts" aria-labelledby="popular-posts-heading">
-      <h2 id="popular-posts-heading">Popular this month</h2>
-      <ol>
-        {% for post in popular_posts %}
-          <li>
-            <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
-            <span>{{ post.view_count }} views · {{ post.like_count }} likes</span>
-          </li>
-        {% endfor %}
-      </ol>
-    </section>
-  {% endif %}
   <div class="article-list-layout">
     {% include "includes/category_sidebar.html" %}
     <section class="article-list-main" aria-label="Articles">
