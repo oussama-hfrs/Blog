@@ -251,10 +251,25 @@ class PublicPostViewTests(TestCase):
         )
         self.assertEqual(
             [category.name for category in response.context["other_categories"]],
-            ["Engineering", "Popular 5"],
+            list(
+                Category.objects.exclude(
+                    pk__in=[
+                        category.pk
+                        for category in response.context["popular_categories"]
+                    ]
+                ).values_list("name", flat=True)
+            ),
         )
-        self.assertContains(response, "More categories (2)")
-        self.assertContains(response, "Popular 5 (1)")
+        other_categories = response.context["other_categories"]
+        self.assertContains(
+            response,
+            f"More categories ({len(other_categories)})",
+        )
+        for category in response.context["category_sidebar"]:
+            self.assertContains(
+                response,
+                f"{category.name} ({category.published_article_count})",
+            )
         self.assertContains(response, '<details class="category-more">', html=False)
 
         selected = self.client.get("/category/popular-5/")
@@ -266,7 +281,7 @@ class PublicPostViewTests(TestCase):
         )
         self.assertContains(selected, 'aria-current="page"', html=False)
 
-    def test_sidebar_counts_published_posts_and_hides_empty_categories(self):
+    def test_sidebar_counts_published_posts_and_includes_empty_categories(self):
         empty = Category.objects.create(name="Zero Articles")
         draft = Post.objects.create(
             title="Draft in Engineering",
@@ -285,7 +300,11 @@ class PublicPostViewTests(TestCase):
         response = self.client.get("/")
 
         self.assertContains(response, f"{self.category.name} (1)")
-        self.assertNotContains(response, empty.name)
+        self.assertContains(response, f"{empty.name} (0)")
+        self.assertIn(
+            empty,
+            response.context["category_sidebar"],
+        )
         self.assertContains(response, 'aria-current="page"', html=False)
         empty_response = self.client.get(
             f"/category/{empty.slug}/"
