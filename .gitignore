@@ -4,7 +4,8 @@
 /Scripts/
 /pyvenv.cfg
 /CACHEDIR.TAG
-/.venv/
+venv/
+.venv/
 
 # Local environment variables and secrets
 .env
@@ -26,3 +27,4 @@ __pycache__/
 .coverage
 htmlcov/
 .ruff_cache/
+*.log
