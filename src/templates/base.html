@@ -14,6 +14,8 @@
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
   {% endif %}
   {% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+  {% if og_image_alt %}<meta property="og:image:alt" content="{{ og_image_alt }}">{% endif %}
+  {% if og_image %}<meta name="twitter:card" content="summary_large_image">{% endif %}
   {% if canonical_url %}
     <link rel="canonical" href="{{ canonical_url }}">
   {% elif request %}

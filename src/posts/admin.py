@@ -23,6 +23,7 @@ class PostAdmin(admin.ModelAdmin):
         "title",
         "author",
         "status",
+        "image_kind",
         "published_at",
         "updated_at",
     )

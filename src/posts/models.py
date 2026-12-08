@@ -36,6 +36,29 @@ class Category(models.Model):
         super().save(*args, **kwargs)
 
 
+class TopicLog(models.Model):
+    topic = models.CharField(max_length=200)
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+    )
+    run_date = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["topic", "run_date"],
+                name="unique_topic_log_topic_date",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.topic} ({self.run_date})"
+
+
 class Tag(models.Model):
     name = models.CharField(max_length=80, unique=True)
     slug = models.SlugField(max_length=100, unique=True, blank=True)
@@ -69,6 +92,29 @@ class Post(models.Model):
         upload_to=post_cover_upload_to,
         blank=True,
     )
+    cover_thumbnail = models.ImageField(
+        upload_to=post_cover_upload_to,
+        blank=True,
+    )
+    image_alt = models.CharField(max_length=300, blank=True)
+    image_credit = models.CharField(max_length=300, blank=True)
+    image_source_url = models.URLField(blank=True)
+    image_license = models.CharField(max_length=300, blank=True)
+    image_source_id = models.CharField(
+        max_length=300,
+        blank=True,
+        null=True,
+        unique=True,
+    )
+    image_kind = models.CharField(
+        max_length=20,
+        choices=[
+            ("stock", "Stock"),
+            ("generated", "Generated"),
+        ],
+        blank=True,
+    )
+    is_auto_generated = models.BooleanField(default=False)
     excerpt = models.CharField(max_length=300, blank=True)
     status = models.CharField(
         max_length=10,

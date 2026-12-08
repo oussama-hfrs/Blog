@@ -26,3 +26,22 @@ class LatestPostsFeed(Feed):
 
     def item_pubdate(self, item):
         return item.published_at
+
+    def item_enclosure_url(self, item):
+        if not item.cover_image:
+            return None
+        url = item.cover_image.url
+        if hasattr(self, "request"):
+            return self.request.build_absolute_uri(url)
+        return url
+
+    def item_enclosure_length(self, item):
+        if not item.cover_image:
+            return 0
+        try:
+            return item.cover_image.size
+        except OSError:
+            return 0
+
+    def item_enclosure_mime_type(self, item):
+        return "image/webp" if item.cover_image else None

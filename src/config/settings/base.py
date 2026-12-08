@@ -111,3 +111,25 @@ REQUIRE_VERIFIED_EMAIL_TO_PUBLISH = env.bool(
     default=False,
 )
 REPORT_AUTO_HIDE_THRESHOLD = env.int("REPORT_AUTO_HIDE_THRESHOLD", default=3)
+
+# Daily article image generation
+DAILY_ARTICLE_IMAGE_MODE = env(
+    "DAILY_ARTICLE_IMAGE_MODE",
+    default="auto",
+)
+DAILY_ARTICLE_IMAGE_MAX_BYTES = env.int(
+    "DAILY_ARTICLE_IMAGE_MAX_BYTES",
+    default=8 * 1024 * 1024,
+)
+DAILY_ARTICLE_IMAGE_ALLOWED_HOSTS = env.list(
+    "DAILY_ARTICLE_IMAGE_ALLOWED_HOSTS",
+    default=["images.unsplash.com", "api.unsplash.com"],
+)
+DAILY_ARTICLE_IMAGE_REQUIRED = env.bool(
+    "DAILY_ARTICLE_IMAGE_REQUIRED",
+    default=False,
+)
+UNSPLASH_ACCESS_KEY = env(
+    "UNSPLASH_ACCESS_KEY",
+    default="",
+)
