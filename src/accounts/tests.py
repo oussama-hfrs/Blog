@@ -1,11 +1,12 @@
 import os
 from datetime import timedelta
-from io import BytesIO
+from io import BytesIO, StringIO
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.db import connection
 from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
@@ -15,8 +16,8 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from PIL import Image
 
-from accounts.models import Follow, Notification
-from accounts.services import create_notification
+from accounts.models import Follow, Notification, Profile
+from accounts.services import create_notification, weekly_digest_unsubscribe_token
 from posts.models import Category, Post, Series
 
 
@@ -675,6 +676,7 @@ class UserProfileTests(TestCase):
                 "website": "https://author.example.test",
                 "social_links": "https://social.example.test/author",
                 "email_notifications": "on",
+                "weekly_digest": "on",
                 "banned_from_publishing": "on",
                 "email_verified": "on",
                 "user": self.other_user.pk,
@@ -690,10 +692,12 @@ class UserProfileTests(TestCase):
             ["https://social.example.test/author"],
         )
         self.assertTrue(self.author.profile.email_notifications)
+        self.assertTrue(self.author.profile.weekly_digest)
         self.assertFalse(self.author.profile.banned_from_publishing)
         self.assertFalse(self.author.profile.email_verified)
         self.assertEqual(self.author.profile.user, self.author)
         self.assertEqual(self.other_user.profile.bio, "")
+        self.assertFalse(self.other_user.profile.weekly_digest)
 
     def test_profile_form_validates_urls_bio_and_real_avatar_type(self):
         self.client.force_login(self.author)
@@ -924,3 +928,123 @@ class FollowAndNotificationTests(TestCase):
             target=self.author,
         )
         self.assertEqual(len(mail.outbox), 1)
+
+
+@override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class WeeklyDigestTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.author = user_model.objects.create_user(
+            username="digest-author",
+            password="Secure-test-password-231",
+        )
+        self.empty_author = user_model.objects.create_user(
+            username="digest-author-without-posts",
+            password="Secure-test-password-231",
+        )
+        self.reader = user_model.objects.create_user(
+            username="digest-reader",
+            password="Secure-test-password-231",
+            email="digest-reader@example.test",
+        )
+        self.empty_reader = user_model.objects.create_user(
+            username="empty-digest-reader",
+            password="Secure-test-password-231",
+            email="empty-reader@example.test",
+        )
+        self.opted_out_reader = user_model.objects.create_user(
+            username="opted-out-reader",
+            password="Secure-test-password-231",
+            email="opted-out@example.test",
+        )
+        Profile.objects.filter(user=self.reader).update(weekly_digest=True)
+        Profile.objects.filter(user=self.empty_reader).update(weekly_digest=True)
+        Follow.objects.create(follower=self.reader, author=self.author)
+        Follow.objects.create(follower=self.empty_reader, author=self.empty_author)
+        Follow.objects.create(follower=self.opted_out_reader, author=self.author)
+        now = timezone.now()
+        Post.objects.create(
+            title="A recent followed article",
+            body="A new post for the digest.",
+            excerpt="Digest excerpt.",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+            published_at=now - timedelta(days=2),
+        )
+        Post.objects.create(
+            title="An old followed article",
+            body="Too old for the digest.",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+            published_at=now - timedelta(days=8),
+        )
+        Post.objects.create(
+            title="A future followed article",
+            body="Not published yet.",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+            published_at=now + timedelta(days=1),
+        )
+
+    @override_settings(SITE_URL="https://fieldnotes.example.test")
+    def test_command_emails_recent_followed_posts_with_text_html_and_unsubscribe(self):
+        Profile.objects.filter(user=self.reader).update(email_notifications=False)
+        output = StringIO()
+
+        call_command("send_weekly_digest", stdout=output)
+
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, [self.reader.email])
+        self.assertIn("A recent followed article", message.body)
+        self.assertNotIn("An old followed article", message.body)
+        self.assertNotIn("A future followed article", message.body)
+        self.assertEqual(len(message.alternatives), 1)
+        html_body, content_type = message.alternatives[0]
+        self.assertEqual(content_type, "text/html")
+        self.assertIn("Digest excerpt.", html_body)
+        unsubscribe_url = "https://fieldnotes.example.test" + reverse(
+            "accounts:digest-unsubscribe",
+            kwargs={
+                "token": weekly_digest_unsubscribe_token(self.reader),
+            },
+        )
+        self.assertIn(unsubscribe_url, message.body)
+        self.assertIn(unsubscribe_url, html_body)
+        self.assertIn("1 email(s) sent", output.getvalue())
+
+    def test_dry_run_reports_only_eligible_opted_in_recipients(self):
+        output = StringIO()
+
+        call_command("send_weekly_digest", "--dry-run", stdout=output)
+
+        self.assertIn(self.reader.email, output.getvalue())
+        self.assertNotIn(self.empty_reader.email, output.getvalue())
+        self.assertNotIn(self.opted_out_reader.email, output.getvalue())
+        self.assertIn("1 eligible recipient(s)", output.getvalue())
+        self.assertEqual(mail.outbox, [])
+
+    def test_signed_unsubscribe_works_anonymously_without_changing_other_email(self):
+        token = weekly_digest_unsubscribe_token(self.reader)
+        url = reverse("accounts:digest-unsubscribe", kwargs={"token": token})
+
+        confirmation = self.client.get(url)
+
+        self.assertEqual(confirmation.status_code, 200)
+        self.assertContains(confirmation, "Confirm to stop receiving")
+        self.reader.profile.refresh_from_db()
+        self.assertTrue(self.reader.profile.weekly_digest)
+
+        response = self.client.post(url)
+
+        self.assertContains(response, "Digest emails turned off")
+        self.reader.profile.refresh_from_db()
+        self.assertFalse(self.reader.profile.weekly_digest)
+        self.assertFalse(self.reader.profile.email_notifications)
+
+    def test_invalid_unsubscribe_signature_is_not_accepted(self):
+        response = self.client.get(
+            reverse("accounts:digest-unsubscribe", kwargs={"token": "invalid"})
+        )
+
+        self.assertEqual(response.status_code, 404)

@@ -27,6 +27,10 @@ class Profile(models.Model):
     website = models.URLField(max_length=200, blank=True)
     social_links = models.JSONField(default=list, blank=True)
     email_notifications = models.BooleanField(default=False)
+    weekly_digest = models.BooleanField(
+        default=False,
+        help_text="Receive a weekly email with new posts from authors you follow.",
+    )
 
     def __str__(self):
         return f"Profile for {self.user}"

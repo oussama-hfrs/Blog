@@ -1,6 +1,11 @@
+from django.conf import settings
+from django.core import signing
 from django.core.mail import send_mail
+from django.urls import reverse
 
 from .models import Notification, Profile
+
+DIGEST_UNSUBSCRIBE_SALT = "accounts.weekly-digest-unsubscribe"
 
 
 def create_notification(*, recipient, actor, verb, target):
@@ -35,6 +40,18 @@ def create_notification(*, recipient, actor, verb, target):
             fail_silently=False,
         )
     return notification
+
+
+def weekly_digest_unsubscribe_token(user):
+    return signing.dumps({"user_id": user.pk}, salt=DIGEST_UNSUBSCRIBE_SALT)
+
+
+def weekly_digest_unsubscribe_url(user):
+    path = reverse(
+        "accounts:digest-unsubscribe",
+        kwargs={"token": weekly_digest_unsubscribe_token(user)},
+    )
+    return f"{settings.SITE_URL}{path}"
 
 
 def notify_approved_comment(comment):

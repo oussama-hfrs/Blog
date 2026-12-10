@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <body>
+    <h1>Your weekly Fieldnotes digest</h1>
+    <p>New articles from authors you follow:</p>
+    <ul>
+      {% for post in posts %}
+        <li>
+          <h2><a href="{{ site_url }}{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+          <p>By {{ post.author.get_username }}</p>
+          <p>{{ post.excerpt|default:post.body|truncatewords:35 }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+    <p><a href="{{ unsubscribe_url }}">Unsubscribe from the weekly digest</a></p>
+  </body>
+</html>

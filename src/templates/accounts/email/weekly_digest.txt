@@ -1,0 +1,11 @@
+Your weekly Fieldnotes digest
+
+New articles from authors you follow:
+{% for post in posts %}
+- {{ post.title }} by {{ post.author.get_username }}
+  {{ site_url }}{{ post.get_absolute_url }}
+  {{ post.excerpt|default:post.body|truncatewords:35 }}
+{% endfor %}
+
+Unsubscribe from the weekly digest:
+{{ unsubscribe_url }}

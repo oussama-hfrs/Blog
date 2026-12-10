@@ -64,6 +64,11 @@ cookies, HTTPS redirection, and HSTS; configure HTTPS at the serving layer.
 - `/bookmarks/` — the signed-in user's saved published posts.
 - `/following/` — the latest posts from authors the signed-in user follows.
 - `/notifications/` — in-app alerts with individual and bulk read actions.
+- `/settings/profile/` — profile, notification-email, and weekly digest preferences.
+- `/accounts/digest/unsubscribe/<signed-token>/` — confirm digest unsubscribe
+  without signing in.
+- `python .\src\manage.py send_weekly_digest [--dry-run]` — send the weekly
+  digest to opted-in members who have new posts from followed authors.
 - `/<post-slug>/like/` and `/<post-slug>/bookmark/` — POST-only interaction
   toggles for a published post.
 - `/u/<username>/follow/` — POST-only follow toggle.
@@ -86,3 +91,21 @@ and remain visible only after staff approval. Signed-in readers can report
 posts and comments; staff can review reports and hide content.
 Any signed-in user can publish and manage their own posts; other users can
 read published posts but cannot edit or delete another author's work.
+
+## Scheduling the weekly digest
+
+Set `SITE_URL` to the public site origin so digest links point to the deployed
+site. Preview eligible recipients with `--dry-run` before scheduling delivery.
+The preference is off by default and separate from notification emails.
+
+On Windows, create a weekly Task Scheduler task (replace both paths):
+
+```powershell
+schtasks /Create /SC WEEKLY /D SUN /ST 09:00 /TN "Fieldnotes weekly digest" /TR '"C:\path\to\blog\Scripts\python.exe" "C:\path\to\blog\src\manage.py" send_weekly_digest' /F
+```
+
+On Linux or macOS, add a cron entry (replace the paths and time as needed):
+
+```cron
+0 9 * * 0 /path/to/venv/bin/python /path/to/project/src/manage.py send_weekly_digest
+```

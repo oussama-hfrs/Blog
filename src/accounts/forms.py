@@ -201,7 +201,13 @@ class ProfileForm(forms.ModelForm):
 
     class Meta:
         model = Profile
-        fields = ("avatar", "bio", "website", "email_notifications")
+        fields = (
+            "avatar",
+            "bio",
+            "website",
+            "email_notifications",
+            "weekly_digest",
+        )
         widgets = {
             "bio": forms.Textarea(attrs={"rows": 4, "maxlength": 300}),
         }

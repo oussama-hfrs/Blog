@@ -12,6 +12,11 @@ urlpatterns = [
     path("login/", views.BlogLoginView.as_view(), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
     path(
+        "digest/unsubscribe/<str:token>/",
+        views.WeeklyDigestUnsubscribeView.as_view(),
+        name="digest-unsubscribe",
+    ),
+    path(
         "password-reset/",
         views.BlogPasswordResetView.as_view(),
         name="password-reset",

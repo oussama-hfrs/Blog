@@ -9,9 +9,11 @@ from django.contrib.auth.views import (
     PasswordResetDoneView,
     PasswordResetView,
 )
+from django.core import signing
 from django.db import transaction
 from django.db.models import Count, Q
-from django.shortcuts import get_object_or_404, redirect
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views import View
@@ -40,7 +42,7 @@ from .forms import (
     SubmissionForm,
 )
 from .models import Follow, Notification, Profile
-from .services import create_notification
+from .services import DIGEST_UNSUBSCRIBE_SALT, create_notification
 
 
 class RegisterView(CreateView):
@@ -351,6 +353,43 @@ class NotificationMarkAllReadView(LoginRequiredMixin, View):
         ).update(read=True)
         messages.success(request, "All notifications have been marked as read.")
         return redirect("notifications")
+
+
+class WeeklyDigestUnsubscribeView(View):
+    def get_user(self, token):
+        try:
+            data = signing.loads(
+                token,
+                salt=DIGEST_UNSUBSCRIBE_SALT,
+            )
+        except signing.BadSignature:
+            raise Http404 from None
+
+        if not isinstance(data, dict):
+            raise Http404
+        user = get_user_model().objects.filter(pk=data.get("user_id")).first()
+        if user is None:
+            raise Http404
+        return user
+
+    def get(self, request, token):
+        self.get_user(token)
+        return render(
+            request,
+            "accounts/digest_unsubscribe.html",
+            {"token": token, "unsubscribed": False},
+        )
+
+    def post(self, request, token):
+        user = self.get_user(token)
+        profile, _ = Profile.objects.get_or_create(user=user)
+        profile.weekly_digest = False
+        profile.save(update_fields=["weekly_digest"])
+        return render(
+            request,
+            "accounts/digest_unsubscribe.html",
+            {"token": token, "unsubscribed": True},
+        )
 
 
 class BlogLoginView(LoginView):
