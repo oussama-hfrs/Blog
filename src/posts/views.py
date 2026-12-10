@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Count, F, Prefetch, Q
+from django.db.models import Count, Prefetch, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
@@ -21,6 +21,7 @@ from .services import (
     posts_by_author,
     published_posts,
     published_series,
+    record_post_view,
     related_published_posts,
     render_markdown_with_toc,
     search_posts,
@@ -99,8 +100,7 @@ class PostDetailView(DetailView):
     def get_object(self, queryset=None):
         post = super().get_object(queryset)
         if self._should_count_view(post):
-            Post.objects.filter(pk=post.pk).update(view_count=F("view_count") + 1)
-            post.view_count += 1
+            record_post_view(post)
         return post
 
     def _should_count_view(self, post):

@@ -14,7 +14,7 @@ from django.views.defaults import server_error
 
 from accounts.models import Follow, Notification
 
-from .models import Bookmark, Category, Like, Post, Series, Tag
+from .models import Bookmark, Category, Like, Post, PostViewDaily, Series, Tag
 from .services import categories_with_published_article_counts, estimate_reading_time
 
 
@@ -613,6 +613,7 @@ class PublicPostViewTests(TestCase):
         self.assertEqual(first_response.context["post"].view_count, 1)
         self.assertEqual(second_response.context["post"].view_count, 1)
         self.assertEqual(self.post.view_count, 1)
+        self.assertEqual(PostViewDaily.objects.get(post=self.post).count, 1)
 
     def test_post_views_skip_author_and_common_bots(self):
         self.client.force_login(self.author)

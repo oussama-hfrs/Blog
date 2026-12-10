@@ -29,6 +29,8 @@ from django.views.generic import (
 
 from posts.models import Post
 from posts.services import (
+    author_dashboard_totals,
+    author_posts_with_stats,
     published_posts,
     render_markdown,
     submission_rate_limit_message,
@@ -61,7 +63,20 @@ class PostDashboardView(LoginRequiredMixin, ListView):
     context_object_name = "posts"
 
     def get_queryset(self):
-        return Post.objects.filter(author=self.request.user).order_by("-updated_at")
+        requested_sort = self.request.GET.get("sort", "-updated_at")
+        posts, self.sort = author_posts_with_stats(self.request.user, requested_sort)
+        return posts
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["author_totals"], context["daily_views"] = author_dashboard_totals(
+            self.request.user
+        )
+        context["sort_links"] = {
+            key: key if self.sort == f"-{key}" else f"-{key}"
+            for key in ("views", "likes", "bookmarks", "comments")
+        }
+        return context
 
 
 class PostCreateView(LoginRequiredMixin, CreateView):

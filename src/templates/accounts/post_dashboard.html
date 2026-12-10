@@ -6,24 +6,62 @@
     <h1>Your posts</h1>
     <a class="button" href="{% url 'submit_post' %}">Write a post</a>
   </section>
-  <div class="dashboard-list">
-    {% for post in posts %}
-      <article class="dashboard-row">
-        <div>
-          <p class="post-meta">{{ post.get_status_display }} · Updated {{ post.updated_at|date:"M j, Y" }}</p>
-          <h2>{{ post.title }}</h2>
-          {% if post.status == "removed" and post.removed_reason %}
-            <p class="muted-copy">Removal reason: {{ post.removed_reason }}</p>
-          {% endif %}
-        </div>
-        <div class="dashboard-actions">
-          <a href="{% url 'accounts:post-preview' post.pk %}">Preview</a>
-          <a href="{% url 'accounts:post-edit' post.pk %}">Edit</a>
-          <a href="{% url 'accounts:post-delete' post.pk %}">Delete</a>
-        </div>
-      </article>
-    {% empty %}
-      <div class="empty-state"><p>You have not written a post yet.</p></div>
-    {% endfor %}
-  </div>
+  <section class="dashboard-stats" aria-label="Your article totals">
+    <article><span>Total views</span><strong>{{ author_totals.views }}</strong></article>
+    <article><span>Total likes</span><strong>{{ author_totals.likes }}</strong></article>
+    <article><span>Total bookmarks</span><strong>{{ author_totals.bookmarks }}</strong></article>
+    <article><span>Approved comments</span><strong>{{ author_totals.comments }}</strong></article>
+  </section>
+  <section class="dashboard-chart" aria-labelledby="views-chart-heading">
+    <h2 id="views-chart-heading">Views per day · last 30 days</h2>
+    <ol class="views-chart" aria-label="Daily views for the last 30 days">
+      {% for day in daily_views %}
+        <li title="{{ day.date|date:'M j' }}: {{ day.count }} views" aria-label="{{ day.date|date:'M j' }}: {{ day.count }} views">
+          <span class="views-chart-bar" style="height: {{ day.height }}%"></span>
+          <time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:"j" }}</time>
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+  <section class="dashboard-table-section" aria-labelledby="post-stats-heading">
+    <h2 id="post-stats-heading">Post performance</h2>
+    <div class="dashboard-table-wrap">
+      <table class="dashboard-table">
+        <thead>
+          <tr>
+            <th scope="col">Article</th>
+            <th scope="col" aria-sort="{% if sort == '-views' %}descending{% elif sort == 'views' %}ascending{% else %}none{% endif %}"><a href="?sort={{ sort_links.views }}">Views</a></th>
+            <th scope="col" aria-sort="{% if sort == '-likes' %}descending{% elif sort == 'likes' %}ascending{% else %}none{% endif %}"><a href="?sort={{ sort_links.likes }}">Likes</a></th>
+            <th scope="col" aria-sort="{% if sort == '-bookmarks' %}descending{% elif sort == 'bookmarks' %}ascending{% else %}none{% endif %}"><a href="?sort={{ sort_links.bookmarks }}">Bookmarks</a></th>
+            <th scope="col" aria-sort="{% if sort == '-comments' %}descending{% elif sort == 'comments' %}ascending{% else %}none{% endif %}"><a href="?sort={{ sort_links.comments }}">Approved comments</a></th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for post in posts %}
+            <tr>
+              <th scope="row">
+                {{ post.title }}
+                <span class="post-meta">{{ post.get_status_display }} · Updated {{ post.updated_at|date:"M j, Y" }}</span>
+                {% if post.status == "removed" and post.removed_reason %}
+                  <span class="muted-copy">Removal reason: {{ post.removed_reason }}</span>
+                {% endif %}
+              </th>
+              <td>{{ post.view_count }}</td>
+              <td>{{ post.like_count }}</td>
+              <td>{{ post.bookmark_count }}</td>
+              <td>{{ post.approved_comment_count }}</td>
+              <td class="dashboard-actions">
+                <a href="{% url 'accounts:post-preview' post.pk %}">Preview</a>
+                <a href="{% url 'accounts:post-edit' post.pk %}">Edit</a>
+                <a href="{% url 'accounts:post-delete' post.pk %}">Delete</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6">You have not written a post yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
 {% endblock %}

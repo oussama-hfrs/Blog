@@ -202,6 +202,31 @@ class Post(models.Model):
         super().save(*args, **kwargs)
 
 
+class PostViewDaily(models.Model):
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name="daily_views",
+    )
+    date = models.DateField()
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["date"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["post", "date"],
+                name="unique_post_daily_view_date",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["date", "post"]),
+        ]
+
+    def __str__(self):
+        return f"{self.post} views on {self.date}: {self.count}"
+
+
 class Like(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,

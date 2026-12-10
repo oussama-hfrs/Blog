@@ -190,6 +190,22 @@ h1, h2, p { margin-top: 0; }
 .dashboard-row .post-meta { margin-bottom: .2rem; text-transform: capitalize; }
 .dashboard-actions { display: flex; flex-wrap: wrap; gap: .8rem; }
 .dashboard-actions a { color: var(--accent); font-size: .9rem; font-weight: 650; }
+.dashboard-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; margin: 2rem 0; }
+.dashboard-stats article { display: grid; gap: .3rem; border: 1px solid var(--line); border-radius: 12px; padding: 1rem; background: var(--surface); color: var(--muted); }
+.dashboard-stats strong { color: var(--ink); font-size: 1.6rem; }
+.dashboard-chart, .dashboard-table-section { margin: 2.5rem 0; }
+.dashboard-chart h2, .dashboard-table-section h2 { margin-bottom: 1rem; }
+.views-chart { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: .25rem; align-items: end; min-height: 180px; margin: 0; padding: 1rem .5rem 0; list-style: none; border-bottom: 1px solid var(--line); background: var(--surface); }
+.views-chart li { display: flex; flex-direction: column; justify-content: end; align-items: center; gap: .4rem; min-width: 0; height: 150px; color: var(--muted); font-size: .7rem; }
+.views-chart-bar { display: block; width: min(100%, 16px); min-height: 2px; border-radius: 4px 4px 0 0; background: var(--accent); }
+.dashboard-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.dashboard-table { width: 100%; border-collapse: collapse; text-align: left; }
+.dashboard-table th, .dashboard-table td { border-bottom: 1px solid var(--line); padding: .8rem; vertical-align: top; }
+.dashboard-table thead { background: var(--chip); }
+.dashboard-table tbody tr:last-child > * { border-bottom: 0; }
+.dashboard-table tbody th { min-width: 220px; }
+.dashboard-table tbody th .post-meta, .dashboard-table tbody th .muted-copy { display: block; }
+.dashboard-table .dashboard-actions { min-width: 180px; }
 .moderation-actions { display: grid; gap: .6rem; min-width: min(100%, 240px); }
 .moderation-actions form { display: flex; flex-wrap: wrap; gap: .4rem; }
 .moderation-actions input { min-width: 0; width: 100%; }

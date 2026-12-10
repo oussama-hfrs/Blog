@@ -57,7 +57,8 @@ cookies, HTTPS redirection, and HSTS; configure HTTPS at the serving layer.
   (excluding the author and common bots), related posts, a Markdown table of
   contents for posts with at least three headings, and reading time.
 - `/submit/` — logged-in post composer with publish-now and draft actions.
-- `/my-posts/` — the signed-in user's post dashboard.
+- `/my-posts/` — the signed-in user's post dashboard with totals, sortable
+  per-post metrics, and a 30-day views chart.
 - `/u/<username>/` — a public author profile and published posts.
 - `/settings/profile/` — edit the signed-in user's avatar, bio, website, and
   social links.

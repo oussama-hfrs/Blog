@@ -18,7 +18,8 @@ from PIL import Image
 
 from accounts.models import Follow, Notification, Profile
 from accounts.services import create_notification, weekly_digest_unsubscribe_token
-from posts.models import Category, Post, Series
+from comments.models import Comment
+from posts.models import Bookmark, Category, Like, Post, PostViewDaily, Series
 
 
 class AccountAndAuthorWorkflowTests(TestCase):
@@ -1048,3 +1049,156 @@ class WeeklyDigestTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 404)
+
+
+class AuthorStatsDashboardTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.author = user_model.objects.create_user(
+            username="stats-author",
+            password="Secure-test-password-231",
+        )
+        self.reader = user_model.objects.create_user(
+            username="stats-reader",
+            password="Secure-test-password-231",
+        )
+        self.other_author = user_model.objects.create_user(
+            username="other-stats-author",
+            password="Secure-test-password-231",
+        )
+        self.low_post = Post.objects.create(
+            title="Lower views article",
+            body="Post body",
+            author=self.author,
+            view_count=4,
+        )
+        self.high_post = Post.objects.create(
+            title="Higher views article",
+            body="Post body",
+            author=self.author,
+            view_count=8,
+        )
+        self.other_post = Post.objects.create(
+            title="Another author's private stats",
+            body="Post body",
+            author=self.other_author,
+            view_count=100,
+        )
+        self.client.force_login(self.author)
+
+    def test_dashboard_totals_are_private_and_posts_sort_by_metrics(self):
+        Like.objects.create(user=self.reader, post=self.low_post)
+        Like.objects.create(user=self.other_author, post=self.low_post)
+        Like.objects.create(user=self.reader, post=self.high_post)
+        Like.objects.create(user=self.author, post=self.other_post)
+        Bookmark.objects.create(user=self.reader, post=self.low_post)
+        Bookmark.objects.create(user=self.reader, post=self.high_post)
+        Bookmark.objects.create(user=self.other_author, post=self.high_post)
+        Bookmark.objects.create(user=self.reader, post=self.other_post)
+        Comment.objects.create(
+            post=self.low_post,
+            author=self.reader,
+            body="Approved comment",
+            approved=True,
+        )
+        Comment.objects.create(
+            post=self.high_post,
+            author=self.reader,
+            body="Another approved comment",
+            approved=True,
+        )
+        Comment.objects.create(
+            post=self.high_post,
+            author=self.reader,
+            body="Hidden comment",
+            approved=True,
+            hidden=True,
+        )
+        Comment.objects.create(
+            post=self.high_post,
+            author=self.reader,
+            body="Pending comment",
+            approved=False,
+        )
+        Comment.objects.create(
+            post=self.other_post,
+            author=self.reader,
+            body="Other author's comment",
+            approved=True,
+        )
+
+        response = self.client.get(reverse("accounts:dashboard"))
+
+        self.assertEqual(
+            response.context["author_totals"],
+            {"views": 12, "likes": 3, "bookmarks": 3, "comments": 2},
+        )
+        self.assertNotContains(response, self.other_post.title)
+        self.assertEqual(
+            list(
+                self.client.get(
+                    reverse("accounts:dashboard"),
+                    {"sort": "-views"},
+                ).context["posts"]
+            ),
+            [self.high_post, self.low_post],
+        )
+        self.assertEqual(
+            list(
+                self.client.get(
+                    reverse("accounts:dashboard"),
+                    {"sort": "-likes"},
+                ).context["posts"]
+            ),
+            [self.low_post, self.high_post],
+        )
+
+    def test_views_chart_covers_only_the_authors_last_30_days(self):
+        today = timezone.localdate()
+        PostViewDaily.objects.create(
+            post=self.low_post,
+            date=today - timedelta(days=2),
+            count=3,
+        )
+        PostViewDaily.objects.create(
+            post=self.high_post,
+            date=today - timedelta(days=2),
+            count=2,
+        )
+        PostViewDaily.objects.create(
+            post=self.low_post,
+            date=today - timedelta(days=31),
+            count=50,
+        )
+        PostViewDaily.objects.create(
+            post=self.other_post,
+            date=today - timedelta(days=2),
+            count=100,
+        )
+
+        response = self.client.get(reverse("accounts:dashboard"))
+        chart = response.context["daily_views"]
+        counts_by_date = {point["date"]: point["count"] for point in chart}
+
+        self.assertEqual(len(chart), 30)
+        self.assertEqual(chart[0]["date"], today - timedelta(days=29))
+        self.assertEqual(chart[-1]["date"], today)
+        self.assertEqual(counts_by_date[today - timedelta(days=2)], 5)
+        self.assertNotIn(today - timedelta(days=31), counts_by_date)
+
+    def test_dashboard_query_count_does_not_grow_with_post_count(self):
+        def dashboard_query_count():
+            with CaptureQueriesContext(connection) as queries:
+                response = self.client.get(reverse("accounts:dashboard"))
+            self.assertEqual(response.status_code, 200)
+            return len(queries)
+
+        baseline = dashboard_query_count()
+        for number in range(10):
+            Post.objects.create(
+                title=f"Additional stats post {number}",
+                body="Post body",
+                author=self.author,
+            )
+
+        self.assertEqual(dashboard_query_count(), baseline)

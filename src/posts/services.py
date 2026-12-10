@@ -4,7 +4,8 @@ from math import ceil
 
 import bleach
 import markdown
-from django.db.models import Count, F, Q
+from django.db import transaction
+from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
@@ -101,6 +102,109 @@ def published_series():
         posts__status=Post.Status.PUBLISHED,
         posts__published_at__lte=timezone.now(),
     ).distinct()
+
+
+@transaction.atomic
+def record_post_view(post, viewed_at=None):
+    from .models import Post, PostViewDaily
+
+    viewed_at = viewed_at or timezone.now()
+    view_date = timezone.localdate(viewed_at)
+    daily_views, created = PostViewDaily.objects.get_or_create(
+        post_id=post.pk,
+        date=view_date,
+        defaults={"count": 1},
+    )
+    if not created:
+        PostViewDaily.objects.filter(pk=daily_views.pk).update(count=F("count") + 1)
+
+    Post.objects.filter(pk=post.pk).update(view_count=F("view_count") + 1)
+    post.view_count += 1
+
+
+def author_posts_with_stats(author, sort="-updated_at"):
+    from .models import Post
+
+    sort_fields = {
+        "updated_at": "updated_at",
+        "views": "view_count",
+        "likes": "like_count",
+        "bookmarks": "bookmark_count",
+        "comments": "approved_comment_count",
+    }
+    descending = sort.startswith("-")
+    sort_key = sort[1:] if descending else sort
+    if sort_key not in sort_fields:
+        sort = "-updated_at"
+        descending = True
+        sort_key = "updated_at"
+
+    posts = (
+        Post.objects.filter(author=author)
+        .annotate(
+            like_count=Count("likes", distinct=True),
+            bookmark_count=Count("bookmarks", distinct=True),
+            approved_comment_count=Count(
+                "comments",
+                filter=Q(
+                    comments__approved=True,
+                    comments__hidden=False,
+                    comments__is_deleted=False,
+                ),
+                distinct=True,
+            ),
+        )
+        .order_by(
+            f"{'-' if descending else ''}{sort_fields[sort_key]}",
+            "-updated_at",
+        )
+    )
+    return posts, sort
+
+
+def author_dashboard_totals(author, today=None):
+    from comments.models import Comment
+
+    from .models import Bookmark, Like, Post, PostViewDaily
+
+    author_posts = Post.objects.filter(author=author)
+    totals = {
+        "views": author_posts.aggregate(total=Sum("view_count"))["total"] or 0,
+        "likes": Like.objects.filter(post__author=author).count(),
+        "bookmarks": Bookmark.objects.filter(post__author=author).count(),
+        "comments": Comment.objects.filter(
+            post__author=author,
+            approved=True,
+            hidden=False,
+            is_deleted=False,
+        ).count(),
+    }
+
+    today = today or timezone.localdate()
+    first_day = today - timedelta(days=29)
+    counts_by_date = dict(
+        PostViewDaily.objects.filter(
+            post__author=author,
+            date__gte=first_day,
+            date__lte=today,
+        )
+        .values("date")
+        .annotate(total=Sum("count"))
+        .values_list("date", "total")
+    )
+    max_count = max(counts_by_date.values(), default=0)
+    daily_views = []
+    for offset in range(30):
+        view_date = first_day + timedelta(days=offset)
+        count = counts_by_date.get(view_date, 0)
+        daily_views.append(
+            {
+                "date": view_date,
+                "count": count,
+                "height": round(count / max_count * 100) if max_count else 0,
+            }
+        )
+    return totals, daily_views
 
 
 def popular_posts(limit=5, now=None):
