@@ -7,7 +7,7 @@ from django.core.validators import URLValidator
 from django.utils.html import strip_tags
 from PIL import Image, UnidentifiedImageError
 
-from posts.models import Category, Post, Tag
+from posts.models import Category, Post, Series, Tag
 from posts.services import markdown_link_count, render_markdown
 
 from .models import Profile
@@ -55,7 +55,24 @@ class RegistrationForm(UserCreationForm):
         fields = ("username", "email")
 
 
-class PostForm(forms.ModelForm):
+class OwnedSeriesFormMixin:
+    def __init__(self, *args, author=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        author = author or getattr(self.instance, "author", None)
+        self.fields["series_order"].required = False
+        self.fields["series_order"].initial = 1
+        self.fields["series"].queryset = (
+            Series.objects.filter(author=author).order_by("title")
+            if author
+            else Series.objects.none()
+        )
+
+    def clean_series_order(self):
+        order = self.cleaned_data.get("series_order")
+        return 1 if order is None else order
+
+
+class PostForm(OwnedSeriesFormMixin, forms.ModelForm):
     class Meta:
         model = Post
         fields = (
@@ -66,6 +83,8 @@ class PostForm(forms.ModelForm):
             "excerpt",
             "status",
             "published_at",
+            "series",
+            "series_order",
             "categories",
             "tags",
         )
@@ -88,7 +107,7 @@ class PostForm(forms.ModelForm):
         ]
 
 
-class SubmissionForm(forms.ModelForm):
+class SubmissionForm(OwnedSeriesFormMixin, forms.ModelForm):
     title = forms.CharField(min_length=5, max_length=150)
     category = forms.ModelChoiceField(
         queryset=Category.objects.order_by("name"),
@@ -103,7 +122,14 @@ class SubmissionForm(forms.ModelForm):
 
     class Meta:
         model = Post
-        fields = ("title", "excerpt", "body", "cover_image")
+        fields = (
+            "title",
+            "excerpt",
+            "body",
+            "cover_image",
+            "series",
+            "series_order",
+        )
         widgets = {
             "excerpt": forms.Textarea(attrs={"rows": 3}),
             "body": forms.Textarea(
@@ -213,3 +239,12 @@ class ProfileForm(forms.ModelForm):
             profile.save()
             self.save_m2m()
         return profile
+
+
+class SeriesForm(forms.ModelForm):
+    class Meta:
+        model = Series
+        fields = ("title", "description")
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 4}),
+        }

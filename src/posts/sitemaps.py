@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .models import Category, Post, Tag
-from .services import published_posts
+from .services import published_posts, published_series
 
 
 class PostSitemap(Sitemap):
@@ -34,6 +34,14 @@ class TagSitemap(Sitemap):
             posts__status=Post.Status.PUBLISHED,
             posts__published_at__lte=timezone.now(),
         ).distinct()
+
+
+class SeriesSitemap(Sitemap):
+    changefreq = "weekly"
+    priority = 0.6
+
+    def items(self):
+        return published_series()
 
 
 class StaticPageSitemap(Sitemap):

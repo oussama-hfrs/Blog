@@ -68,6 +68,9 @@ cookies, HTTPS redirection, and HSTS; configure HTTPS at the serving layer.
   toggles for a published post.
 - `/u/<username>/follow/` — POST-only follow toggle.
 - `/categories/`, `/tags/`, `/authors/<username>/` — browse articles.
+- `/series/<slug>/` — public article series with published parts in order.
+- `/accounts/series/new/` — create an author-owned series; assign it and its
+  part order from either article form.
 - `/moderation/` — staff review queue for reported content.
 - `/accounts/` — signed-in users' article dashboard; registration, login, logout,
   password-reset, and the original author-studio routes are under `/accounts/`.

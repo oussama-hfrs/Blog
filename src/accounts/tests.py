@@ -17,7 +17,7 @@ from PIL import Image
 
 from accounts.models import Follow, Notification
 from accounts.services import create_notification
-from posts.models import Category, Post
+from posts.models import Category, Post, Series
 
 
 class AccountAndAuthorWorkflowTests(TestCase):
@@ -53,6 +53,8 @@ class AccountAndAuthorWorkflowTests(TestCase):
             "excerpt": "",
             "status": Post.Status.DRAFT,
             "published_at": "",
+            "series": "",
+            "series_order": 1,
             "categories": [],
             "tags": [],
         }
@@ -222,6 +224,47 @@ class AccountAndAuthorWorkflowTests(TestCase):
         self.assertRedirects(deleted, reverse("accounts:dashboard"))
         self.assertFalse(Post.objects.filter(pk=post.pk).exists())
 
+    def test_authors_can_create_series_and_only_assign_their_own_series(self):
+        self.client.force_login(self.reader)
+        create_series = self.client.post(
+            reverse("accounts:series-create"),
+            {"title": "Learning Django", "description": "A guided series."},
+        )
+        series = Series.objects.get(title="Learning Django")
+        self.assertEqual(series.author, self.reader)
+        self.assertEqual(series.slug, "learning-django")
+        self.assertRedirects(create_series, reverse("accounts:post-create"))
+
+        other_series = Series.objects.create(
+            title="Another author's series",
+            author=self.other_author,
+        )
+        own_post = self.client.post(
+            reverse("accounts:post-create"),
+            self.post_form_data(
+                title="First Series Part",
+                series=series.pk,
+                series_order=1,
+            ),
+        )
+        post = Post.objects.get(title="First Series Part")
+        self.assertRedirects(
+            own_post,
+            reverse("accounts:post-preview", args=[post.pk]),
+        )
+        self.assertEqual(post.series, series)
+
+        rejected = self.client.post(
+            reverse("accounts:post-create"),
+            self.post_form_data(
+                title="Unauthorized Series Part",
+                series=other_series.pk,
+            ),
+        )
+        self.assertEqual(rejected.status_code, 200)
+        self.assertIn("series", rejected.context["form"].errors)
+        self.assertFalse(Post.objects.filter(title="Unauthorized Series Part").exists())
+
     def test_dashboard_contains_only_the_current_authors_posts(self):
         Post.objects.create(
             title="Other author's article",
@@ -249,6 +292,14 @@ class InstantSubmissionTests(TestCase):
             password="Secure-test-password-231",
         )
         cls.category = Category.objects.create(name="Community")
+        cls.own_series = Series.objects.create(
+            title="Writing Together",
+            author=cls.author,
+        )
+        cls.other_series = Series.objects.create(
+            title="Private to another author",
+            author=cls.other_author,
+        )
 
     def submission_data(self, **overrides):
         data = {
@@ -338,6 +389,34 @@ class InstantSubmissionTests(TestCase):
         self.client.logout()
         self.assertNotContains(self.client.get("/"), "A Community Post")
         self.assertEqual(self.client.get(draft.get_absolute_url()).status_code, 404)
+
+    def test_submission_only_accepts_a_series_owned_by_the_author(self):
+        self.client.force_login(self.author)
+        response = self.client.post(
+            reverse("submit_post"),
+            self.submission_data(
+                title="Series Submission",
+                series=self.own_series.pk,
+                series_order=2,
+            ),
+        )
+        post = Post.objects.get(title="Series Submission")
+        self.assertRedirects(response, post.get_absolute_url())
+        self.assertEqual(post.series, self.own_series)
+        self.assertEqual(post.series_order, 2)
+
+        rejected = self.client.post(
+            reverse("submit_post"),
+            self.submission_data(
+                title="Foreign Series Submission",
+                series=self.other_series.pk,
+            ),
+        )
+        self.assertEqual(rejected.status_code, 200)
+        self.assertIn("series", rejected.context["form"].errors)
+        self.assertFalse(
+            Post.objects.filter(title="Foreign Series Submission").exists()
+        )
 
     def test_validation_rejects_short_title_body_and_more_than_five_tags(self):
         self.client.force_login(self.author)

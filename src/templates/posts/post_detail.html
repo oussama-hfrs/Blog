@@ -5,6 +5,9 @@
 {% block content %}
   <article class="article">
     <header class="article-header">
+      {% if post.series %}
+        <p class="eyebrow"><a href="{{ post.series.get_absolute_url }}">{{ post.series.title }}</a></p>
+      {% endif %}
       {% if post.categories.all %}
         <div class="tag-row">
           {% for category in post.categories.all %}
@@ -62,6 +65,27 @@
       </nav>
     {% endif %}
     <div class="prose">{{ rendered_body }}</div>
+    {% if series_posts %}
+      <nav class="series-box" aria-label="Article series">
+        <h2><a href="{{ post.series.get_absolute_url }}">{{ post.series.title }}</a></h2>
+        {% if post.series.description %}<p>{{ post.series.description }}</p>{% endif %}
+        <ol>
+          {% for series_post in series_posts %}
+            <li>
+              {% if series_post.pk == post.pk %}
+                <span aria-current="page">{{ series_post.title }} <span class="muted-copy">(current)</span></span>
+              {% else %}
+                <a href="{{ series_post.get_absolute_url }}">{{ series_post.title }}</a>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+        <div class="series-navigation">
+          {% if series_previous_post %}<a href="{{ series_previous_post.get_absolute_url }}">Previous part: {{ series_previous_post.title }}</a>{% endif %}
+          {% if series_next_post %}<a href="{{ series_next_post.get_absolute_url }}">Next part: {{ series_next_post.title }}</a>{% endif %}
+        </div>
+      </nav>
+    {% endif %}
     {% if post.tags.all %}
       <footer class="article-tags">
         <span>Filed under</span>

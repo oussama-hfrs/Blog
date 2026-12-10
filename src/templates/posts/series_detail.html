@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-heading">
+    <p class="eyebrow">Article series by {{ series.author.get_username }}</p>
+    <h1>{{ series.title }}</h1>
+    {% if series.description %}<p class="lede">{{ series.description }}</p>{% endif %}
+  </section>
+  <section aria-label="Articles in this series">
+    {% include "posts/_post_grid.html" with posts=posts %}
+  </section>
+{% endblock %}

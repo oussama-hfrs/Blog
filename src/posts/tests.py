@@ -1,6 +1,6 @@
 from datetime import timedelta
-from io import StringIO
 from importlib import import_module
+from io import StringIO
 
 from django.apps import apps
 from django.contrib.auth import get_user_model
@@ -14,7 +14,7 @@ from django.views.defaults import server_error
 
 from accounts.models import Follow, Notification
 
-from .models import Bookmark, Category, Like, Post, Tag
+from .models import Bookmark, Category, Like, Post, Series, Tag
 from .services import categories_with_published_article_counts, estimate_reading_time
 
 
@@ -58,7 +58,9 @@ class PostModelTests(TestCase):
 
 
 class DefaultCategoryMigrationTests(TestCase):
-    def test_default_category_migration_is_idempotent_and_preserves_existing_categories(self):
+    def test_default_category_migration_is_idempotent_and_preserves_existing_categories(
+        self,
+    ):
         migration = import_module("posts.migrations.0007_add_default_categories")
         existing = Category.objects.create(
             name="Existing Topic",
@@ -69,9 +71,7 @@ class DefaultCategoryMigrationTests(TestCase):
         migration.add_default_categories(apps, None)
         migration.add_default_categories(apps, None)
 
-        names = set(
-            Category.objects.values_list("name", flat=True)
-        )
+        names = set(Category.objects.values_list("name", flat=True))
         normalized_names = {name.casefold() for name in names}
         expected_names = {
             "Technology",
@@ -166,9 +166,7 @@ class PublicPostViewTests(TestCase):
 
     def test_category_sidebar_renders_on_home_category_and_search_pages(self):
         home = self.client.get("/")
-        category = self.client.get(
-            f"/category/{self.category.slug}/"
-        )
+        category = self.client.get(f"/category/{self.category.slug}/")
         search = self.client.get("/search/", {"q": "Published"})
 
         for response in (home, category, search):
@@ -182,7 +180,7 @@ class PublicPostViewTests(TestCase):
 
         self.assertContains(
             home,
-            f'{self.category.name} ({1})',
+            f"{self.category.name} ({1})",
         )
         self.assertContains(
             category,
@@ -230,8 +228,7 @@ class PublicPostViewTests(TestCase):
 
     def test_sidebar_shows_four_top_categories_then_collapsible_remainder(self):
         expected_top_categories = [
-            Category.objects.create(name=f"Popular {rank}")
-            for rank in range(1, 6)
+            Category.objects.create(name=f"Popular {rank}") for rank in range(1, 6)
         ]
         for category, article_count in zip(expected_top_categories, (5, 4, 3, 2, 1)):
             for number in range(article_count):
@@ -306,9 +303,7 @@ class PublicPostViewTests(TestCase):
             response.context["category_sidebar"],
         )
         self.assertContains(response, 'aria-current="page"', html=False)
-        empty_response = self.client.get(
-            f"/category/{empty.slug}/"
-        )
+        empty_response = self.client.get(f"/category/{empty.slug}/")
         self.assertEqual(empty_response.status_code, 200)
         self.assertContains(
             empty_response,
@@ -320,9 +315,7 @@ class PublicPostViewTests(TestCase):
         Category.objects.create(name="Alpha")
 
         response = self.client.get("/")
-        names = list(
-            response.context["category_sidebar"]
-        )
+        names = list(response.context["category_sidebar"])
         names = [category.name for category in names]
 
         self.assertEqual(names, sorted(names))
@@ -347,16 +340,14 @@ class PublicPostViewTests(TestCase):
         )
         matching.categories.add(second_category)
 
-        response = self.client.get(
-            f"/category/{second_category.slug}/"
-        )
+        response = self.client.get(f"/category/{second_category.slug}/")
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, matching.title)
         self.assertNotContains(response, self.post.title)
         self.assertContains(
             response,
-            f'{second_category.name} (1)',
+            f"{second_category.name} (1)",
         )
         self.assertContains(
             response,
@@ -365,7 +356,7 @@ class PublicPostViewTests(TestCase):
         )
         self.assertContains(
             response,
-            f'<title>{second_category.name} articles · Fieldnotes</title>',
+            f"<title>{second_category.name} articles · Fieldnotes</title>",
             html=False,
         )
         self.assertContains(
@@ -389,9 +380,7 @@ class PublicPostViewTests(TestCase):
             )
             post.categories.add(self.category)
 
-        first_page = self.client.get(
-            f"/category/{self.category.slug}/"
-        )
+        first_page = self.client.get(f"/category/{self.category.slug}/")
         second_page = self.client.get(
             f"/category/{self.category.slug}/",
             {"page": 2},
@@ -437,9 +426,7 @@ class PublicPostViewTests(TestCase):
     def test_category_sidebar_query_count_is_constant_for_many_categories(self):
         def add_categories(category_count, start):
             for number in range(start, start + category_count):
-                category = Category.objects.create(
-                    name=f"Sidebar Category {number}"
-                )
+                category = Category.objects.create(name=f"Sidebar Category {number}")
                 post = Post.objects.create(
                     title=f"Sidebar Post {number}",
                     body="Body",
@@ -462,9 +449,7 @@ class PublicPostViewTests(TestCase):
         self.assertEqual(thirty_count, three_count)
 
     def test_sidebar_category_names_and_article_titles_are_escaped(self):
-        category = Category.objects.create(
-            name="<script>Topic & Tips</script>"
-        )
+        category = Category.objects.create(name="<script>Topic & Tips</script>")
         post = Post.objects.create(
             title="<b>Article & Notes</b>",
             body="Body",
@@ -503,15 +488,9 @@ class PublicPostViewTests(TestCase):
     def test_category_pages_include_old_new_and_empty_categories(self):
         empty_category = Category.objects.create(name="Empty Category")
 
-        old_category = self.client.get(
-            f"/categories/{self.category.slug}/"
-        )
-        new_category = self.client.get(
-            f"/category/technology/"
-        )
-        empty = self.client.get(
-            f"/categories/{empty_category.slug}/"
-        )
+        old_category = self.client.get(f"/categories/{self.category.slug}/")
+        new_category = self.client.get("/category/technology/")
+        empty = self.client.get(f"/categories/{empty_category.slug}/")
 
         self.assertEqual(old_category.status_code, 200)
         self.assertContains(old_category, "A Published Article")
@@ -544,12 +523,8 @@ class PublicPostViewTests(TestCase):
             )
         )
 
-        post_admin = self.client.get(
-            reverse("admin:posts_post_changelist")
-        )
-        category_admin = self.client.get(
-            reverse("admin:posts_category_changelist")
-        )
+        post_admin = self.client.get(reverse("admin:posts_post_changelist"))
+        category_admin = self.client.get(reverse("admin:posts_category_changelist"))
 
         self.assertEqual(post_admin.status_code, 200)
         self.assertEqual(category_admin.status_code, 200)
@@ -802,6 +777,70 @@ class PublicPostViewTests(TestCase):
         self.assertNotContains(feed, "A Private Draft")
         self.assertNotContains(feed, "A Removed Post")
         self.assertNotContains(sitemap, self.removed.get_absolute_url())
+
+    def test_series_page_and_article_navigation_only_include_published_parts(self):
+        series = Series.objects.create(
+            title="Django from the Ground Up",
+            description="A practical sequence.",
+            author=self.author,
+        )
+        first = Post.objects.create(
+            title="Part One",
+            body="First part.",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+            series=series,
+            series_order=1,
+        )
+        second = Post.objects.create(
+            title="Part Two",
+            body="Second part.",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+            series=series,
+            series_order=2,
+        )
+        Post.objects.create(
+            title="Unpublished Part",
+            body="Not public.",
+            author=self.author,
+            series=series,
+            series_order=3,
+        )
+        empty_series = Series.objects.create(
+            title="Not yet published",
+            author=self.author,
+        )
+
+        response = self.client.get(series.get_absolute_url())
+        first_detail = self.client.get(first.get_absolute_url())
+        second_detail = self.client.get(second.get_absolute_url())
+
+        self.assertEqual(
+            list(response.context["posts"]),
+            [first, second],
+        )
+        self.assertContains(response, first.title)
+        self.assertContains(response, second.title)
+        self.assertNotContains(response, "Unpublished Part")
+        self.assertEqual(
+            first_detail.context["series_next_post"],
+            second,
+        )
+        self.assertIsNone(first_detail.context["series_previous_post"])
+        self.assertContains(first_detail, 'aria-current="page"', html=False)
+        self.assertEqual(
+            second_detail.context["series_previous_post"],
+            first,
+        )
+        self.assertIsNone(second_detail.context["series_next_post"])
+        self.assertEqual(
+            self.client.get(empty_series.get_absolute_url()).status_code, 404
+        )
+
+        sitemap = self.client.get(reverse("posts:sitemap"))
+        self.assertContains(sitemap, series.get_absolute_url())
+        self.assertNotContains(sitemap, empty_series.slug)
 
     @override_settings(DEBUG=False)
     def test_custom_404_and_500_templates_render(self):

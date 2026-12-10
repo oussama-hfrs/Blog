@@ -1,11 +1,11 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count, F, Prefetch, Q
-from django.http import Http404, JsonResponse
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
-from django.utils.html import strip_tags
 from django.utils import timezone
+from django.utils.html import strip_tags
 from django.views import View
 from django.views.generic import DetailView, ListView
 
@@ -13,13 +13,14 @@ from accounts.models import Notification
 from accounts.services import create_notification
 from comments.models import Comment
 
-from .models import Bookmark, Category, Like, Post, Tag
+from .models import Bookmark, Category, Like, Post, Series, Tag
 from .services import (
     adjacent_published_posts,
     categories_with_published_article_counts,
     popular_posts,
     posts_by_author,
     published_posts,
+    published_series,
     related_published_posts,
     render_markdown_with_toc,
     search_posts,
@@ -93,7 +94,7 @@ class PostDetailView(DetailView):
     context_object_name = "post"
 
     def get_queryset(self):
-        return published_posts()
+        return published_posts().select_related("series")
 
     def get_object(self, queryset=None):
         post = super().get_object(queryset)
@@ -159,6 +160,26 @@ class PostDetailView(DetailView):
         context["next_post"], context["previous_post"] = adjacent_published_posts(
             self.object
         )
+        if self.object.series_id:
+            series_posts = list(
+                published_posts()
+                .filter(series=self.object.series)
+                .order_by("series_order", "published_at", "created_at")
+            )
+            current_index = next(
+                index
+                for index, series_post in enumerate(series_posts)
+                if series_post.pk == self.object.pk
+            )
+            context["series_posts"] = series_posts
+            context["series_previous_post"] = (
+                series_posts[current_index - 1] if current_index > 0 else None
+            )
+            context["series_next_post"] = (
+                series_posts[current_index + 1]
+                if current_index + 1 < len(series_posts)
+                else None
+            )
         context["page_title"] = self.object.title
         context["page_description"] = (
             self.object.excerpt
@@ -173,6 +194,31 @@ class PostDetailView(DetailView):
                 self.object.cover_image.url
             )
             context["og_image_alt"] = self.object.image_alt or self.object.title
+        return context
+
+
+class SeriesDetailView(DetailView):
+    model = Series
+    template_name = "posts/series_detail.html"
+    context_object_name = "series"
+
+    def get_queryset(self):
+        return published_series().select_related("author")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["posts"] = (
+            published_posts()
+            .filter(series=self.object)
+            .order_by("series_order", "published_at", "created_at")
+        )
+        context["page_title"] = self.object.title
+        context["page_description"] = (
+            self.object.description or f"Articles in the {self.object.title} series."
+        )
+        context["canonical_url"] = self.request.build_absolute_uri(
+            self.object.get_absolute_url()
+        )
         return context
 
 
@@ -271,8 +317,7 @@ class CategoryPostListView(PostListView):
         context["category"] = self.category
         context["page_title"] = f"{self.category.name} articles"
         context["page_description"] = (
-            self.category.description
-            or f"Articles filed under {self.category.name}."
+            self.category.description or f"Articles filed under {self.category.name}."
         )
         context["canonical_url"] = self.request.build_absolute_uri(
             reverse("posts:category-alias", kwargs={"slug": self.category.slug})

@@ -94,6 +94,15 @@ def posts_by_author(author):
     return published_posts().filter(author=author)
 
 
+def published_series():
+    from .models import Post, Series
+
+    return Series.objects.filter(
+        posts__status=Post.Status.PUBLISHED,
+        posts__published_at__lte=timezone.now(),
+    ).distinct()
+
+
 def popular_posts(limit=5, now=None):
 
     now = now or timezone.now()

@@ -32,6 +32,7 @@ urlpatterns = [
         name="password-reset-complete",
     ),
     path("posts/new/", views.PostCreateView.as_view(), name="post-create"),
+    path("series/new/", views.SeriesCreateView.as_view(), name="series-create"),
     path(
         "posts/<int:pk>/edit/",
         views.PostUpdateView.as_view(),

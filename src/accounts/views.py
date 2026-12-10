@@ -32,7 +32,13 @@ from posts.services import (
     submission_rate_limit_message,
 )
 
-from .forms import PostForm, ProfileForm, RegistrationForm, SubmissionForm
+from .forms import (
+    PostForm,
+    ProfileForm,
+    RegistrationForm,
+    SeriesForm,
+    SubmissionForm,
+)
 from .models import Follow, Notification, Profile
 from .services import create_notification
 
@@ -64,6 +70,11 @@ class PostCreateView(LoginRequiredMixin, CreateView):
         if self.submission_mode:
             return SubmissionForm
         return PostForm
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["author"] = self.request.user
+        return kwargs
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -148,6 +159,11 @@ class PostUpdateView(LoginRequiredMixin, OwnedPostMixin, UpdateView):
     form_class = PostForm
     template_name = "accounts/post_form.html"
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["author"] = self.request.user
+        return kwargs
+
     def get_form(self, form_class=None):
         self.original_status = self.object.status
         self.original_published_at = self.object.published_at
@@ -170,6 +186,18 @@ class PostUpdateView(LoginRequiredMixin, OwnedPostMixin, UpdateView):
 
     def get_success_url(self):
         return reverse("accounts:post-preview", kwargs={"pk": self.object.pk})
+
+
+class SeriesCreateView(LoginRequiredMixin, CreateView):
+    form_class = SeriesForm
+    template_name = "accounts/series_form.html"
+
+    def form_valid(self, form):
+        form.instance.author = self.request.user
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse("accounts:post-create")
 
 
 class PostDeleteView(LoginRequiredMixin, OwnedPostMixin, DeleteView):

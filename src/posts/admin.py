@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Category, Post, Tag
+from .models import Category, Post, Series, Tag
 
 
 @admin.register(Category)
@@ -15,6 +15,14 @@ class TagAdmin(admin.ModelAdmin):
     list_display = ("name", "slug", "created_at")
     search_fields = ("name",)
     prepopulated_fields = {"slug": ("name",)}
+
+
+@admin.register(Series)
+class SeriesAdmin(admin.ModelAdmin):
+    list_display = ("title", "author", "created_at")
+    search_fields = ("title", "description", "author__username")
+    prepopulated_fields = {"slug": ("title",)}
+    autocomplete_fields = ("author",)
 
 
 @admin.register(Post)
