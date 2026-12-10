@@ -88,8 +88,11 @@ Markdown output is sanitized before rendering, user links receive
 `rel="nofollow ugc"`, and submissions are limited by account age and recent
 post volume. Drafts are private; only published posts appear in public
 discovery. Comments support one-level replies and author editing/deletion,
-and remain visible only after staff approval. Signed-in readers can report
-posts and comments; staff can review reports and hide content.
+and normally remain visible only after staff approval. Members with at least
+`COMMENT_TRUSTED_THRESHOLD` approved, visible comments (default `3`) have new
+comments auto-approved unless banned or recently subject to report-based
+content removal. Signed-in readers can report posts and comments; staff can
+review reports and hide content.
 Any signed-in user can publish and manage their own posts; other users can
 read published posts but cannot edit or delete another author's work.
 

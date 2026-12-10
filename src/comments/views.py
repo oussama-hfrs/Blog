@@ -70,7 +70,7 @@ class CommentCreateView(LoginRequiredMixin, FormView):
             )
             return self.form_invalid(form)
 
-        create_comment(
+        comment = create_comment(
             post=self.post_object,
             author=self.request.user,
             body=form.cleaned_data["body"],
@@ -78,7 +78,11 @@ class CommentCreateView(LoginRequiredMixin, FormView):
         )
         messages.success(
             self.request,
-            "Your comment was submitted and is awaiting moderation.",
+            (
+                "Your comment is now visible."
+                if comment.approved
+                else "Your comment was submitted and is awaiting moderation."
+            ),
         )
         return redirect(self.get_success_url())
 

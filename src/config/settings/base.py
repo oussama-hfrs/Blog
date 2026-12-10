@@ -112,6 +112,7 @@ REQUIRE_VERIFIED_EMAIL_TO_PUBLISH = env.bool(
     default=False,
 )
 REPORT_AUTO_HIDE_THRESHOLD = env.int("REPORT_AUTO_HIDE_THRESHOLD", default=3)
+COMMENT_TRUSTED_THRESHOLD = env.int("COMMENT_TRUSTED_THRESHOLD", default=3)
 
 # Daily article image generation
 DAILY_ARTICLE_IMAGE_MODE = env(

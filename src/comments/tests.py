@@ -3,6 +3,7 @@ from unittest.mock import Mock
 
 from django.contrib import admin
 from django.contrib.auth import get_user_model
+from django.contrib.contenttypes.models import ContentType
 from django.db import connection
 from django.test import RequestFactory, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
@@ -13,6 +14,7 @@ from accounts.models import Notification, Profile
 from posts.models import Post
 
 from .models import Comment, Report
+from .services import create_report, should_auto_approve_comment
 
 
 class CommentWorkflowTests(TestCase):
@@ -300,6 +302,194 @@ class CommentWorkflowTests(TestCase):
             ).count(),
             1,
         )
+
+
+class TrustedCommentTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.post_author = user_model.objects.create_user(
+            username="trusted-post-author",
+            password="Secure-test-password-231",
+        )
+        self.trusted_author = user_model.objects.create_user(
+            username="trusted-commenter",
+            password="Secure-test-password-231",
+        )
+        self.reporter = user_model.objects.create_user(
+            username="trusted-comment-reporter",
+            password="Secure-test-password-231",
+        )
+        self.staff = user_model.objects.create_user(
+            username="trusted-comment-staff",
+            password="Secure-test-password-231",
+            is_staff=True,
+        )
+        self.post = Post.objects.create(
+            title="Trusted comments article",
+            body="A post body.",
+            author=self.post_author,
+            status=Post.Status.PUBLISHED,
+        )
+
+    def add_approved_comments(self, count):
+        return [
+            Comment.objects.create(
+                post=self.post,
+                author=self.trusted_author,
+                body=f"Earlier approved comment {number}",
+                approved=True,
+            )
+            for number in range(count)
+        ]
+
+    def test_trusted_comments_auto_approve_and_keep_approval_notifications(self):
+        self.add_approved_comments(3)
+        self.client.force_login(self.trusted_author)
+        comment_url = reverse("comments:create", kwargs={"post_slug": self.post.slug})
+
+        top_level_response = self.client.post(
+            comment_url,
+            {"body": "A trusted top-level comment"},
+        )
+        top_level = Comment.objects.get(body="A trusted top-level comment")
+        parent = Comment.objects.create(
+            post=self.post,
+            author=self.post_author,
+            body="A comment to reply to",
+            approved=True,
+        )
+        reply_response = self.client.post(
+            comment_url,
+            {
+                "body": "A trusted reply",
+                "parent": parent.pk,
+            },
+        )
+        reply = Comment.objects.get(body="A trusted reply")
+
+        self.assertTrue(top_level.approved)
+        self.assertTrue(reply.approved)
+        self.assertEqual(reply.parent, parent)
+        self.assertRedirects(
+            top_level_response,
+            f"{self.post.get_absolute_url()}#comments",
+        )
+        self.assertRedirects(
+            reply_response,
+            f"{self.post.get_absolute_url()}#comments",
+        )
+        self.assertEqual(
+            Notification.objects.filter(
+                recipient=self.post_author,
+                verb=Notification.Verb.COMMENT_ON_POST,
+            ).count(),
+            1,
+        )
+        self.assertEqual(
+            Notification.objects.filter(
+                recipient=self.post_author,
+                verb=Notification.Verb.REPLY_TO_COMMENT,
+            ).count(),
+            1,
+        )
+        self.assertContains(
+            self.client.get(self.post.get_absolute_url()), "A trusted reply"
+        )
+
+    @override_settings(COMMENT_TRUSTED_THRESHOLD=3)
+    def test_only_approved_visible_nonremoved_comments_count(self):
+        self.add_approved_comments(2)
+        Comment.objects.create(
+            post=self.post,
+            author=self.trusted_author,
+            body="Unapproved",
+        )
+        Comment.objects.create(
+            post=self.post,
+            author=self.trusted_author,
+            body="Hidden",
+            approved=True,
+            hidden=True,
+        )
+        Comment.objects.create(
+            post=self.post,
+            author=self.trusted_author,
+            body="Soft deleted",
+            approved=True,
+            is_deleted=True,
+        )
+        Comment.objects.create(
+            post=self.post,
+            author=self.trusted_author,
+            body="Removed",
+            approved=True,
+            removed_reason="Removed by staff.",
+        )
+
+        self.assertFalse(should_auto_approve_comment(self.trusted_author))
+        self.add_approved_comments(1)
+        self.assertTrue(should_auto_approve_comment(self.trusted_author))
+
+    @override_settings(COMMENT_TRUSTED_THRESHOLD=2)
+    def test_threshold_setting_is_respected(self):
+        self.add_approved_comments(1)
+        self.assertFalse(should_auto_approve_comment(self.trusted_author))
+        self.add_approved_comments(1)
+        self.assertTrue(should_auto_approve_comment(self.trusted_author))
+
+    def test_banned_authors_and_recent_reported_removals_are_not_auto_approved(self):
+        self.add_approved_comments(3)
+        Profile.objects.filter(user=self.trusted_author).update(
+            banned_from_publishing=True,
+        )
+        self.assertFalse(should_auto_approve_comment(self.trusted_author))
+
+        Profile.objects.filter(user=self.trusted_author).update(
+            banned_from_publishing=False,
+        )
+        reported_post = Post.objects.create(
+            title="Reported author post",
+            body="Reported content.",
+            author=self.trusted_author,
+            status=Post.Status.PUBLISHED,
+        )
+        with override_settings(REPORT_AUTO_HIDE_THRESHOLD=1):
+            create_report(
+                target=reported_post,
+                reporter=self.reporter,
+                reason=Report.Reason.SPAM,
+            )
+
+        self.assertEqual(reported_post.status, Post.Status.REMOVED)
+        self.assertFalse(should_auto_approve_comment(self.trusted_author))
+
+        recent_report = Report.objects.get(
+            content_type=ContentType.objects.get_for_model(Post),
+            object_id=reported_post.pk,
+        )
+        old_date = timezone.now() - timedelta(days=31)
+        Report.objects.filter(pk=recent_report.pk).update(
+            created_at=old_date,
+            reviewed_at=old_date,
+            reviewed_by=self.staff,
+        )
+        self.assertTrue(should_auto_approve_comment(self.trusted_author))
+
+        reported_comment = Comment.objects.create(
+            post=self.post,
+            author=self.trusted_author,
+            body="A comment to report.",
+            approved=True,
+        )
+        with override_settings(REPORT_AUTO_HIDE_THRESHOLD=1):
+            create_report(
+                target=reported_comment,
+                reporter=self.reporter,
+                reason=Report.Reason.ABUSE,
+            )
+
+        self.assertTrue(reported_comment.hidden)
+        self.assertFalse(should_auto_approve_comment(self.trusted_author))
 
 
 class ReportAndModerationTests(TestCase):
