@@ -4,27 +4,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="{{ page_description|default:'A thoughtful space for ideas and articles.' }}">
-  <meta property="og:title" content="{{ page_title|default:'Fieldnotes' }}">
-  <meta property="og:description" content="{{ page_description|default:'A thoughtful space for ideas and articles.' }}">
+  <meta name="description" content="{% block meta_description %}{{ page_description|default:'A thoughtful space for ideas and articles.' }}{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ page_title|default:'Fieldnotes' }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ page_description|default:'A thoughtful space for ideas and articles.' }}{% endblock %}">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-  {% if canonical_url %}
-    <meta property="og:url" content="{{ canonical_url }}">
-  {% elif request %}
-    <meta property="og:url" content="{{ request.build_absolute_uri }}">
-  {% endif %}
-  {% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
-  {% if og_image_alt %}<meta property="og:image:alt" content="{{ og_image_alt }}">{% endif %}
-  {% if og_image %}<meta name="twitter:card" content="summary_large_image">{% endif %}
-  {% if canonical_url %}
-    <link rel="canonical" href="{{ canonical_url }}">
-  {% elif request %}
-    <link rel="canonical" href="{{ request.build_absolute_uri }}">
-  {% endif %}
+  <meta property="og:site_name" content="Fieldnotes">
+  <meta property="og:url" content="{% block og_url %}{% if canonical_url %}{{ canonical_url }}{% elif request %}{{ request.build_absolute_uri }}{% endif %}{% endblock %}">
+  {% if og_image %}<meta property="og:image" content="{% block og_image_url %}{{ og_image }}{% endblock %}">{% endif %}
+  {% if og_image_alt %}<meta property="og:image:alt" content="{% block og_image_description %}{{ og_image_alt }}{% endblock %}">{% endif %}
+  <meta name="twitter:card" content="{% block twitter_card %}{% if og_image %}summary_large_image{% else %}summary{% endif %}{% endblock %}">
+  <meta name="twitter:title" content="{% block twitter_title %}{{ page_title|default:'Fieldnotes' }}{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}{{ page_description|default:'A thoughtful space for ideas and articles.' }}{% endblock %}">
+  {% if og_image %}<meta name="twitter:image" content="{% block twitter_image_url %}{{ og_image }}{% endblock %}">{% endif %}
+  {% if og_image_alt %}<meta name="twitter:image:alt" content="{% block twitter_image_description %}{{ og_image_alt }}{% endblock %}">{% endif %}
+  {% block article_metadata %}{% endblock %}
+  {% block canonical_link %}
+    {% if canonical_url %}
+      <link rel="canonical" href="{{ canonical_url }}">
+    {% elif request %}
+      <link rel="canonical" href="{{ request.build_absolute_uri }}">
+    {% endif %}
+  {% endblock %}
   <link rel="alternate" type="application/rss+xml" title="Fieldnotes RSS feed" href="{% url 'posts:feed' %}">
   <title>{% block title %}{{ page_title|default:"Fieldnotes" }} · Fieldnotes{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {% block head %}{% endblock %}
+  {% block structured_data %}{% endblock %}
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>

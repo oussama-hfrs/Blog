@@ -55,7 +55,8 @@ cookies, HTTPS redirection, and HSTS; configure HTTPS at the serving layer.
   and likes.
 - `/<post-slug>/` — published post detail with session-deduplicated views
   (excluding the author and common bots), related posts, a Markdown table of
-  contents for posts with at least three headings, and reading time.
+  contents for posts with at least three headings, reading time, canonical and
+  social metadata, Article JSON-LD, and share links.
 - `/submit/` — logged-in post composer with publish-now and draft actions.
 - `/my-posts/` — the signed-in user's post dashboard with totals, sortable
   per-post metrics, and a 30-day views chart.

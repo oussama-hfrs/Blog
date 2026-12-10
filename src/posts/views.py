@@ -1,5 +1,8 @@
+import json
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db.models import Count, Prefetch, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -189,11 +192,41 @@ class PostDetailView(DetailView):
         context["canonical_url"] = self.request.build_absolute_uri(
             self.object.get_absolute_url()
         )
+        context["author_url"] = self.request.build_absolute_uri(
+            reverse("public_profile", args=[self.object.author.get_username()])
+        )
+        structured_data = {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": self.object.title,
+            "description": context["page_description"],
+            "author": {
+                "@type": "Person",
+                "name": self.object.author.get_username(),
+                "url": context["author_url"],
+            },
+            "mainEntityOfPage": context["canonical_url"],
+            "publisher": {
+                "@type": "Organization",
+                "name": "Fieldnotes",
+            },
+        }
+        if self.object.published_at:
+            structured_data["datePublished"] = self.object.published_at
+        if self.object.updated_at:
+            structured_data["dateModified"] = self.object.updated_at
         if self.object.cover_image:
             context["og_image"] = self.request.build_absolute_uri(
                 self.object.cover_image.url
             )
             context["og_image_alt"] = self.object.image_alt or self.object.title
+            structured_data["image"] = [context["og_image"]]
+        context["article_json_ld"] = (
+            json.dumps(structured_data, cls=DjangoJSONEncoder)
+            .replace("&", "\\u0026")
+            .replace("<", "\\u003C")
+            .replace(">", "\\u003E")
+        )
         return context
 
 

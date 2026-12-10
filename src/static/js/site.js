@@ -63,6 +63,19 @@
     });
   });
 
+  document.querySelectorAll("[data-copy-link]").forEach((link) => {
+    link.addEventListener("click", async (event) => {
+      event.preventDefault();
+      const status = link.parentElement.querySelector("[data-copy-status]");
+      try {
+        await navigator.clipboard.writeText(link.href);
+        status.textContent = "Article link copied.";
+      } catch {
+        window.prompt("Copy this article link:", link.href);
+      }
+    });
+  });
+
   const draftKey = "fieldnotes-post-draft-v1";
   if (document.querySelector(".message.clear-post-draft")) {
     localStorage.removeItem(draftKey);

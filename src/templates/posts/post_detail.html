@@ -1,7 +1,27 @@
 {% extends "base.html" %}
 
 {% block title %}{{ post.title }} · Fieldnotes{% endblock %}
+{% block meta_description %}{{ page_description }}{% endblock %}
+{% block og_title %}{{ post.title }}{% endblock %}
+{% block og_description %}{{ page_description }}{% endblock %}
 {% block og_type %}article{% endblock %}
+{% block og_url %}{{ canonical_url }}{% endblock %}
+{% block twitter_title %}{{ post.title }}{% endblock %}
+{% block twitter_description %}{{ page_description }}{% endblock %}
+{% block article_metadata %}
+  <meta name="author" content="{{ post.author.get_username }}">
+  <meta property="article:author" content="{{ author_url }}">
+  {% if post.published_at %}<meta property="article:published_time" content="{{ post.published_at|date:'c' }}">{% endif %}
+  <meta name="twitter:label1" content="Written by">
+  <meta name="twitter:data1" content="{{ post.author.get_username }}">
+  {% if post.published_at %}
+    <meta name="twitter:label2" content="Published">
+    <meta name="twitter:data2" content="{{ post.published_at|date:'F j, Y' }}">
+  {% endif %}
+{% endblock %}
+{% block structured_data %}
+  <script type="application/ld+json">{{ article_json_ld|safe }}</script>
+{% endblock %}
 {% block content %}
   <article class="article">
     <header class="article-header">
@@ -95,6 +115,17 @@
       </footer>
     {% endif %}
   </article>
+  <section class="article-sharing" aria-labelledby="share-article-heading">
+    <h2 id="share-article-heading">Share this article</h2>
+    <div class="share-links">
+      <a href="{{ canonical_url }}" data-copy-link>Copy link</a>
+      <span class="visually-hidden" data-copy-status aria-live="polite"></span>
+      <a href="https://twitter.com/intent/tweet?url={{ canonical_url|urlencode }}&amp;text={{ post.title|urlencode }}" target="_blank" rel="noopener noreferrer">Share on X</a>
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ canonical_url|urlencode }}" target="_blank" rel="noopener noreferrer">Share on LinkedIn</a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u={{ canonical_url|urlencode }}" target="_blank" rel="noopener noreferrer">Share on Facebook</a>
+      <a href="mailto:?subject={{ post.title|urlencode }}&amp;body={{ canonical_url|urlencode }}">Share by email</a>
+    </div>
+  </section>
   <nav class="post-navigation" aria-label="More articles">
     {% if previous_post %}
       <a href="{{ previous_post.get_absolute_url }}"><span>Older article</span><strong>{{ previous_post.title }}</strong></a>

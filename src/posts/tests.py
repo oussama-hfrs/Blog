@@ -1,3 +1,4 @@
+import json
 from datetime import timedelta
 from importlib import import_module
 from io import StringIO
@@ -571,7 +572,9 @@ class PublicPostViewTests(TestCase):
     def test_detail_metadata_canonical_and_article_navigation(self):
         middle_time = timezone.now() - timedelta(days=1)
         self.post.published_at = middle_time
-        self.post.save(update_fields=["published_at"])
+        self.post.cover_image = "covers/example-cover.jpg"
+        self.post.image_alt = "A cover description"
+        self.post.save(update_fields=["published_at", "cover_image", "image_alt"])
         older = Post.objects.create(
             title="Older Article",
             body="Older body",
@@ -592,6 +595,40 @@ class PublicPostViewTests(TestCase):
         self.assertContains(response, "A short introduction.")
         self.assertContains(response, 'property="og:type" content="article"')
         self.assertContains(
+            response, 'name="twitter:title" content="A Published Article"'
+        )
+        self.assertContains(
+            response,
+            'property="og:image" content="http://testserver/media/covers/example-cover.jpg"',
+            html=False,
+        )
+        self.assertContains(
+            response, 'name="twitter:image:alt" content="A cover description"'
+        )
+        self.assertContains(
+            response,
+            'property="article:author" content="http://testserver/u/writer/"',
+            html=False,
+        )
+        self.assertContains(response, 'type="application/ld+json"')
+        article_data = json.loads(response.context["article_json_ld"])
+        self.assertEqual(article_data["@type"], "Article")
+        self.assertEqual(article_data["description"], "A short introduction.")
+        self.assertEqual(article_data["author"]["name"], "writer")
+        self.assertEqual(
+            article_data["mainEntityOfPage"],
+            f"http://testserver/{self.post.slug}/",
+        )
+        self.assertEqual(
+            article_data["image"],
+            ["http://testserver/media/covers/example-cover.jpg"],
+        )
+        self.assertContains(response, "data-copy-link")
+        self.assertContains(response, "Share on X")
+        self.assertContains(response, "Share on LinkedIn")
+        self.assertContains(response, "Share on Facebook")
+        self.assertContains(response, "Share by email")
+        self.assertContains(
             response,
             f'<link rel="canonical" href="http://testserver/{self.post.slug}/">',
             html=False,
@@ -602,6 +639,21 @@ class PublicPostViewTests(TestCase):
         self.assertEqual(response.context["previous_post"], older)
         self.assertEqual(response.context["next_post"], newer)
         self.assertContains(self.client.get("/"), "1 min read")
+
+    def test_article_structured_data_escapes_script_markup(self):
+        unsafe_title = "</script><script>alert(1)</script>"
+        post = Post.objects.create(
+            title=unsafe_title,
+            body="A published article.",
+            author=self.author,
+            status=Post.Status.PUBLISHED,
+        )
+
+        response = self.client.get(post.get_absolute_url())
+        structured_data = response.context["article_json_ld"]
+
+        self.assertEqual(json.loads(structured_data)["headline"], unsafe_title)
+        self.assertNotIn("</script><script>alert(1)", structured_data)
 
     def test_post_views_are_counted_once_per_session(self):
         url = self.post.get_absolute_url()
