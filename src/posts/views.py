@@ -219,7 +219,7 @@ class PostDetailView(DetailView):
             context["og_image"] = self.request.build_absolute_uri(
                 self.object.cover_image.url
             )
-            context["og_image_alt"] = self.object.image_alt or self.object.title
+            context["og_image_alt"] = self.object.cover_alt or self.object.title
             structured_data["image"] = [context["og_image"]]
         context["article_json_ld"] = (
             json.dumps(structured_data, cls=DjangoJSONEncoder)

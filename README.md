@@ -3,7 +3,9 @@
 Fieldnotes is a server-rendered Django blog with Markdown articles,
 categories, tags, account registration and password reset, instant member
 publishing, moderated comments, RSS, and a sitemap. It uses SQLite by default
-and can use PostgreSQL through `DATABASE_URL`.
+and can use PostgreSQL through `DATABASE_URL`. Fenced Markdown code uses
+Pygments highlighting, and article cover descriptions are editable with each
+post.
 
 ## Windows PowerShell setup
 

@@ -139,7 +139,7 @@ class ImageModelAndRenderingTests(TestCase):
         self.assertNotIn("cover.webp", post.cover_image.name)
         self.assertIn("covers/", post.cover_image.name)
         self.assertTrue(post.cover_thumbnail)
-        self.assertEqual(post.image_alt, candidate.alt)
+        self.assertEqual(post.cover_alt, candidate.alt)
         self.assertEqual(post.image_source_id, candidate.provider_id)
         for name in names:
             post.cover_image.storage.delete(name)
@@ -174,7 +174,7 @@ class ImageModelAndRenderingTests(TestCase):
             author=self.author,
             status=Post.Status.PUBLISHED,
             cover_image="covers/test.webp",
-            image_alt="A meaningful engineering cover",
+            cover_alt="A meaningful engineering cover",
             image_credit="<script>alert('bad')</script>",
             image_source_url="https://unsplash.com/photos/test",
             image_kind="stock",
@@ -205,7 +205,7 @@ class ImageModelAndRenderingTests(TestCase):
             status=Post.Status.PUBLISHED,
             cover_image="covers/test.webp",
             cover_thumbnail="covers/thumb.webp",
-            image_alt="A useful covered post",
+            cover_alt="A useful covered post",
         )
         response = self.client.get(reverse("posts:home"))
         self.assertContains(response, 'loading="lazy"')
@@ -283,7 +283,7 @@ class DailyArticleImageChainTests(TestCase):
         self.assertTrue(post.cover_image)
         self.assertTrue(post.cover_thumbnail)
         self.assertEqual(post.image_kind, "generated")
-        self.assertIn("Offline Testing", post.image_alt)
+        self.assertIn("Offline Testing", post.cover_alt)
         with Image.open(post.cover_image.path) as cover:
             self.assertEqual(cover.size, (1600, 900))
             print(

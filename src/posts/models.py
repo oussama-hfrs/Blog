@@ -123,7 +123,11 @@ class Post(models.Model):
         upload_to=post_cover_upload_to,
         blank=True,
     )
-    image_alt = models.CharField(max_length=300, blank=True)
+    cover_alt = models.CharField(
+        max_length=300,
+        blank=True,
+        help_text="Describe the cover image; leave blank to use the article title.",
+    )
     image_credit = models.CharField(max_length=300, blank=True)
     image_source_url = models.URLField(blank=True)
     image_license = models.CharField(max_length=300, blank=True)

@@ -9,6 +9,7 @@ from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
+from pygments.token import STANDARD_TYPES
 
 ALLOWED_MARKDOWN_TAGS = [
     "a",
@@ -16,6 +17,7 @@ ALLOWED_MARKDOWN_TAGS = [
     "br",
     "code",
     "del",
+    "div",
     "em",
     "h1",
     "h2",
@@ -31,6 +33,7 @@ ALLOWED_MARKDOWN_TAGS = [
     "pre",
     "s",
     "strong",
+    "span",
     "table",
     "tbody",
     "td",
@@ -43,6 +46,21 @@ ALLOWED_MARKDOWN_ATTRIBUTES = {
     "a": ["href", "rel", "title"],
     "img": ["src", "alt", "title"],
 }
+PYGMENTS_TOKEN_CLASSES = (frozenset(STANDARD_TYPES.values()) - {""}) | {"hll"}
+MARKDOWN_WRAPPER_CLASSES = {"codehilite", "toc"}
+
+
+def _allowed_markdown_attribute(tag, name, value):
+    if name == "class":
+        classes = set(value.split())
+        if tag == "div":
+            return bool(classes) and classes <= MARKDOWN_WRAPPER_CLASSES
+        if tag == "span":
+            return bool(classes) and classes <= PYGMENTS_TOKEN_CLASSES
+        return False
+    if name == "id":
+        return tag in {f"h{level}" for level in range(1, 7)}
+    return name in ALLOWED_MARKDOWN_ATTRIBUTES.get(tag, ())
 
 
 def unique_slug(model, value):
@@ -283,12 +301,13 @@ def _nofollow_ugc(attrs, new=False):
 def render_markdown(source):
     rendered = markdown.markdown(
         source,
-        extensions=["fenced_code", "sane_lists", "tables"],
+        extensions=["fenced_code", "codehilite", "sane_lists", "tables"],
+        extension_configs={"codehilite": {"guess_lang": False}},
     )
     sanitized = bleach.clean(
         rendered,
         tags=ALLOWED_MARKDOWN_TAGS,
-        attributes=ALLOWED_MARKDOWN_ATTRIBUTES,
+        attributes=_allowed_markdown_attribute,
         strip=True,
     )
     linked = bleach.linkify(
@@ -301,21 +320,18 @@ def render_markdown(source):
 
 def render_markdown_with_toc(source):
     markdown_parser = markdown.Markdown(
-        extensions=["fenced_code", "sane_lists", "tables", "toc"],
+        extensions=["fenced_code", "codehilite", "sane_lists", "tables", "toc"],
+        extension_configs={"codehilite": {"guess_lang": False}},
     )
     rendered = markdown_parser.convert(source)
     heading_count = sum(
         1 + sum(1 for _ in _walk_toc_tokens(item["children"]))
         for item in markdown_parser.toc_tokens
     )
-    heading_attributes = {
-        **ALLOWED_MARKDOWN_ATTRIBUTES,
-        **{f"h{level}": ["id"] for level in range(1, 7)},
-    }
     sanitized_body = bleach.clean(
         rendered,
         tags=ALLOWED_MARKDOWN_TAGS,
-        attributes=heading_attributes,
+        attributes=_allowed_markdown_attribute,
         strip=True,
     )
     linked_body = bleach.linkify(
@@ -329,7 +345,7 @@ def render_markdown_with_toc(source):
     sanitized_toc = bleach.clean(
         markdown_parser.toc,
         tags=["div", "ul", "li", "a"],
-        attributes={"a": ["href"]},
+        attributes=_allowed_markdown_attribute,
         strip=True,
     )
     return mark_safe(linked_body), mark_safe(sanitized_toc)

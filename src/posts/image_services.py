@@ -384,7 +384,7 @@ def attach_candidate(post, candidate, topic, category):
             save=False,
         )
         written_names.append(post.cover_thumbnail.name)
-        post.image_alt = candidate.alt or f"{topic} - {category}"
+        post.cover_alt = candidate.alt or f"{topic} - {category}"
         post.image_credit = candidate.credit
         post.image_source_url = candidate.source_url
         post.image_license = candidate.license

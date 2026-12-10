@@ -80,6 +80,7 @@ class PostForm(OwnedSeriesFormMixin, forms.ModelForm):
             "slug",
             "body",
             "cover_image",
+            "cover_alt",
             "excerpt",
             "status",
             "published_at",
@@ -127,6 +128,7 @@ class SubmissionForm(OwnedSeriesFormMixin, forms.ModelForm):
             "excerpt",
             "body",
             "cover_image",
+            "cover_alt",
             "series",
             "series_order",
         )

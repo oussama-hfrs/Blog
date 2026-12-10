@@ -52,6 +52,7 @@ class AccountAndAuthorWorkflowTests(TestCase):
             "title": "A New Draft",
             "slug": "",
             "body": "Draft body",
+            "cover_alt": "",
             "excerpt": "",
             "status": Post.Status.DRAFT,
             "published_at": "",
@@ -152,16 +153,18 @@ class AccountAndAuthorWorkflowTests(TestCase):
         self.assertEqual(dashboard.status_code, 200)
         self.assertContains(dashboard, "My posts")
         self.assertEqual(create.status_code, 200)
+        self.assertContains(create, 'name="cover_alt"')
 
     def test_registered_user_can_create_and_preview_their_own_draft(self):
         self.client.force_login(self.reader)
         response = self.client.post(
             reverse("accounts:post-create"),
-            self.post_form_data(),
+            self.post_form_data(cover_alt="A cover for the article."),
         )
 
         created = Post.objects.get(title="A New Draft")
         self.assertEqual(created.author, self.reader)
+        self.assertEqual(created.cover_alt, "A cover for the article.")
         self.assertRedirects(
             response,
             reverse("accounts:post-preview", args=[created.pk]),
@@ -310,6 +313,7 @@ class InstantSubmissionTests(TestCase):
             "tags": "community, writing",
             "excerpt": "",
             "body": "A useful community post with enough detail. " * 4,
+            "cover_alt": "",
             "website": "",
             "action": "publish",
         }
@@ -338,6 +342,7 @@ class InstantSubmissionTests(TestCase):
         self.client.force_login(self.author)
         form = self.client.get(reverse("submit_post"))
         self.assertContains(form, 'name="category"')
+        self.assertContains(form, 'name="cover_alt"')
         self.assertNotContains(form, 'name="post_' + 'type"')
         self.assertNotContains(form, 'name="type"')
 
@@ -345,6 +350,7 @@ class InstantSubmissionTests(TestCase):
             reverse("submit_post"),
             self.submission_data(
                 author=self.other_author.pk,
+                cover_alt="A descriptive cover",
                 **{"post_" + "type": "st" + "ory", "type": "st" + "ory"},
             ),
         )
@@ -352,6 +358,7 @@ class InstantSubmissionTests(TestCase):
 
         self.assertRedirects(article_response, article.get_absolute_url())
         self.assertEqual(article.author, self.author)
+        self.assertEqual(article.cover_alt, "A descriptive cover")
         self.assertEqual(article.status, Post.Status.PUBLISHED)
         self.assertLessEqual(article.published_at, timezone.now())
         self.assertEqual(article.excerpt, self.submission_data()["body"].strip())

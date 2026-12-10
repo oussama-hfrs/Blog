@@ -16,7 +16,11 @@ from django.views.defaults import server_error
 from accounts.models import Follow, Notification
 
 from .models import Bookmark, Category, Like, Post, PostViewDaily, Series, Tag
-from .services import categories_with_published_article_counts, estimate_reading_time
+from .services import (
+    categories_with_published_article_counts,
+    estimate_reading_time,
+    render_markdown,
+)
 
 
 class PostModelTests(TestCase):
@@ -552,6 +556,47 @@ class PublicPostViewTests(TestCase):
         self.assertContains(response, "<strong>Safe text</strong>")
         self.assertContains(response, 'rel="nofollow ugc"', html=False)
 
+    def test_fenced_code_is_highlighted_and_only_safe_classes_survive(self):
+        fenced_code = '```python\nprint("safe")\n```'
+        rendered_markdown = str(render_markdown(fenced_code))
+        self.assertIn('<div class="codehilite">', rendered_markdown)
+        self.assertIn('<span class="nb">print</span>', rendered_markdown)
+
+        self.post.body = fenced_code
+        self.post.save(update_fields=["body"])
+        highlighted = self.client.get(self.post.get_absolute_url())
+
+        self.assertContains(highlighted, '<div class="codehilite">', html=False)
+        self.assertContains(highlighted, '<span class="nb">print</span>', html=False)
+
+        self.post.body = (
+            '<div class="codehilite attacker">'
+            '<span class="nb attacker">safe</span></div>'
+        )
+        self.post.save(update_fields=["body"])
+        sanitized = self.client.get(self.post.get_absolute_url())
+
+        self.assertNotContains(sanitized, 'class="attacker"', html=False)
+        self.assertContains(sanitized, "<div>", html=False)
+        self.assertContains(sanitized, "<span>safe</span>", html=False)
+
+    def test_cover_alt_is_used_on_article_and_grid_images_with_title_fallback(self):
+        self.post.cover_image = "covers/example-cover.jpg"
+        self.post.cover_alt = "A description of the artwork"
+        self.post.save(update_fields=["cover_image", "cover_alt"])
+
+        detail = self.client.get(self.post.get_absolute_url())
+        home = self.client.get("/")
+        self.assertContains(detail, 'alt="A description of the artwork"', html=False)
+        self.assertContains(home, 'alt="A description of the artwork"', html=False)
+
+        self.post.cover_alt = ""
+        self.post.save(update_fields=["cover_alt"])
+        detail_without_alt = self.client.get(self.post.get_absolute_url())
+        home_without_alt = self.client.get("/")
+        self.assertContains(detail_without_alt, 'alt="A Published Article"', html=False)
+        self.assertContains(home_without_alt, 'alt="A Published Article"', html=False)
+
     def test_home_query_count_is_constant_as_posts_grow(self):
         with self.assertNumQueries(8):
             self.client.get("/")
@@ -573,8 +618,8 @@ class PublicPostViewTests(TestCase):
         middle_time = timezone.now() - timedelta(days=1)
         self.post.published_at = middle_time
         self.post.cover_image = "covers/example-cover.jpg"
-        self.post.image_alt = "A cover description"
-        self.post.save(update_fields=["published_at", "cover_image", "image_alt"])
+        self.post.cover_alt = "A cover description"
+        self.post.save(update_fields=["published_at", "cover_image", "cover_alt"])
         older = Post.objects.create(
             title="Older Article",
             body="Older body",

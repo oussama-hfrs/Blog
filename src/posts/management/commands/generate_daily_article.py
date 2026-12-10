@@ -99,7 +99,7 @@ class Command(BaseCommand):
                         update_fields=[
                             "cover_image",
                             "cover_thumbnail",
-                            "image_alt",
+                            "cover_alt",
                             "image_credit",
                             "image_source_url",
                             "image_license",
