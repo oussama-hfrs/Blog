@@ -1,5 +1,6 @@
 from django.contrib import admin, messages
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from accounts.services import notify_approved_comment
 
@@ -28,7 +29,7 @@ class CommentAdmin(admin.ModelAdmin):
             notify_approved_comment(comment)
         self.message_user(
             request,
-            f"Approved {updated} comment(s).",
+            _("Approved %(count)s comment(s).") % {"count": updated},
             messages.SUCCESS,
         )
 
@@ -55,7 +56,11 @@ class ReportAdmin(admin.ModelAdmin):
             reviewed_at=timezone.now(),
             reviewed_by=request.user,
         )
-        self.message_user(request, f"Reviewed {updated} report(s).", messages.SUCCESS)
+        self.message_user(
+            request,
+            _("Reviewed %(count)s report(s).") % {"count": updated},
+            messages.SUCCESS,
+        )
 
     @admin.action(description="Dismiss selected reports")
     def dismiss_selected(self, request, queryset):
@@ -64,4 +69,8 @@ class ReportAdmin(admin.ModelAdmin):
             reviewed_at=timezone.now(),
             reviewed_by=request.user,
         )
-        self.message_user(request, f"Dismissed {updated} report(s).", messages.SUCCESS)
+        self.message_user(
+            request,
+            _("Dismissed %(count)s report(s).") % {"count": updated},
+            messages.SUCCESS,
+        )

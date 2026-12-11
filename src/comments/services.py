@@ -5,6 +5,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from posts.models import Post
 
@@ -12,7 +13,7 @@ from .models import Comment, Report
 
 RATE_LIMIT_COUNT = 5
 RATE_LIMIT_WINDOW = timedelta(minutes=10)
-AUTO_HIDE_REASON = "Automatically hidden after reaching the report threshold."
+AUTO_HIDE_REASON = _("Automatically hidden after reaching the report threshold.")
 
 
 class DuplicateReportError(Exception):

@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="form-panel">
-    <p class="eyebrow">Community moderation</p>
-    <h1>Report this {% if target.title %}post{% else %}comment{% endif %}</h1>
+    <p class="eyebrow">{% translate "Community moderation" %}</p>
+    <h1>{% if target.title %}{% translate "Report this post" %}{% else %}{% translate "Report this comment" %}{% endif %}</h1>
     {% if target.title %}
       <p class="muted-copy">{{ target.title }}</p>
     {% else %}
@@ -12,8 +13,8 @@
     <form method="post">
       {% csrf_token %}
       {{ form.as_p }}
-      <button class="button" type="submit">Send report</button>
-      <a class="button button-secondary" href="{% if target.title %}{{ target.get_absolute_url }}{% else %}{% url 'posts:detail' target.post.slug %}#comments{% endif %}">Cancel</a>
+      <button class="button" type="submit">{% translate "Send report" %}</button>
+      <a class="button button-secondary" href="{% if target.title %}{{ target.get_absolute_url }}{% else %}{% url 'posts:detail' target.post.slug %}#comments{% endif %}">{% translate "Cancel" %}</a>
     </form>
   </section>
 {% endblock %}

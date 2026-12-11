@@ -16,6 +16,8 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.translation import get_language
+from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import (
     CreateView,
@@ -91,6 +93,7 @@ class PostCreateView(LoginRequiredMixin, CreateView):
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["author"] = self.request.user
+        kwargs["language"] = get_language()
         return kwargs
 
     def get_context_data(self, **kwargs):
@@ -106,7 +109,7 @@ class PostCreateView(LoginRequiredMixin, CreateView):
         )
         if self.submission_mode and profile and profile.banned_from_publishing:
             messages.error(
-                request, "Your account is currently blocked from publishing."
+                request, _("Your account is currently blocked from publishing.")
             )
             return redirect("my_posts")
         return super().dispatch(request, *args, **kwargs)
@@ -121,7 +124,7 @@ class PostCreateView(LoginRequiredMixin, CreateView):
         if self.submission_mode:
             action = self.request.POST.get("action")
             if action not in {"publish", "draft"}:
-                form.add_error(None, "Choose whether to publish or save a draft.")
+                form.add_error(None, _("Choose whether to publish or save a draft."))
                 return self.form_invalid(form)
             form.instance.status = (
                 Post.Status.PUBLISHED if action == "publish" else Post.Status.DRAFT
@@ -135,7 +138,9 @@ class PostCreateView(LoginRequiredMixin, CreateView):
             and profile.banned_from_publishing
             and form.instance.status == Post.Status.PUBLISHED
         ):
-            form.add_error(None, "Your account is currently blocked from publishing.")
+            form.add_error(
+                None, _("Your account is currently blocked from publishing.")
+            )
             return self.form_invalid(form)
 
         if (
@@ -147,7 +152,7 @@ class PostCreateView(LoginRequiredMixin, CreateView):
                 False,
             )
         ):
-            form.add_error(None, "Verify your email address before publishing.")
+            form.add_error(None, _("Verify your email address before publishing."))
             return self.form_invalid(form)
 
         form.instance.author = self.request.user
@@ -161,7 +166,9 @@ class PostCreateView(LoginRequiredMixin, CreateView):
             self.object.tags.set(form.tags_for_save())
             messages.success(
                 self.request,
-                "Your post is published." if action == "publish" else "Draft saved.",
+                _("Your post is published.")
+                if action == "publish"
+                else _("Draft saved."),
                 extra_tags="clear-post-draft",
             )
         return response
@@ -194,7 +201,9 @@ class PostUpdateView(LoginRequiredMixin, OwnedPostMixin, UpdateView):
             and profile
             and profile.banned_from_publishing
         ):
-            form.add_error(None, "Your account is currently blocked from publishing.")
+            form.add_error(
+                None, _("Your account is currently blocked from publishing.")
+            )
             return self.form_invalid(form)
         if self.original_status == Post.Status.PUBLISHED:
             form.instance.status = Post.Status.PUBLISHED
@@ -253,7 +262,7 @@ class ProfileSettingsView(LoginRequiredMixin, FormView):
 
     def form_valid(self, form):
         form.save()
-        messages.success(self.request, "Your profile has been updated.")
+        messages.success(self.request, _("Your profile has been updated."))
         return super().form_valid(form)
 
 
@@ -299,7 +308,7 @@ class FollowToggleView(LoginRequiredMixin, View):
     def post(self, request, username):
         author = get_object_or_404(get_user_model(), username=username)
         if author == request.user:
-            messages.error(request, "You cannot follow your own profile.")
+            messages.error(request, _("You cannot follow your own profile."))
             return redirect("public_profile", username=username)
 
         follow, created = Follow.objects.get_or_create(
@@ -313,10 +322,17 @@ class FollowToggleView(LoginRequiredMixin, View):
                 verb=Notification.Verb.NEW_FOLLOWER,
                 target=request.user,
             )
-            messages.success(request, f"You are now following {author.get_username()}.")
+            messages.success(
+                request,
+                _("You are now following %(username)s.")
+                % {"username": author.get_username()},
+            )
         else:
             follow.delete()
-            messages.success(request, f"You unfollowed {author.get_username()}.")
+            messages.success(
+                request,
+                _("You unfollowed %(username)s.") % {"username": author.get_username()},
+            )
         return redirect("public_profile", username=username)
 
 
@@ -366,7 +382,7 @@ class NotificationMarkAllReadView(LoginRequiredMixin, View):
             recipient=request.user,
             read=False,
         ).update(read=True)
-        messages.success(request, "All notifications have been marked as read.")
+        messages.success(request, _("All notifications have been marked as read."))
         return redirect("notifications")
 
 

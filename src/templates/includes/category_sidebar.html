@@ -1,40 +1,41 @@
+{% load i18n %}
 <aside class="category-sidebar">
   {% if popular_posts %}
     <section class="category-sidebar-popular" aria-labelledby="popular-posts-heading">
-      <h2 id="popular-posts-heading">Popular this month</h2>
+      <h2 id="popular-posts-heading">{% translate "Popular this month" %}</h2>
       <ol>
         {% for post in popular_posts %}
           <li>
             <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
-            <span>{{ post.view_count }} views · {{ post.like_count }} likes</span>
+            <span>{% blocktranslate with views=post.view_count likes=post.like_count %}{{ views }} views · {{ likes }} likes{% endblocktranslate %}</span>
           </li>
         {% endfor %}
       </ol>
     </section>
   {% endif %}
   <details class="category-filter" open>
-    <summary>Filter by category</summary>
-    <nav aria-label="Categories">
-      <h2>Categories</h2>
+    <summary>{% translate "Filter by category" %}</summary>
+    <nav aria-label="{% translate 'Categories' %}">
+      <h2>{% translate "Categories" %}</h2>
       {% if category_sidebar|length >= 10 %}
-        <label class="visually-hidden" for="category-filter-search">Filter category names</label>
+        <label class="visually-hidden" for="category-filter-search">{% translate "Filter category names" %}</label>
         <input
           class="category-filter-search"
           id="category-filter-search"
           type="search"
-          placeholder="Filter categories"
+          placeholder="{% translate 'Filter categories' %}"
           autocomplete="off"
           data-category-filter
         >
       {% endif %}
       <ul class="category-filter-list">
-        <li data-category-name="All">
+        <li data-category-name="{% translate 'All' %}" data-category-all="true">
           {% if request.resolver_match.url_name == "search" and query %}
             <a href="{% url 'posts:search' %}?q={{ query|urlencode }}"
-              {% if not selected_category_slug %}aria-current="page"{% endif %}>All</a>
+              {% if not selected_category_slug %}aria-current="page"{% endif %}>{% translate "All" %}</a>
           {% else %}
             <a href="{% url 'posts:home' %}"
-              {% if not selected_category_slug %}aria-current="page"{% endif %}>All</a>
+              {% if not selected_category_slug %}aria-current="page"{% endif %}>{% translate "All" %}</a>
           {% endif %}
         </li>
         {% for category in popular_categories %}
@@ -43,7 +44,7 @@
         {% if other_categories %}
           <li class="category-more-item">
             <details class="category-more"{% if selected_category_in_other %} open{% endif %}>
-              <summary>More categories ({{ other_categories|length }})</summary>
+              <summary>{% blocktranslate with count=other_categories|length %}More categories ({{ count }}){% endblocktranslate %}</summary>
               <ul class="category-filter-list category-filter-list-more">
                 {% for category in other_categories %}
                   {% include "includes/category_filter_item.html" %}

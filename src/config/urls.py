@@ -16,9 +16,12 @@ Including another URLconf
 """
 
 from django.conf import settings
+from django.conf.urls.i18n import i18n_patterns
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.contrib.sitemaps.views import sitemap
+from django.urls import include, path, reverse_lazy
+from django.views.generic import RedirectView
 
 from accounts.views import (
     FollowingPostListView,
@@ -36,9 +39,39 @@ from comments.views import (
     ModerationQueueView,
     ReportCreateView,
 )
+from posts.feeds import LatestPostsFeed
+from posts.seo import robots_txt
+from posts.sitemaps import (
+    CategorySitemap,
+    PostSitemap,
+    SeriesSitemap,
+    StaticPageSitemap,
+    TagSitemap,
+)
+
+sitemaps = {
+    "posts": PostSitemap,
+    "categories": CategorySitemap,
+    "tags": TagSitemap,
+    "series": SeriesSitemap,
+    "pages": StaticPageSitemap,
+}
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("feed/", LatestPostsFeed(), name="feed"),
+    path(
+        "feed/<str:language_code>/",
+        LatestPostsFeed(),
+        name="language-feed",
+    ),
+    path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
+    path("robots.txt", robots_txt, name="robots"),
+    path("i18n/", include("django.conf.urls.i18n")),
+    path("", RedirectView.as_view(url=reverse_lazy("posts:home"), permanent=False)),
+]
+
+urlpatterns += i18n_patterns(
     path("submit/", PostCreateView.as_view(submission_mode=True), name="submit_post"),
     path("my-posts/", PostDashboardView.as_view(), name="my_posts"),
     path("following/", FollowingPostListView.as_view(), name="following"),
@@ -83,7 +116,8 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),
     path("comments/", include("comments.urls")),
     path("", include("posts.urls")),
-]
+    prefix_default_language=True,
+)
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

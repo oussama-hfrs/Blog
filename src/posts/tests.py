@@ -15,7 +15,16 @@ from django.views.defaults import server_error
 
 from accounts.models import Follow, Notification
 
-from .models import Bookmark, Category, Like, Post, PostViewDaily, Series, Tag
+from .models import (
+    Bookmark,
+    Category,
+    Like,
+    Post,
+    PostViewDaily,
+    Series,
+    Tag,
+    TopicLog,
+)
 from .services import (
     categories_with_published_article_counts,
     estimate_reading_time,
@@ -137,9 +146,9 @@ class PublicPostViewTests(TestCase):
         )
 
     def test_home_and_detail_only_show_published_posts(self):
-        home = self.client.get("/")
-        detail = self.client.get(f"/{self.post.slug}/")
-        draft = self.client.get(f"/{self.draft.slug}/")
+        home = self.client.get("/en/")
+        detail = self.client.get(f"/en/{self.post.slug}/")
+        draft = self.client.get(f"/en/{self.draft.slug}/")
 
         self.assertContains(home, "A Published Article")
         self.assertNotContains(home, "A Private Draft")
@@ -151,28 +160,28 @@ class PublicPostViewTests(TestCase):
         )
 
     def test_old_type_and_stories_urls_redirect_or_ignore_type_safely(self):
-        self.assertEqual(self.client.get("/" + "stories" + "/").status_code, 301)
+        self.assertEqual(self.client.get("/en/" + "stories" + "/").status_code, 301)
         self.assertEqual(
-            self.client.get("/types/" + "st" + "ory/").status_code,
+            self.client.get("/en/types/" + "st" + "ory/").status_code,
             301,
         )
-        filtered = self.client.get("/", {"type": "st" + "ory"})
+        filtered = self.client.get("/en/", {"type": "st" + "ory"})
         self.assertEqual(filtered.status_code, 200)
         self.assertContains(filtered, self.post.title)
 
     def test_category_tag_and_author_pages_list_published_posts(self):
-        category = self.client.get(f"/categories/{self.category.slug}/")
-        tag = self.client.get(f"/tags/{self.tag.slug}/")
-        author = self.client.get(f"/authors/{self.author.username}/")
+        category = self.client.get(f"/en/categories/{self.category.slug}/")
+        tag = self.client.get(f"/en/tags/{self.tag.slug}/")
+        author = self.client.get(f"/en/authors/{self.author.username}/")
 
         for response in (category, tag, author):
             self.assertContains(response, "A Published Article")
             self.assertNotContains(response, "A Private Draft")
 
     def test_category_sidebar_renders_on_home_category_and_search_pages(self):
-        home = self.client.get("/")
-        category = self.client.get(f"/category/{self.category.slug}/")
-        search = self.client.get("/search/", {"q": "Published"})
+        home = self.client.get("/en/")
+        category = self.client.get(f"/en/category/{self.category.slug}/")
+        search = self.client.get("/en/search/", {"q": "Published"})
 
         for response in (home, category, search):
             self.assertContains(
@@ -194,7 +203,7 @@ class PublicPostViewTests(TestCase):
         )
 
     def test_home_has_one_category_filter_and_responsive_article_region(self):
-        response = self.client.get("/")
+        response = self.client.get("/en/")
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '<main id="main"', html=False)
@@ -218,7 +227,7 @@ class PublicPostViewTests(TestCase):
         )
 
     def test_popular_posts_lead_the_sidebar_and_are_removed_from_page_heading(self):
-        response = self.client.get("/")
+        response = self.client.get("/en/")
         html = response.content.decode()
 
         layout_index = html.index('class="article-list-layout"')
@@ -245,7 +254,7 @@ class PublicPostViewTests(TestCase):
                 )
                 post.categories.add(category)
 
-        response = self.client.get("/")
+        response = self.client.get("/en/")
 
         self.assertEqual(
             [category.name for category in response.context["popular_categories"]],
@@ -274,7 +283,7 @@ class PublicPostViewTests(TestCase):
             )
         self.assertContains(response, '<details class="category-more">', html=False)
 
-        selected = self.client.get("/category/popular-5/")
+        selected = self.client.get("/en/category/popular-5/")
 
         self.assertContains(
             selected,
@@ -299,7 +308,7 @@ class PublicPostViewTests(TestCase):
         )
         removed.categories.add(self.category)
 
-        response = self.client.get("/")
+        response = self.client.get("/en/")
 
         self.assertContains(response, f"{self.category.name} (1)")
         self.assertContains(response, f"{empty.name} (0)")
@@ -308,7 +317,7 @@ class PublicPostViewTests(TestCase):
             response.context["category_sidebar"],
         )
         self.assertContains(response, 'aria-current="page"', html=False)
-        empty_response = self.client.get(f"/category/{empty.slug}/")
+        empty_response = self.client.get(f"/en/category/{empty.slug}/")
         self.assertEqual(empty_response.status_code, 200)
         self.assertContains(
             empty_response,
@@ -319,14 +328,14 @@ class PublicPostViewTests(TestCase):
         Category.objects.create(name="Zebra")
         Category.objects.create(name="Alpha")
 
-        response = self.client.get("/")
+        response = self.client.get("/en/")
         names = list(response.context["category_sidebar"])
         names = [category.name for category in names]
 
         self.assertEqual(names, sorted(names))
         self.assertContains(
             response,
-            'href="/"',
+            'href="/en/"',
             html=False,
         )
         self.assertContains(
@@ -345,7 +354,7 @@ class PublicPostViewTests(TestCase):
         )
         matching.categories.add(second_category)
 
-        response = self.client.get(f"/category/{second_category.slug}/")
+        response = self.client.get(f"/en/category/{second_category.slug}/")
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, matching.title)
@@ -366,11 +375,11 @@ class PublicPostViewTests(TestCase):
         )
         self.assertContains(
             response,
-            f'<link rel="canonical" href="http://testserver/category/{second_category.slug}/">',
+            f'<link rel="canonical" href="http://testserver/en/category/{second_category.slug}/">',
             html=False,
         )
         self.assertEqual(
-            self.client.get("/category/does-not-exist/").status_code,
+            self.client.get("/en/category/does-not-exist/").status_code,
             404,
         )
 
@@ -385,9 +394,9 @@ class PublicPostViewTests(TestCase):
             )
             post.categories.add(self.category)
 
-        first_page = self.client.get(f"/category/{self.category.slug}/")
+        first_page = self.client.get(f"/en/category/{self.category.slug}/")
         second_page = self.client.get(
-            f"/category/{self.category.slug}/",
+            f"/en/category/{self.category.slug}/",
             {"page": 2},
         )
 
@@ -396,17 +405,17 @@ class PublicPostViewTests(TestCase):
         self.assertContains(first_page, "Engineering Page Article")
         self.assertContains(
             first_page,
-            f'href="/category/{self.category.slug}/"',
+            f'href="/en/category/{self.category.slug}/"',
             html=False,
         )
         self.assertNotContains(
             first_page,
-            f"/category/{self.category.slug}/?page=",
+            f"/en/category/{self.category.slug}/?page=",
         )
 
     def test_category_filter_search_preserves_query_and_unknown_category_404(self):
         response = self.client.get(
-            "/search/",
+            "/en/search/",
             {
                 "q": "Published",
                 "category": self.category.slug,
@@ -422,7 +431,7 @@ class PublicPostViewTests(TestCase):
         )
         self.assertEqual(
             self.client.get(
-                "/search/",
+                "/en/search/",
                 {"q": "Published", "category": "missing"},
             ).status_code,
             404,
@@ -470,7 +479,7 @@ class PublicPostViewTests(TestCase):
         )
         script_title.categories.add(category)
 
-        response = self.client.get("/")
+        response = self.client.get("/en/")
 
         self.assertNotContains(response, "<script>")
         self.assertNotContains(response, "<b>Article & Notes</b>")
@@ -493,9 +502,9 @@ class PublicPostViewTests(TestCase):
     def test_category_pages_include_old_new_and_empty_categories(self):
         empty_category = Category.objects.create(name="Empty Category")
 
-        old_category = self.client.get(f"/categories/{self.category.slug}/")
-        new_category = self.client.get("/category/technology/")
-        empty = self.client.get(f"/categories/{empty_category.slug}/")
+        old_category = self.client.get(f"/en/categories/{self.category.slug}/")
+        new_category = self.client.get("/en/category/technology/")
+        empty = self.client.get(f"/en/categories/{empty_category.slug}/")
 
         self.assertEqual(old_category.status_code, 200)
         self.assertContains(old_category, "A Published Article")
@@ -535,9 +544,9 @@ class PublicPostViewTests(TestCase):
         self.assertEqual(category_admin.status_code, 200)
 
     def test_search_matches_title_and_body_but_not_drafts(self):
-        title_results = self.client.get("/search/", {"q": "Published Article"})
-        body_results = self.client.get("/search/", {"q": "searchable phrase"})
-        draft_results = self.client.get("/search/", {"q": "Private Draft"})
+        title_results = self.client.get("/en/search/", {"q": "Published Article"})
+        body_results = self.client.get("/en/search/", {"q": "searchable phrase"})
+        draft_results = self.client.get("/en/search/", {"q": "Private Draft"})
 
         self.assertContains(title_results, "A Published Article")
         self.assertContains(body_results, "A Published Article")
@@ -550,7 +559,7 @@ class PublicPostViewTests(TestCase):
         )
         self.post.save()
 
-        response = self.client.get(f"/{self.post.slug}/")
+        response = self.client.get(f"/en/{self.post.slug}/")
 
         self.assertNotContains(response, "<script>")
         self.assertContains(response, "<strong>Safe text</strong>")
@@ -559,14 +568,16 @@ class PublicPostViewTests(TestCase):
     def test_fenced_code_is_highlighted_and_only_safe_classes_survive(self):
         fenced_code = '```python\nprint("safe")\n```'
         rendered_markdown = str(render_markdown(fenced_code))
-        self.assertIn('<div class="codehilite">', rendered_markdown)
+        self.assertIn('<div class="codehilite" dir="ltr">', rendered_markdown)
         self.assertIn('<span class="nb">print</span>', rendered_markdown)
 
         self.post.body = fenced_code
         self.post.save(update_fields=["body"])
         highlighted = self.client.get(self.post.get_absolute_url())
 
-        self.assertContains(highlighted, '<div class="codehilite">', html=False)
+        self.assertContains(
+            highlighted, '<div class="codehilite" dir="ltr">', html=False
+        )
         self.assertContains(highlighted, '<span class="nb">print</span>', html=False)
 
         self.post.body = (
@@ -586,20 +597,20 @@ class PublicPostViewTests(TestCase):
         self.post.save(update_fields=["cover_image", "cover_alt"])
 
         detail = self.client.get(self.post.get_absolute_url())
-        home = self.client.get("/")
+        home = self.client.get("/en/")
         self.assertContains(detail, 'alt="A description of the artwork"', html=False)
         self.assertContains(home, 'alt="A description of the artwork"', html=False)
 
         self.post.cover_alt = ""
         self.post.save(update_fields=["cover_alt"])
         detail_without_alt = self.client.get(self.post.get_absolute_url())
-        home_without_alt = self.client.get("/")
+        home_without_alt = self.client.get("/en/")
         self.assertContains(detail_without_alt, 'alt="A Published Article"', html=False)
         self.assertContains(home_without_alt, 'alt="A Published Article"', html=False)
 
     def test_home_query_count_is_constant_as_posts_grow(self):
         with self.assertNumQueries(8):
-            self.client.get("/")
+            self.client.get("/en/")
 
         for number in range(12):
             post = Post.objects.create(
@@ -612,7 +623,7 @@ class PublicPostViewTests(TestCase):
             post.tags.add(self.tag)
 
         with self.assertNumQueries(8):
-            self.client.get("/")
+            self.client.get("/en/")
 
     def test_detail_metadata_canonical_and_article_navigation(self):
         middle_time = timezone.now() - timedelta(days=1)
@@ -635,7 +646,7 @@ class PublicPostViewTests(TestCase):
             published_at=middle_time + timedelta(hours=12),
         )
 
-        response = self.client.get(f"/{self.post.slug}/")
+        response = self.client.get(f"/en/{self.post.slug}/")
 
         self.assertContains(response, "A short introduction.")
         self.assertContains(response, 'property="og:type" content="article"')
@@ -652,7 +663,7 @@ class PublicPostViewTests(TestCase):
         )
         self.assertContains(
             response,
-            'property="article:author" content="http://testserver/u/writer/"',
+            'property="article:author" content="http://testserver/en/u/writer/"',
             html=False,
         )
         self.assertContains(response, 'type="application/ld+json"')
@@ -662,7 +673,7 @@ class PublicPostViewTests(TestCase):
         self.assertEqual(article_data["author"]["name"], "writer")
         self.assertEqual(
             article_data["mainEntityOfPage"],
-            f"http://testserver/{self.post.slug}/",
+            f"http://testserver/en/{self.post.slug}/",
         )
         self.assertEqual(
             article_data["image"],
@@ -675,7 +686,7 @@ class PublicPostViewTests(TestCase):
         self.assertContains(response, "Share by email")
         self.assertContains(
             response,
-            f'<link rel="canonical" href="http://testserver/{self.post.slug}/">',
+            f'<link rel="canonical" href="http://testserver/en/{self.post.slug}/">',
             html=False,
         )
         self.assertContains(response, "1 min read")
@@ -683,7 +694,7 @@ class PublicPostViewTests(TestCase):
         self.assertContains(response, "Newer Article")
         self.assertEqual(response.context["previous_post"], older)
         self.assertEqual(response.context["next_post"], newer)
-        self.assertContains(self.client.get("/"), "1 min read")
+        self.assertContains(self.client.get("/en/"), "1 min read")
 
     def test_article_structured_data_escapes_script_markup(self):
         unsafe_title = "</script><script>alert(1)</script>"
@@ -758,7 +769,7 @@ class PublicPostViewTests(TestCase):
             view_count=100,
         )
 
-        response = self.client.get("/")
+        response = self.client.get("/en/")
 
         self.assertEqual(
             list(response.context["popular_posts"]),
@@ -936,13 +947,13 @@ class PublicPostViewTests(TestCase):
             self.client.get(empty_series.get_absolute_url()).status_code, 404
         )
 
-        sitemap = self.client.get(reverse("posts:sitemap"))
+        sitemap = self.client.get(reverse("sitemap"))
         self.assertContains(sitemap, series.get_absolute_url())
         self.assertNotContains(sitemap, empty_series.slug)
 
     @override_settings(DEBUG=False)
     def test_custom_404_and_500_templates_render(self):
-        not_found = self.client.get("/not-a-real-page/")
+        not_found = self.client.get("/en/not-a-real-page/")
         server_failure = server_error(RequestFactory().get("/"))
 
         self.assertContains(
@@ -955,6 +966,114 @@ class PublicPostViewTests(TestCase):
             "We hit a snag.",
             status_code=500,
         )
+
+
+class LanguageSupportTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.author = get_user_model().objects.create_user(
+            username="multilingual-writer",
+            password="test-password",
+        )
+        cls.english_post = Post.objects.create(
+            title="English article",
+            body="English content.",
+            author=cls.author,
+            status=Post.Status.PUBLISHED,
+            language="en",
+        )
+        cls.french_post = Post.objects.create(
+            title="Article français",
+            body="Contenu français.",
+            author=cls.author,
+            status=Post.Status.PUBLISHED,
+            language="fr",
+        )
+
+    def test_home_filters_active_language_and_can_show_all_languages(self):
+        english = self.client.get("/en/")
+        french = self.client.get("/fr/")
+        all_languages = self.client.get("/fr/", {"language": "all"})
+
+        self.assertContains(english, self.english_post.title)
+        self.assertNotContains(english, self.french_post.title)
+        self.assertContains(french, self.french_post.title)
+        self.assertNotContains(french, self.english_post.title)
+        self.assertContains(all_languages, self.english_post.title)
+        self.assertContains(all_languages, self.french_post.title)
+
+    def test_language_switch_and_article_direction(self):
+        response = self.client.post(
+            "/i18n/setlang/",
+            {"language": "ar", "next": "/en/"},
+        )
+        article = self.client.get(f"/ar/{self.english_post.slug}/")
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "/ar/")
+        self.assertContains(
+            article,
+            '<article class="article" lang="en" dir="ltr">',
+            html=False,
+        )
+        self.assertContains(article, '<html lang="ar" dir="rtl">', html=False)
+
+    def test_new_post_form_defaults_to_current_language(self):
+        self.client.force_login(self.author)
+        response = self.client.get("/fr/submit/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["form"]["language"].value(), "fr")
+
+    def test_language_feed_and_sitemap_alternates(self):
+        feed = self.client.get("/feed/fr/")
+        sitemap = self.client.get("/sitemap.xml")
+
+        self.assertContains(feed, self.french_post.title)
+        self.assertNotContains(feed, self.english_post.title)
+        self.assertContains(sitemap, 'hreflang="fr"', html=False)
+        self.assertContains(sitemap, 'hreflang="ar"', html=False)
+
+
+class DailyArticleLanguageTests(TestCase):
+    @override_settings(DAILY_ARTICLE_LANGUAGES=["en", "fr", "ar"])
+    def test_daily_command_creates_one_native_article_per_language_and_one_topic_log(
+        self,
+    ):
+        from unittest.mock import patch
+
+        from posts.image_services import ImageProviderError
+
+        author = get_user_model().objects.create_user(
+            username="daily-writer",
+            password="test-password",
+            is_staff=True,
+        )
+        output = StringIO()
+
+        with patch(
+            "posts.management.commands.generate_daily_article.choose_image",
+            side_effect=ImageProviderError("offline"),
+        ):
+            call_command(
+                "generate_daily_article",
+                topic="Understanding Technology",
+                stdout=output,
+            )
+
+        posts = {
+            post.language: post
+            for post in Post.objects.filter(
+                is_auto_generated=True,
+                author=author,
+            )
+        }
+        self.assertEqual(set(posts), {"en", "fr", "ar"})
+        self.assertIn("Comprendre", posts["fr"].title)
+        self.assertIn("فهم", posts["ar"].title)
+        self.assertIn("Commencez", posts["fr"].body)
+        self.assertIn("ابدؤوا", posts["ar"].body)
+        self.assertEqual(TopicLog.objects.count(), 1)
 
 
 class SeedDemoCommandTests(TestCase):

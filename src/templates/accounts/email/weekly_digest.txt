@@ -1,11 +1,13 @@
 Your weekly Fieldnotes digest
+{% load i18n %}
+{% translate "Your weekly Fieldnotes digest" %}
 
-New articles from authors you follow:
+{% translate "New articles from authors you follow:" %}
 {% for post in posts %}
-- {{ post.title }} by {{ post.author.get_username }}
+- {{ post.title }} {% blocktranslate with author=post.author.get_username %}by {{ author }}{% endblocktranslate %}
   {{ site_url }}{{ post.get_absolute_url }}
   {{ post.excerpt|default:post.body|truncatewords:35 }}
 {% endfor %}
 
-Unsubscribe from the weekly digest:
+{% translate "Unsubscribe from the weekly digest:" %}
 {{ unsubscribe_url }}

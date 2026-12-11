@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="page-heading">
-    <p class="eyebrow">Staff tools</p>
-    <h1>Moderation queue</h1>
-    <p class="lede">Review reported or automatically hidden posts and comments.</p>
+    <p class="eyebrow">{% translate "Staff tools" %}</p>
+    <h1>{% translate "Moderation queue" %}</h1>
+    <p class="lede">{% translate "Review reported or automatically hidden posts and comments." %}</p>
   </section>
   <div class="dashboard-list">
     {% for report in reports %}
@@ -17,32 +18,32 @@
           {% if report.content_type.model == "post" %}
             <h2><a href="{{ report.target.get_absolute_url }}">{{ report.target.title }}</a></h2>
           {% else %}
-            <h2><a href="{% url 'posts:detail' report.target.post.slug %}#comments">Comment on {{ report.target.post.title }}</a></h2>
+            <h2><a href="{% url 'posts:detail' report.target.post.slug %}#comments">{% blocktranslate with title=report.target.post.title %}Comment on {{ title }}{% endblocktranslate %}</a></h2>
             <p>{{ report.target.body }}</p>
           {% endif %}
-          <p class="muted-copy">By {{ report.target_author.get_username }} · Reported by {{ report.reporter.get_username }}</p>
+          <p class="muted-copy">{% blocktranslate with author=report.target_author.get_username reporter=report.reporter.get_username %}By {{ author }} · Reported by {{ reporter }}{% endblocktranslate %}</p>
           {% if report.note %}<p>{{ report.note }}</p>{% endif %}
-          {% if report.target.removed_reason %}<p class="muted-copy">Current reason: {{ report.target.removed_reason }}</p>{% endif %}
+          {% if report.target.removed_reason %}<p class="muted-copy">{% translate "Current reason:" %} {{ report.target.removed_reason }}</p>{% endif %}
         </div>
         <div class="moderation-actions">
           <form method="post" action="{% url 'moderation_action' report.pk %}">
             {% csrf_token %}
-            <button class="button button-secondary" type="submit" name="action" value="restore">Restore</button>
+            <button class="button button-secondary" type="submit" name="action" value="restore">{% translate "Restore" %}</button>
           </form>
           <form method="post" action="{% url 'moderation_action' report.pk %}">
             {% csrf_token %}
-            <label class="visually-hidden" for="removal-reason-{{ report.pk }}">Removal reason</label>
-            <input id="removal-reason-{{ report.pk }}" name="removal_reason" maxlength="500" placeholder="Removal reason">
-            <button class="button button-danger" type="submit" name="action" value="remove">Remove</button>
+            <label class="visually-hidden" for="removal-reason-{{ report.pk }}">{% translate "Removal reason" %}</label>
+            <input id="removal-reason-{{ report.pk }}" name="removal_reason" maxlength="500" placeholder="{% translate 'Removal reason' %}">
+            <button class="button button-danger" type="submit" name="action" value="remove">{% translate "Remove" %}</button>
           </form>
           <form method="post" action="{% url 'moderation_action' report.pk %}">
             {% csrf_token %}
-            <button class="button button-secondary" type="submit" name="action" value="ban">Ban author from publishing</button>
+            <button class="button button-secondary" type="submit" name="action" value="ban">{% translate "Ban author from publishing" %}</button>
           </form>
         </div>
       </article>
     {% empty %}
-      <div class="empty-state"><p>No reported content needs review.</p></div>
+      <div class="empty-state"><p>{% translate "No reported content needs review." %}</p></div>
     {% endfor %}
   </div>
 {% endblock %}

@@ -1,18 +1,19 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="form-panel">
     {% if unsubscribed %}
-      <h1>Digest emails turned off</h1>
-      <p>You will no longer receive the weekly Fieldnotes digest.</p>
+      <h1>{% translate "Digest emails turned off" %}</h1>
+      <p>{% translate "You will no longer receive the weekly Fieldnotes digest." %}</p>
     {% else %}
-      <h1>Unsubscribe from the weekly digest</h1>
-      <p>Confirm to stop receiving the weekly Fieldnotes digest. This does not change other email preferences.</p>
+      <h1>{% translate "Unsubscribe from the weekly digest" %}</h1>
+      <p>{% translate "Confirm to stop receiving the weekly Fieldnotes digest. This does not change other email preferences." %}</p>
       <form method="post">
         {% csrf_token %}
-        <button class="button" type="submit">Unsubscribe</button>
+        <button class="button" type="submit">{% translate "Unsubscribe" %}</button>
       </form>
     {% endif %}
-    <p><a href="{% url 'posts:home' %}">Return to Fieldnotes</a></p>
+    <p><a href="{% url 'posts:home' %}">{% translate "Return to Fieldnotes" %}</a></p>
   </section>
 {% endblock %}

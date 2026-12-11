@@ -1,0 +1,1026 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ar\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
+
+msgid "%(actor)s: %(verb)s. %(target)s"
+msgstr "%(actor)s: %(verb)s. %(target)s"
+
+msgid "%(category)s articles"
+msgstr "مقالات %(category)s"
+
+msgid "%(count)s follower"
+msgid_plural "%(count)s followers"
+msgstr[0] "لا متابعين"
+msgstr[1] "متابع واحد (%(count)s)"
+msgstr[2] "متابعان (%(count)s)"
+msgstr[3] "%(count)s متابعين"
+msgstr[4] "%(count)s متابعاً"
+msgstr[5] "%(count)s متابع"
+
+msgid "%(count)s like"
+msgid_plural "%(count)s likes"
+msgstr[0] "لا إعجابات"
+msgstr[1] "إعجاب واحد (%(count)s)"
+msgstr[2] "إعجابان (%(count)s)"
+msgstr[3] "%(count)s إعجابات"
+msgstr[4] "%(count)s إعجاباً"
+msgstr[5] "%(count)s إعجاب"
+
+msgid "%(count)s unread notification."
+msgid_plural "%(count)s unread notifications."
+msgstr[0] "لا إشعارات غير مقروءة."
+msgstr[1] "إشعار واحد غير مقروء (%(count)s)."
+msgstr[2] "إشعاران غير مقروءين (%(count)s)."
+msgstr[3] "%(count)s إشعارات غير مقروءة."
+msgstr[4] "%(count)s إشعاراً غير مقروء."
+msgstr[5] "%(count)s إشعار غير مقروء."
+
+msgid "%(date)s: %(count)s views"
+msgstr "%(date)s: %(count)s مشاهدة"
+
+msgid "%(label)s images must be 2 MB or smaller."
+msgstr "يجب ألا يتجاوز حجم صور %(label)s ميغابايتين."
+
+msgid "%(minutes)s min read"
+msgstr "مدة القراءة %(minutes)s دقيقة"
+
+msgid "%(name)s (%(count)s)"
+msgstr "%(name)s (%(count)s)"
+
+msgid "%(views)s views · %(likes)s likes"
+msgstr "%(views)s مشاهدة · %(likes)s إعجاب"
+
+msgid "A thoughtful space for ideas and articles."
+msgstr "مساحة للأفكار والمقالات الهادفة."
+
+msgid "Abuse"
+msgstr "إساءة"
+
+msgid "Account help"
+msgstr "مساعدة الحساب"
+
+msgid "Actions"
+msgstr "الإجراءات"
+
+msgid "Add context for the moderation team (optional)"
+msgstr "أضف تفاصيل لفريق الإشراف (اختياري)"
+
+msgid "Add one http(s) URL per line."
+msgstr "أضف رابطاً واحداً من نوع HTTP(S) في كل سطر."
+
+msgid "Additional context"
+msgstr "تفاصيل إضافية"
+
+msgid "All"
+msgstr "الكل"
+
+msgid "All notifications have been marked as read."
+msgstr "تم تحديد جميع الإشعارات كمقروءة."
+
+msgid "Already have an account?"
+msgstr "لديك حساب بالفعل؟"
+
+msgid "Approved %(count)s comment(s)."
+msgstr "تمت الموافقة على %(count)s تعليق."
+
+msgid "Approved comments"
+msgstr "التعليقات الموافق عليها"
+
+msgid "Arabic"
+msgstr "العربية"
+
+msgid "Article"
+msgstr "مقال"
+
+msgid "Article body"
+msgstr "نص المقال"
+
+msgid "Article language"
+msgstr "لغة المقال"
+
+msgid "Article link copied."
+msgstr "تم نسخ رابط المقال."
+
+msgid "Article series"
+msgstr "سلسلة المقالات"
+
+msgid "Article series by %(username)s"
+msgstr "سلسلة مقالات بقلم %(username)s"
+
+msgid "Articles"
+msgstr "المقالات"
+
+msgid "Articles by %(username)s"
+msgstr "مقالات %(username)s"
+
+msgid "Articles filed under %(category)s."
+msgstr "مقالات ضمن تصنيف %(category)s."
+
+msgid "Articles in the %(title)s series."
+msgstr "مقالات سلسلة «%(title)s»."
+
+msgid "Articles in this series"
+msgstr "مقالات هذه السلسلة"
+
+msgid "Author"
+msgstr "الكاتب"
+
+msgid "Author studio"
+msgstr "مساحة الكاتب"
+
+msgid "Automatically hidden after reaching the report threshold."
+msgstr "تم إخفاؤه تلقائياً بعد بلوغ الحد المقرر للبلاغات."
+
+msgid "Avatar"
+msgstr "الصورة الرمزية"
+
+msgid "Back to articles"
+msgstr "العودة إلى المقالات"
+
+msgid "Ban author from publishing"
+msgstr "منع الكاتب من النشر"
+
+msgid "Biography"
+msgstr "نبذة شخصية"
+
+msgid "Bookmark"
+msgstr "حفظ في المفضلة"
+
+msgid "Bookmarks"
+msgstr "المحفوظات"
+
+msgid "Browse by keyword"
+msgstr "تصفح حسب الكلمة المفتاحية"
+
+msgid "Browse by subject"
+msgstr "تصفح حسب الموضوع"
+
+msgid "By %(author)s"
+msgstr "بقلم %(author)s"
+
+msgid "by %(author)s"
+msgstr "بقلم %(author)s"
+
+msgid "By %(author)s · Reported by %(reporter)s"
+msgstr "بقلم %(author)s · أبلغ عنه %(reporter)s"
+
+msgid "by %(credit)s"
+msgstr "بواسطة %(credit)s"
+
+msgid "By %(username)s"
+msgstr "بقلم %(username)s"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Categories"
+msgstr "التصنيفات"
+
+msgid "Category"
+msgstr "التصنيف"
+
+msgid "Change"
+msgstr "تغيير"
+
+msgid "Check your inbox"
+msgstr "تحقق من بريدك الوارد"
+
+msgid "Choose a category"
+msgstr "اختر تصنيفاً"
+
+msgid "Choose a new password"
+msgstr "اختر كلمة مرور جديدة"
+
+msgid "Choose a valid moderation action."
+msgstr "اختر إجراء إشراف صالحاً."
+
+msgid "Choose no more than five tags."
+msgstr "اختر خمسة وسوم كحد أقصى."
+
+msgid "Choose whether to publish or save a draft."
+msgstr "اختر بين النشر أو حفظ مسودة."
+
+msgid "Comment"
+msgstr "تعليق"
+
+msgid "Comment on %(title)s"
+msgstr "تعليق على %(title)s"
+
+msgid "Comment on your post"
+msgstr "تعليق على مقالك"
+
+msgid "Comment on “%(title)s”"
+msgstr "التعليق على «%(title)s»"
+
+msgid "Community moderation"
+msgstr "إشراف المجتمع"
+
+msgid "Community publishing"
+msgstr "النشر المجتمعي"
+
+msgid "Confirm to stop receiving the weekly Fieldnotes digest. This does not change other email preferences."
+msgstr "أكد إيقاف رسالة Fieldnotes الأسبوعية. لن يؤثر ذلك في تفضيلات البريد الأخرى."
+
+msgid "Conversation"
+msgstr "النقاش"
+
+msgid "Copy link"
+msgstr "نسخ الرابط"
+
+msgid "Copy this article link:"
+msgstr "انسخ رابط هذا المقال:"
+
+msgid "Copyright"
+msgstr "حقوق النشر"
+
+msgid "Cover"
+msgstr "الغلاف"
+
+msgid "Cover image"
+msgstr "صورة الغلاف"
+
+msgid "Cover image description"
+msgstr "وصف صورة الغلاف"
+
+msgid "Create a series"
+msgstr "إنشاء سلسلة"
+
+msgid "Create account"
+msgstr "إنشاء حساب"
+
+msgid "Create an account"
+msgstr "إنشاء حساب"
+
+msgid "Create series"
+msgstr "إنشاء السلسلة"
+
+msgid "current"
+msgstr "الحالي"
+
+msgid "Current reason:"
+msgstr "السبب الحالي:"
+
+msgid "Daily views for the last 30 days"
+msgstr "المشاهدات اليومية خلال آخر 30 يوماً"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Delete article"
+msgstr "حذف المقال"
+
+msgid "Delete comment"
+msgstr "حذف التعليق"
+
+msgid "Delete your response?"
+msgstr "هل تريد حذف ردك؟"
+
+msgid "Delete “%(title)s”?"
+msgstr "هل تريد حذف «%(title)s»؟"
+
+msgid "deleted"
+msgstr "محذوف"
+
+msgid "Describe the cover image; leave blank to use the article title."
+msgstr "صف صورة الغلاف، أو اترك الحقل فارغاً لاستخدام عنوان المقال."
+
+msgid "Description"
+msgstr "الوصف"
+
+msgid "Digest emails turned off"
+msgstr "تم إيقاف الرسائل الأسبوعية"
+
+msgid "Dismissed"
+msgstr "مرفوض"
+
+msgid "Dismissed %(count)s report(s)."
+msgstr "تم رفض %(count)s بلاغ."
+
+msgid "Draft"
+msgstr "مسودة"
+
+msgid "Draft saved."
+msgstr "تم حفظ المسودة."
+
+msgid "Each tag must be 80 characters or fewer."
+msgstr "يجب ألا يتجاوز كل وسم 80 حرفاً."
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Edit article"
+msgstr "تعديل المقال"
+
+msgid "Edit comment"
+msgstr "تعديل التعليق"
+
+msgid "Edit profile"
+msgstr "تعديل الملف الشخصي"
+
+msgid "Email address"
+msgstr "عنوان البريد الإلكتروني"
+
+msgid "Email notifications"
+msgstr "إشعارات البريد الإلكتروني"
+
+msgid "English"
+msgstr "الإنجليزية"
+
+msgid "Enter the email address on your account and we will send a reset link."
+msgstr "أدخل عنوان البريد المرتبط بحسابك وسنرسل إليك رابطاً لإعادة التعيين."
+
+msgid "Enter valid http(s) URLs, one per line."
+msgstr "أدخل روابط HTTP(S) صالحة، رابطاً واحداً في كل سطر."
+
+msgid "Excerpt"
+msgstr "مقتطف"
+
+msgid "Explore author profiles and follow writers to build your feed."
+msgstr "تصفح ملفات الكتّاب وتابعهم لتخصيص موجزك."
+
+msgid "Explore posts"
+msgstr "استكشف المقالات"
+
+msgid "Fieldnotes RSS feed"
+msgstr "موجز RSS من Fieldnotes"
+
+msgid "Fieldnotes — Latest articles"
+msgstr "Fieldnotes — أحدث المقالات"
+
+msgid "Fieldnotes: %(verb)s"
+msgstr "Fieldnotes: %(verb)s"
+
+msgid "Filed under"
+msgstr "مصنف ضمن"
+
+msgid "Filter by category"
+msgstr "تصفية حسب التصنيف"
+
+msgid "Filter categories"
+msgstr "تصفية التصنيفات"
+
+msgid "Filter category names"
+msgstr "تصفية أسماء التصنيفات"
+
+msgid "Find something useful"
+msgstr "اعثر على شيء مفيد"
+
+msgid "Follow"
+msgstr "متابعة"
+
+msgid "Following"
+msgstr "المتابَعون"
+
+msgid "Forgot your password?"
+msgstr "هل نسيت كلمة المرور؟"
+
+msgid "French"
+msgstr "الفرنسية"
+
+msgid "Have a thought to add?"
+msgstr "هل لديك فكرة تضيفها؟"
+
+msgid "Ideas worth keeping."
+msgstr "أفكار تستحق الاحتفاظ بها."
+
+msgid "If an account matches that email address, a password reset link is on its way."
+msgstr "إذا كان هناك حساب مرتبط بهذا البريد، فسيصلك رابط لإعادة تعيين كلمة المرور."
+
+msgid "If you did not request this, you can ignore this message."
+msgstr "إذا لم تطلب ذلك، فتجاهل هذه الرسالة."
+
+msgid "In this article"
+msgstr "في هذا المقال"
+
+msgid "Join"
+msgstr "انضم"
+
+msgid "Join Fieldnotes"
+msgstr "انضم إلى Fieldnotes"
+
+msgid "Join the conversation"
+msgstr "شارك في النقاش"
+
+msgid "Joined %(date)s · %(post_count)s published post"
+msgid_plural "Joined %(date)s · %(post_count)s published posts"
+msgstr[0] "انضم في %(date)s · لا مقالات منشورة"
+msgstr[1] "انضم في %(date)s · مقال منشور واحد"
+msgstr[2] "انضم في %(date)s · مقالان منشوران"
+msgstr[3] "انضم في %(date)s · %(post_count)s مقالات منشورة"
+msgstr[4] "انضم في %(date)s · %(post_count)s مقالاً منشوراً"
+msgstr[5] "انضم في %(date)s · %(post_count)s مقال منشور"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Latest articles"
+msgstr "أحدث المقالات"
+
+msgid "Like"
+msgstr "إعجاب"
+
+msgid "Like on your post"
+msgstr "إعجاب بمقالك"
+
+msgid "Likes"
+msgstr "الإعجابات"
+
+msgid "Live preview"
+msgstr "معاينة مباشرة"
+
+msgid "Locally generated Fieldnotes cover"
+msgstr "غلاف Fieldnotes مُنشأ محلياً"
+
+msgid "Log in"
+msgstr "تسجيل الدخول"
+
+msgid "Log in to follow"
+msgstr "سجل الدخول للمتابعة"
+
+msgid "Log in with your new password"
+msgstr "سجل الدخول بكلمة المرور الجديدة"
+
+msgid "Log out"
+msgstr "تسجيل الخروج"
+
+msgid "Main navigation"
+msgstr "التنقل الرئيسي"
+
+msgid "Manage your articles"
+msgstr "إدارة مقالاتك"
+
+msgid "Mark all as read"
+msgstr "تحديد الكل كمقروء"
+
+msgid "Mark as read"
+msgstr "تحديد كمقروء"
+
+msgid "Moderation"
+msgstr "الإشراف"
+
+msgid "Moderation queue"
+msgstr "قائمة الإشراف"
+
+msgid "More articles"
+msgstr "مقالات أخرى"
+
+msgid "More categories (%(count)s)"
+msgstr "تصنيفات إضافية (%(count)s)"
+
+msgid "My posts"
+msgstr "مقالاتي"
+
+msgid "New accounts can create up to 2 posts per 24 hours. Please try again later."
+msgstr "يمكن للحسابات الجديدة إنشاء مقالين خلال 24 ساعة. حاول مجدداً لاحقاً."
+
+msgid "New articles from authors you follow:"
+msgstr "مقالات جديدة من كتّاب تتابعهم:"
+
+msgid "New follower"
+msgstr "متابع جديد"
+
+msgid "New post by someone you follow"
+msgstr "مقال جديد من كاتب تتابعه"
+
+msgid "New replies, likes, and followers will appear here."
+msgstr "ستظهر هنا الردود والإعجابات والمتابعات الجديدة."
+
+msgid "Newer article"
+msgstr "مقال أحدث"
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "Next part: %(title)s"
+msgstr "الجزء التالي: %(title)s"
+
+msgid "No approved comments yet."
+msgstr "لا توجد تعليقات معتمدة بعد."
+
+msgid "No articles here yet"
+msgstr "لا توجد مقالات هنا بعد"
+
+msgid "No articles in this category yet"
+msgstr "لا توجد مقالات في هذا التصنيف بعد"
+
+msgid "No categories are available yet."
+msgstr "لا تتوفر تصنيفات بعد."
+
+msgid "No cover image for %(title)s"
+msgstr "لا توجد صورة غلاف لـ%(title)s"
+
+msgid "No posts from followed writers yet"
+msgstr "لا توجد مقالات من الكتّاب الذين تتابعهم بعد"
+
+msgid "No reported content needs review."
+msgstr "لا يوجد محتوى مبلغ عنه يحتاج إلى مراجعة."
+
+msgid "Notifications"
+msgstr "الإشعارات"
+
+msgid "Older article"
+msgstr "مقال أقدم"
+
+msgid "on Unsplash"
+msgstr "على Unsplash"
+
+msgid "Open"
+msgstr "مفتوح"
+
+msgid "Other"
+msgstr "أخرى"
+
+msgid "Page %(current)s of %(total)s"
+msgstr "الصفحة %(current)s من %(total)s"
+
+msgid "Page not found"
+msgstr "الصفحة غير موجودة"
+
+msgid "Pagination"
+msgstr "التنقل بين الصفحات"
+
+msgid "Password updated"
+msgstr "تم تحديث كلمة المرور"
+
+msgid "Photo"
+msgstr "صورة"
+
+msgid "Please try again in a little while."
+msgstr "يرجى المحاولة مجدداً بعد قليل."
+
+msgid "Please wait a few minutes before submitting another comment."
+msgstr "انتظر بضع دقائق قبل إرسال تعليق آخر."
+
+msgid "Popular this month"
+msgstr "الأكثر رواجاً هذا الشهر"
+
+msgid "Position in series"
+msgstr "الترتيب في السلسلة"
+
+msgid "Post performance"
+msgstr "أداء المقالات"
+
+msgid "Posts may contain at most 10 links."
+msgstr "يمكن أن يحتوي المقال على عشرة روابط كحد أقصى."
+
+msgid "Posts tagged %(tag)s."
+msgstr "مقالات تحمل وسم %(tag)s."
+
+msgid "Posts you have saved for later."
+msgstr "مقالات حفظتها لقراءتها لاحقاً."
+
+msgid "Preview"
+msgstr "معاينة"
+
+msgid "Previous"
+msgstr "السابق"
+
+msgid "Previous part: %(title)s"
+msgstr "الجزء السابق: %(title)s"
+
+msgid "Profile photo"
+msgstr "صورة الملف الشخصي"
+
+msgid "Publication date"
+msgstr "تاريخ النشر"
+
+msgid "Publish now"
+msgstr "انشر الآن"
+
+msgid "Published"
+msgstr "منشور"
+
+msgid "Published articles by %(username)s."
+msgstr "مقالات منشورة بقلم %(username)s."
+
+msgid "Published posts"
+msgstr "المقالات المنشورة"
+
+msgid "Published posts by %(username)s"
+msgstr "مقالات منشورة بقلم %(username)s"
+
+msgid "Read this article on Fieldnotes."
+msgstr "اقرأ هذا المقال على Fieldnotes."
+
+msgid "Reason"
+msgstr "السبب"
+
+msgid "Receive a weekly email with new posts from authors you follow."
+msgstr "استلم رسالة أسبوعية بالمقالات الجديدة من الكتّاب الذين تتابعهم."
+
+msgid "Related articles"
+msgstr "مقالات ذات صلة"
+
+msgid "Removal reason"
+msgstr "سبب الإزالة"
+
+msgid "Removal reason:"
+msgstr "سبب الإزالة:"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Remove bookmark"
+msgstr "إزالة من المحفوظات"
+
+msgid "Removed"
+msgstr "تمت الإزالة"
+
+msgid "Reply"
+msgstr "رد"
+
+msgid "Reply to your comment"
+msgstr "رد على تعليقك"
+
+msgid "Report comment"
+msgstr "الإبلاغ عن التعليق"
+
+msgid "Report post"
+msgstr "الإبلاغ عن المقال"
+
+msgid "Report this comment"
+msgstr "الإبلاغ عن هذا التعليق"
+
+msgid "Report this post"
+msgstr "الإبلاغ عن هذا المقال"
+
+msgid "Request another link"
+msgstr "طلب رابط آخر"
+
+msgid "Reset link sent"
+msgstr "تم إرسال رابط إعادة التعيين"
+
+msgid "Reset your Fieldnotes password"
+msgstr "إعادة تعيين كلمة مرور Fieldnotes"
+
+msgid "Reset your password"
+msgstr "إعادة تعيين كلمة المرور"
+
+msgid "Restore"
+msgstr "استعادة"
+
+msgid "Results for “%(query)s”"
+msgstr "نتائج البحث عن «%(query)s»"
+
+msgid "Return to Fieldnotes"
+msgstr "العودة إلى Fieldnotes"
+
+msgid "Review reported or automatically hidden posts and comments."
+msgstr "راجع المقالات والتعليقات التي تم الإبلاغ عنها أو إخفاؤها تلقائياً."
+
+msgid "Reviewed"
+msgstr "تمت مراجعته"
+
+msgid "Reviewed %(count)s report(s)."
+msgstr "تمت مراجعة %(count)s بلاغ."
+
+msgid "Save and preview"
+msgstr "حفظ ومعاينة"
+
+msgid "Save as draft"
+msgstr "حفظ كمسودة"
+
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+msgid "Save profile"
+msgstr "حفظ الملف الشخصي"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "Search articles"
+msgstr "البحث في المقالات"
+
+msgid "Search published articles."
+msgstr "ابحث في المقالات المنشورة."
+
+msgid "Search results for %(query)s"
+msgstr "نتائج البحث عن %(query)s"
+
+msgid "Send report"
+msgstr "إرسال البلاغ"
+
+msgid "Send reset link"
+msgstr "إرسال رابط إعادة التعيين"
+
+msgid "Separate up to five tags with commas."
+msgstr "افصل بين خمسة وسوم كحد أقصى باستخدام الفواصل."
+
+msgid "Series"
+msgstr "السلسلة"
+
+msgid "Set a new password"
+msgstr "تعيين كلمة مرور جديدة"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Share a thoughtful response"
+msgstr "اكتب رداً متأنياً"
+
+msgid "Share by email"
+msgstr "المشاركة عبر البريد"
+
+msgid "Share on Facebook"
+msgstr "المشاركة على Facebook"
+
+msgid "Share on LinkedIn"
+msgstr "المشاركة على LinkedIn"
+
+msgid "Share on X"
+msgstr "المشاركة على X"
+
+msgid "Share this article"
+msgstr "شارك هذا المقال"
+
+msgid "Short introduction"
+msgstr "مقدمة موجزة"
+
+msgid "Show all languages"
+msgstr "عرض جميع اللغات"
+
+msgid "Show this language only"
+msgstr "عرض هذه اللغة فقط"
+
+msgid "Skip to content"
+msgstr "انتقل إلى المحتوى"
+
+msgid "Social links"
+msgstr "روابط التواصل الاجتماعي"
+
+msgid "Someone requested a password reset for your Fieldnotes account."
+msgstr "طلب أحدهم إعادة تعيين كلمة المرور لحسابك في Fieldnotes."
+
+msgid "Something went wrong"
+msgstr "حدث خطأ ما"
+
+msgid "Spam"
+msgstr "رسائل مزعجة"
+
+msgid "Staff tools"
+msgstr "أدوات فريق الإشراف"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Submit for review"
+msgstr "إرسال للمراجعة"
+
+msgid "Table of contents"
+msgstr "جدول المحتويات"
+
+msgid "Tag"
+msgstr "وسم"
+
+msgid "Tagged: %(tag)s"
+msgstr "الوسم: %(tag)s"
+
+msgid "Tags"
+msgstr "الوسوم"
+
+msgid "Tags will appear here as articles are published."
+msgstr "ستظهر الوسوم هنا عند نشر المقالات."
+
+msgid "The action could not be completed."
+msgstr "تعذر إكمال الإجراء."
+
+msgid "The author is now blocked from publishing."
+msgstr "تم منع الكاتب من النشر."
+
+msgid "The body must be at least 100 characters."
+msgstr "يجب ألا يقل نص المقال عن 100 حرف."
+
+msgid "The form could not be submitted. Please try again."
+msgstr "تعذر إرسال النموذج. حاول مجدداً."
+
+msgid "The item was removed."
+msgstr "تمت إزالة العنصر."
+
+msgid "The item was restored."
+msgstr "تمت استعادة العنصر."
+
+msgid "The journal"
+msgstr "المجلة"
+
+msgid "The latest published posts from writers you follow."
+msgstr "أحدث المقالات المنشورة من الكتّاب الذين تتابعهم."
+
+msgid "The link may be old, or the article may have moved."
+msgstr "قد يكون الرابط قديماً أو ربما نُقل المقال."
+
+msgid "This action cannot be undone."
+msgstr "لا يمكن التراجع عن هذا الإجراء."
+
+msgid "This item was hidden and flagged for staff review."
+msgstr "تم إخفاء هذا العنصر وإحالته إلى فريق الإشراف."
+
+msgid "This page wandered off."
+msgstr "هذه الصفحة غير موجودة هنا."
+
+msgid "This reset link is no longer valid"
+msgstr "لم يعد رابط إعادة التعيين صالحاً"
+
+msgid "Thoughtful articles, ideas, and practical guides."
+msgstr "مقالات وأفكار وأدلة عملية مدروسة."
+
+msgid "Title"
+msgstr "العنوان"
+
+msgid "to join the conversation."
+msgstr "للانضمام إلى النقاش."
+
+msgid "Toggle dark mode"
+msgstr "تبديل الوضع الداكن"
+
+msgid "Total bookmarks"
+msgstr "إجمالي المحفوظات"
+
+msgid "Total likes"
+msgstr "إجمالي الإعجابات"
+
+msgid "Total views"
+msgstr "إجمالي المشاهدات"
+
+msgid "Try a topic or phrase"
+msgstr "جرّب موضوعاً أو عبارة"
+
+msgid "Try another search or check back soon."
+msgstr "جرّب بحثاً آخر أو عُد لاحقاً."
+
+msgid "Unfollow"
+msgstr "إلغاء المتابعة"
+
+msgid "Unlike"
+msgstr "إلغاء الإعجاب"
+
+msgid "Unsubscribe"
+msgstr "إلغاء الاشتراك"
+
+msgid "Unsubscribe from the weekly digest"
+msgstr "إلغاء الاشتراك في الرسالة الأسبوعية"
+
+msgid "Unsubscribe from the weekly digest:"
+msgstr "إلغاء الاشتراك في الرسالة الأسبوعية:"
+
+msgid "Update password"
+msgstr "تحديث كلمة المرور"
+
+msgid "Update your response"
+msgstr "تحديث ردك"
+
+msgid "Updated %(date)s"
+msgstr "تم التحديث في %(date)s"
+
+msgid "Upload a valid JPEG, PNG, or WebP image."
+msgstr "ارفع صورة صالحة بصيغة JPEG أو PNG أو WebP."
+
+msgid "URL slug"
+msgstr "معرّف الرابط"
+
+msgid "Use the link below to choose a new password:"
+msgstr "استخدم الرابط أدناه لاختيار كلمة مرور جديدة:"
+
+msgid "Verify your email address before publishing."
+msgstr "تحقق من عنوان بريدك الإلكتروني قبل النشر."
+
+msgid "View"
+msgstr "عرض"
+
+msgid "Views"
+msgstr "المشاهدات"
+
+msgid "Views per day · last 30 days"
+msgstr "المشاهدات يومياً · آخر 30 يوماً"
+
+msgid "We hit a snag."
+msgstr "واجهتنا مشكلة."
+
+msgid "Website"
+msgstr "الموقع الإلكتروني"
+
+msgid "Weekly digest"
+msgstr "الرسالة الأسبوعية"
+
+msgid "Welcome back"
+msgstr "مرحباً بعودتك"
+
+msgid "Write"
+msgstr "اكتب"
+
+msgid "Write a comment"
+msgstr "اكتب تعليقاً"
+
+msgid "Write a post"
+msgstr "اكتب مقالاً"
+
+msgid "Write an article"
+msgstr "اكتب مقالاً"
+
+msgid "Write the first post"
+msgstr "اكتب أول مقال"
+
+msgid "Write the post body in Markdown."
+msgstr "اكتب نص المقال باستخدام Markdown."
+
+msgid "Writer"
+msgstr "كاتب"
+
+msgid "You are all set"
+msgstr "أنت جاهز"
+
+msgid "You are now following %(username)s."
+msgstr "أصبحت تتابع %(username)s."
+
+msgid "You can create up to 20 posts per day. Please try again later."
+msgstr "يمكنك إنشاء 20 مقالاً كحد أقصى يومياً. حاول مجدداً لاحقاً."
+
+msgid "You can create up to 5 posts per hour. Please try again later."
+msgstr "يمكنك إنشاء خمسة مقالات كحد أقصى في الساعة. حاول مجدداً لاحقاً."
+
+msgid "You cannot follow your own profile."
+msgstr "لا يمكنك متابعة ملفك الشخصي."
+
+msgid "You have already reported this item."
+msgstr "لقد أبلغت عن هذا العنصر من قبل."
+
+msgid "You have not written a post yet."
+msgstr "لم تكتب أي مقال بعد."
+
+msgid "You unfollowed %(username)s."
+msgstr "ألغيت متابعة %(username)s."
+
+msgid "You will no longer receive the weekly Fieldnotes digest."
+msgstr "لن تستلم بعد الآن الرسالة الأسبوعية من Fieldnotes."
+
+msgid "You're all caught up"
+msgstr "أنت على اطلاع بكل جديد"
+
+msgid "Your account"
+msgstr "حسابك"
+
+msgid "your account"
+msgstr "حسابك"
+
+msgid "Your account is currently blocked from publishing."
+msgstr "تم حظر حسابك مؤقتاً من النشر."
+
+msgid "Your article totals"
+msgstr "إحصاءات مقالاتك"
+
+msgid "Your comment has been updated."
+msgstr "تم تحديث تعليقك."
+
+msgid "Your comment is now visible."
+msgstr "أصبح تعليقك ظاهراً الآن."
+
+msgid "Your comment was deleted."
+msgstr "تم حذف تعليقك."
+
+msgid "Your comment was submitted and is awaiting moderation."
+msgstr "تم إرسال تعليقك وهو بانتظار المراجعة."
+
+msgid "Your comment will appear after moderation."
+msgstr "سيظهر تعليقك بعد مراجعته."
+
+msgid "Your community"
+msgstr "مجتمعك"
+
+msgid "Your Fieldnotes weekly digest: %(count)s new article"
+msgid_plural "Your Fieldnotes weekly digest: %(count)s new articles"
+msgstr[0] "رسالتك الأسبوعية من Fieldnotes: لا مقالات جديدة"
+msgstr[1] "رسالتك الأسبوعية من Fieldnotes: مقال جديد واحد"
+msgstr[2] "رسالتك الأسبوعية من Fieldnotes: مقالان جديدان"
+msgstr[3] "رسالتك الأسبوعية من Fieldnotes: %(count)s مقالات جديدة"
+msgstr[4] "رسالتك الأسبوعية من Fieldnotes: %(count)s مقالاً جديداً"
+msgstr[5] "رسالتك الأسبوعية من Fieldnotes: %(count)s مقال جديد"
+
+msgid "Your library"
+msgstr "مكتبتك"
+
+msgid "Your post is published."
+msgstr "تم نشر مقالك."
+
+msgid "Your post was removed"
+msgstr "تمت إزالة مقالك"
+
+msgid "Your post was restored"
+msgstr "تمت استعادة مقالك"
+
+msgid "Your posts"
+msgstr "مقالاتك"
+
+msgid "Your preview will appear here."
+msgstr "ستظهر المعاينة هنا."
+
+msgid "Your profile has been updated."
+msgstr "تم تحديث ملفك الشخصي."
+
+msgid "Your report was sent to the moderation team."
+msgstr "تم إرسال بلاغك إلى فريق الإشراف."
+
+msgid "Your weekly Fieldnotes digest"
+msgstr "رسالتك الأسبوعية من Fieldnotes"

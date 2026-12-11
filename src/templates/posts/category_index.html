@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="page-heading">
-    <p class="eyebrow">Browse by subject</p>
-    <h1>Categories</h1>
+    <p class="eyebrow">{% translate "Browse by subject" %}</p>
+    <h1>{% translate "Categories" %}</h1>
   </section>
   <div class="taxonomy-grid">
     {% for category in categories %}
@@ -13,7 +14,7 @@
         <p>{{ category.article_count }} article{{ category.article_count|pluralize }}</p>
       </a>
     {% empty %}
-      <p class="empty-state">No categories are available yet.</p>
+      <p class="empty-state">{% translate "No categories are available yet." %}</p>
     {% endfor %}
   </div>
 {% endblock %}

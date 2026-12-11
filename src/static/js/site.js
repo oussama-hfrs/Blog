@@ -22,7 +22,8 @@
       const needle = categoryFilter.value.trim().toLocaleLowerCase();
       document.querySelectorAll("[data-category-name]").forEach((item) => {
         const name = (item.dataset.categoryName || "").toLocaleLowerCase();
-        item.hidden = needle !== "" && name !== "all" && !name.includes(needle);
+        item.hidden =
+          needle !== "" && item.dataset.categoryAll !== "true" && !name.includes(needle);
       });
     });
   }
@@ -43,22 +44,22 @@
             window.location.assign(response.url);
             return null;
           }
-          if (!response.ok) throw new Error("The action could not be completed.");
+          if (!response.ok) throw new Error(form.dataset.actionError);
           return response.json();
         })
         .then((result) => {
           if (!result) return;
           const isActive = result[form.dataset.relation === "like" ? "liked" : "bookmarked"];
           button.setAttribute("aria-pressed", String(isActive));
-          button.querySelector("[data-relation-label]").textContent =
-            form.dataset.relation === "like"
-              ? (isActive ? "Unlike" : "Like")
-              : (isActive ? "Remove bookmark" : "Bookmark");
+          const label = button.querySelector("[data-relation-label]");
+          label.textContent = isActive
+            ? label.dataset.activeLabel
+            : label.dataset.inactiveLabel;
           const count = button.querySelector("[data-relation-count]");
           if (count) count.textContent = result.count;
         })
         .catch((failure) => {
-          error.textContent = failure.message || "The action could not be completed.";
+          error.textContent = failure.message || form.dataset.actionError;
         });
     });
   });
@@ -69,9 +70,9 @@
       const status = link.parentElement.querySelector("[data-copy-status]");
       try {
         await navigator.clipboard.writeText(link.href);
-        status.textContent = "Article link copied.";
+        status.textContent = link.dataset.copySuccess;
       } catch {
-        window.prompt("Copy this article link:", link.href);
+        window.prompt(link.dataset.copyPrompt, link.href);
       }
     });
   });
@@ -85,6 +86,7 @@
   if (!form) return;
 
   const preview = form.querySelector("[data-markdown-preview]");
+  const emptyPreview = preview.querySelector("[data-preview-empty]").cloneNode(true);
   const body = form.querySelector("[data-markdown-editor]");
   const savedFields = ["title", "category", "tags", "excerpt", "body"];
   const getField = (name) =>
@@ -115,7 +117,9 @@
   function renderPreview(markdown) {
     const blocks = markdown.trim().split(/\r?\n\s*\r?\n/).filter(Boolean);
     if (!blocks.length) {
-      preview.innerHTML = '<p class="muted-copy">Your preview will appear here.</p>';
+      preview.replaceChildren(
+        emptyPreview.cloneNode(true),
+      );
       return;
     }
 
@@ -126,7 +130,7 @@
         return `<h${level}>${renderInline(heading[2])}</h${level}>`;
       }
       if (/^```/.test(block)) {
-        return `<pre><code>${escapeHtml(block.replace(/^```[^\n]*\n?/, "").replace(/\n?```$/, ""))}</code></pre>`;
+        return `<pre dir="ltr"><code dir="ltr">${escapeHtml(block.replace(/^```[^\n]*\n?/, "").replace(/\n?```$/, ""))}</code></pre>`;
       }
       const listItems = block.split(/\r?\n/);
       if (listItems.every((line) => /^\s*[-*]\s+/.test(line))) {

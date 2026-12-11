@@ -22,7 +22,12 @@ python .\src\manage.py seed_demo
 python .\src\manage.py runserver 127.0.0.1:8000
 ```
 
-Open `http://127.0.0.1:8000/`. The demo editor and reader accounts are created
+Open `http://127.0.0.1:8000/` to be redirected to the English site. The
+localized interfaces are available at `/en/`, `/fr/`, and `/ar/`; the navbar
+language selector switches languages. The public home feed shows articles in
+the current language by default, with a control to include all languages.
+Admin, RSS (`/feed/en/`, `/feed/fr/`, `/feed/ar/`), sitemap, and static/media
+URLs remain unprefixed. The demo editor and reader accounts are created
 with unusable passwords; set local passwords with
 `python .\src\manage.py changepassword demo-editor` and
 `python .\src\manage.py changepassword demo-reader`.
@@ -32,6 +37,10 @@ local, replace `SECRET_KEY` with a private value, and never use the example
 values in production. To use another database, set `DATABASE_URL` in `.env`;
 for example, PostgreSQL URLs are parsed by `django-environ`. A PostgreSQL
 driver is not included in this project's dependencies.
+
+Daily article generation defaults to English. Set
+`DAILY_ARTICLE_LANGUAGES=en,fr,ar` in `.env` to generate one natively written
+article per language each day.
 
 ## Development checks
 

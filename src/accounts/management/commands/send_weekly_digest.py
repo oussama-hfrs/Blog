@@ -5,6 +5,7 @@ from django.core.mail import EmailMultiAlternatives
 from django.core.management.base import BaseCommand, CommandError
 from django.template.loader import render_to_string
 from django.utils import timezone
+from django.utils.translation import get_language
 
 from accounts.models import Profile
 from accounts.services import weekly_digest_unsubscribe_url
@@ -59,6 +60,7 @@ class Command(BaseCommand):
                 "posts": posts,
                 "site_url": settings.SITE_URL,
                 "unsubscribe_url": weekly_digest_unsubscribe_url(user),
+                "language_code": get_language() or settings.LANGUAGE_CODE,
             }
             subject = render_to_string(
                 "accounts/email/weekly_digest_subject.txt",

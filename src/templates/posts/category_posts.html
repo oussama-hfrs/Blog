@@ -1,14 +1,15 @@
 {% extends "posts/post_list.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="page-heading">
-    <p class="eyebrow">Category</p>
+    <p class="eyebrow">{% translate "Category" %}</p>
     <h1>{{ category.name }}</h1>
     {% if category.description %}<p class="lede">{{ category.description }}</p>{% endif %}
   </section>
   <div class="article-list-layout">
     {% include "includes/category_sidebar.html" %}
-    <section class="article-list-main" aria-label="Articles">
+    <section class="article-list-main" aria-label="{% translate 'Articles' %}">
       {% include "posts/_post_grid.html" %}
     </section>
   </div>

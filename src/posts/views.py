@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import strip_tags
+from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import DetailView, ListView
 
@@ -74,21 +75,40 @@ class PostListView(CategorySidebarMixin, ListView):
 
     def get_queryset(self):
         self.selected_type = ""
-        return published_posts()
+        posts = published_posts()
+        if (
+            self.request.resolver_match
+            and self.request.resolver_match.url_name == "home"
+            and self.request.GET.get("language") != "all"
+        ):
+            posts = posts.filter(language=self.request.LANGUAGE_CODE)
+        return posts
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context.setdefault("page_title", "Latest articles")
+        context.setdefault("page_title", _("Latest articles"))
         context["selected_type"] = ""
         context.setdefault(
             "page_description",
-            "Thoughtful articles, ideas, and practical guides.",
+            _("Thoughtful articles, ideas, and practical guides."),
+        )
+        context["show_all_languages"] = (
+            self.request.GET.get("language") == "all"
+            if self.request.resolver_match
+            and self.request.resolver_match.url_name == "home"
+            else False
         )
         if (
             self.request.resolver_match
             and self.request.resolver_match.url_name == "home"
         ):
-            context["popular_posts"] = popular_posts()
+            context["popular_posts"] = popular_posts(
+                language=(
+                    None
+                    if context["show_all_languages"]
+                    else self.request.LANGUAGE_CODE
+                )
+            )
         return context
 
 
@@ -160,6 +180,7 @@ class PostDetailView(DetailView):
             context["user_has_liked"] = False
             context["user_has_bookmarked"] = False
         context["reading_time"] = self.object.reading_time
+        context["article_language"] = self.object.language
         context["next_post"], context["previous_post"] = adjacent_published_posts(
             self.object
         )
@@ -187,7 +208,7 @@ class PostDetailView(DetailView):
         context["page_description"] = (
             self.object.excerpt
             or strip_tags(rendered_body)[:160]
-            or "Read this article on Fieldnotes."
+            or _("Read this article on Fieldnotes.")
         )
         context["canonical_url"] = self.request.build_absolute_uri(
             self.object.get_absolute_url()
@@ -246,9 +267,9 @@ class SeriesDetailView(DetailView):
             .order_by("series_order", "published_at", "created_at")
         )
         context["page_title"] = self.object.title
-        context["page_description"] = (
-            self.object.description or f"Articles in the {self.object.title} series."
-        )
+        context["page_description"] = self.object.description or _(
+            "Articles in the %(title)s series."
+        ) % {"title": self.object.title}
         context["canonical_url"] = self.request.build_absolute_uri(
             self.object.get_absolute_url()
         )
@@ -348,10 +369,12 @@ class CategoryPostListView(PostListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["category"] = self.category
-        context["page_title"] = f"{self.category.name} articles"
-        context["page_description"] = (
-            self.category.description or f"Articles filed under {self.category.name}."
-        )
+        context["page_title"] = _("%(category)s articles") % {
+            "category": self.category.name
+        }
+        context["page_description"] = self.category.description or _(
+            "Articles filed under %(category)s."
+        ) % {"category": self.category.name}
         context["canonical_url"] = self.request.build_absolute_uri(
             reverse("posts:category-alias", kwargs={"slug": self.category.slug})
         )
@@ -374,8 +397,10 @@ class TagPostListView(PostListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["tag"] = self.tag
-        context["page_title"] = f"Tagged: {self.tag.name}"
-        context["page_description"] = f"Posts tagged {self.tag.name}."
+        context["page_title"] = _("Tagged: %(tag)s") % {"tag": self.tag.name}
+        context["page_description"] = _("Posts tagged %(tag)s.") % {
+            "tag": self.tag.name
+        }
         return context
 
 
@@ -392,10 +417,12 @@ class AuthorPostListView(PostListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["author"] = self.author
-        context["page_title"] = f"Articles by {self.author.get_username()}"
-        context["page_description"] = (
-            f"Published articles by {self.author.get_username()}."
-        )
+        context["page_title"] = _("Articles by %(username)s") % {
+            "username": self.author.get_username()
+        }
+        context["page_description"] = _("Published articles by %(username)s.") % {
+            "username": self.author.get_username()
+        }
         return context
 
 
@@ -419,9 +446,11 @@ class SearchView(PostListView):
         context = super().get_context_data(**kwargs)
         context["query"] = getattr(self, "query", "")
         context["page_title"] = (
-            f"Search results for {self.query}" if self.query else "Search"
+            _("Search results for %(query)s") % {"query": self.query}
+            if self.query
+            else _("Search")
         )
-        context["page_description"] = "Search published articles."
+        context["page_description"] = _("Search published articles.")
         context["canonical_url"] = self.request.build_absolute_uri(
             reverse("posts:search")
         )

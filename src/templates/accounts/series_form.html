@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="form-panel">
-    <p class="eyebrow">Author studio</p>
-    <h1>Create a series</h1>
+    <p class="eyebrow">{% translate "Author studio" %}</p>
+    <h1>{% translate "Create a series" %}</h1>
     <form method="post">
       {% csrf_token %}
       {{ form.as_p }}
-      <button class="button" type="submit">Create series</button>
-      <a class="button button-secondary" href="{% url 'accounts:post-create' %}">Cancel</a>
+      <button class="button" type="submit">{% translate "Create series" %}</button>
+      <a class="button button-secondary" href="{% url 'accounts:post-create' %}">{% translate "Cancel" %}</a>
     </form>
   </section>
 {% endblock %}

@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="page-heading">
-    <p class="eyebrow">Your library</p>
-    <h1>Bookmarks</h1>
-    <p class="lede">Posts you have saved for later.</p>
+    <p class="eyebrow">{% translate "Your library" %}</p>
+    <h1>{% translate "Bookmarks" %}</h1>
+    <p class="lede">{% translate "Posts you have saved for later." %}</p>
   </section>
   {% include "posts/_post_grid.html" with posts=posts %}
 {% endblock %}

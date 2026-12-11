@@ -1,12 +1,14 @@
-{% load static %}
+{% load static i18n %}
+{% get_current_language as current_language %}
 <!doctype html>
-<html lang="en">
+<html lang="{{ current_language }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="{% block meta_description %}{{ page_description|default:'A thoughtful space for ideas and articles.' }}{% endblock %}">
+  {% translate "A thoughtful space for ideas and articles." as default_description %}
+  <meta name="description" content="{% block meta_description %}{{ page_description|default:default_description }}{% endblock %}">
   <meta property="og:title" content="{% block og_title %}{{ page_title|default:'Fieldnotes' }}{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}{{ page_description|default:'A thoughtful space for ideas and articles.' }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ page_description|default:default_description }}{% endblock %}">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:site_name" content="Fieldnotes">
   <meta property="og:url" content="{% block og_url %}{% if canonical_url %}{{ canonical_url }}{% elif request %}{{ request.build_absolute_uri }}{% endif %}{% endblock %}">
@@ -14,7 +16,7 @@
   {% if og_image_alt %}<meta property="og:image:alt" content="{% block og_image_description %}{{ og_image_alt }}{% endblock %}">{% endif %}
   <meta name="twitter:card" content="{% block twitter_card %}{% if og_image %}summary_large_image{% else %}summary{% endif %}{% endblock %}">
   <meta name="twitter:title" content="{% block twitter_title %}{{ page_title|default:'Fieldnotes' }}{% endblock %}">
-  <meta name="twitter:description" content="{% block twitter_description %}{{ page_description|default:'A thoughtful space for ideas and articles.' }}{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}{{ page_description|default:default_description }}{% endblock %}">
   {% if og_image %}<meta name="twitter:image" content="{% block twitter_image_url %}{{ og_image }}{% endblock %}">{% endif %}
   {% if og_image_alt %}<meta name="twitter:image:alt" content="{% block twitter_image_description %}{{ og_image_alt }}{% endblock %}">{% endif %}
   {% block article_metadata %}{% endblock %}
@@ -25,49 +27,68 @@
       <link rel="canonical" href="{{ request.build_absolute_uri }}">
     {% endif %}
   {% endblock %}
-  <link rel="alternate" type="application/rss+xml" title="Fieldnotes RSS feed" href="{% url 'posts:feed' %}">
+  {% for language_code, alternate_url in hreflang_urls.items %}<link rel="alternate" hreflang="{{ language_code }}" href="{{ alternate_url }}">{% endfor %}
+  {% if x_default_url %}<link rel="alternate" hreflang="x-default" href="{{ x_default_url }}">{% endif %}
+  <link rel="alternate" type="application/rss+xml" title="{% translate 'Fieldnotes RSS feed' %}" href="{% url 'language-feed' current_language %}">
   <title>{% block title %}{{ page_title|default:"Fieldnotes" }} · Fieldnotes{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% if current_language == "ar" %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  {% endif %}
   {% block head %}{% endblock %}
   {% block structured_data %}{% endblock %}
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="{% url 'posts:home' %}">Fieldnotes<span>.</span></a>
-      <nav class="main-nav" aria-label="Main navigation">
-        <a href="{% url 'posts:home' %}">Articles</a>
-        <a href="{% url 'posts:category-index' %}">Categories</a>
-        <a href="{% url 'posts:tag-index' %}">Tags</a>
+      <nav class="main-nav" aria-label="{% translate 'Main navigation' %}">
+        <a href="{% url 'posts:home' %}">{% translate "Articles" %}</a>
+        <a href="{% url 'posts:category-index' %}">{% translate "Categories" %}</a>
+        <a href="{% url 'posts:tag-index' %}">{% translate "Tags" %}</a>
       </nav>
       <div class="header-actions">
-        <a class="button button-small nav-write" href="{% url 'submit_post' %}">Write</a>
+        <a class="button button-small nav-write" href="{% url 'submit_post' %}">{% translate "Write" %}</a>
         <form class="nav-search" action="{% url 'posts:search' %}" method="get">
-          <label class="visually-hidden" for="nav-search">Search articles</label>
-          <input id="nav-search" type="search" name="q" placeholder="Search">
+          <label class="visually-hidden" for="nav-search">{% translate "Search articles" %}</label>
+          <input id="nav-search" type="search" name="q" placeholder="{% translate 'Search' %}">
         </form>
-        <button class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">◐</button>
+        <button class="theme-toggle" type="button" aria-label="{% translate 'Toggle dark mode' %}" aria-pressed="false">◐</button>
         {% if user.is_authenticated %}
-          <a class="nav-account" href="{% url 'my_posts' %}">My posts</a>
-          <a class="nav-account" href="{% url 'posts:bookmarks' %}">Bookmarks</a>
-          <a class="nav-account" href="{% url 'following' %}">Following</a>
-          <a class="nav-account" href="{% url 'notifications' %}" aria-label="Notifications">
-            Notifications{% if unread_notification_count %} <span class="notification-count">{{ unread_notification_count }}</span>{% endif %}
+          <a class="nav-account" href="{% url 'my_posts' %}">{% translate "My posts" %}</a>
+          <a class="nav-account" href="{% url 'posts:bookmarks' %}">{% translate "Bookmarks" %}</a>
+          <a class="nav-account" href="{% url 'following' %}">{% translate "Following" %}</a>
+          <a class="nav-account" href="{% url 'notifications' %}" aria-label="{% translate 'Notifications' %}">
+            {% translate "Notifications" %}{% if unread_notification_count %} <span class="notification-count">{{ unread_notification_count }}</span>{% endif %}
           </a>
           <a class="nav-account" href="{% url 'public_profile' user.get_username %}">{{ user.get_username }}</a>
-          <a class="nav-account" href="{% url 'profile_settings' %}">Settings</a>
+          <a class="nav-account" href="{% url 'profile_settings' %}">{% translate "Settings" %}</a>
           {% if user.is_staff %}
-            <a class="nav-account" href="{% url 'moderation_queue' %}">Moderation</a>
+            <a class="nav-account" href="{% url 'moderation_queue' %}">{% translate "Moderation" %}</a>
           {% endif %}
           <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}
-            <button class="text-button" type="submit">Log out</button>
+            <button class="text-button" type="submit">{% translate "Log out" %}</button>
           </form>
         {% else %}
-          <a class="nav-account" href="{% url 'accounts:login' %}">Log in</a>
-          <a class="nav-account" href="{% url 'accounts:register' %}">Join</a>
+          <a class="nav-account" href="{% url 'accounts:login' %}">{% translate "Log in" %}</a>
+          <a class="nav-account" href="{% url 'accounts:register' %}">{% translate "Join" %}</a>
         {% endif %}
+        <form class="language-switcher" action="{% url 'set_language' %}" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <label class="visually-hidden" for="language-switcher">{% translate "Language" %}</label>
+          <select id="language-switcher" name="language">
+            {% get_available_languages as available_languages %}
+            {% for language_code, language_name in available_languages %}
+              <option value="{{ language_code }}"{% if language_code == current_language %} selected{% endif %}>{{ language_name }}</option>
+            {% endfor %}
+          </select>
+          <button class="text-button" type="submit">{% translate "Change" %}</button>
+        </form>
       </div>
     </div>
   </header>
@@ -82,7 +103,7 @@
   <footer class="site-footer">
     <div class="shell footer-inner">
       <a class="brand" href="{% url 'posts:home' %}">Fieldnotes<span>.</span></a>
-      <p>Ideas worth keeping.</p>
+      <p>{% translate "Ideas worth keeping." %}</p>
     </div>
   </footer>
   <script src="{% static 'js/site.js' %}" defer></script>

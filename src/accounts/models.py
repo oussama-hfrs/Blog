@@ -7,6 +7,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.db.models import F, Q
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 
 
 def profile_avatar_upload_to(instance, filename):
@@ -29,7 +30,7 @@ class Profile(models.Model):
     email_notifications = models.BooleanField(default=False)
     weekly_digest = models.BooleanField(
         default=False,
-        help_text="Receive a weekly email with new posts from authors you follow.",
+        help_text=_("Receive a weekly email with new posts from authors you follow."),
     )
 
     def __str__(self):
@@ -68,13 +69,13 @@ class Follow(models.Model):
 
 class Notification(models.Model):
     class Verb(models.TextChoices):
-        COMMENT_ON_POST = "comment", "Comment on your post"
-        REPLY_TO_COMMENT = "reply", "Reply to your comment"
-        LIKE_ON_POST = "like", "Like on your post"
-        NEW_FOLLOWER = "follow", "New follower"
-        NEW_POST = "new_post", "New post by someone you follow"
-        POST_REMOVED = "post_removed", "Your post was removed"
-        POST_RESTORED = "post_restored", "Your post was restored"
+        COMMENT_ON_POST = "comment", _("Comment on your post")
+        REPLY_TO_COMMENT = "reply", _("Reply to your comment")
+        LIKE_ON_POST = "like", _("Like on your post")
+        NEW_FOLLOWER = "follow", _("New follower")
+        NEW_POST = "new_post", _("New post by someone you follow")
+        POST_REMOVED = "post_removed", _("Your post was removed")
+        POST_RESTORED = "post_restored", _("Your post was restored")
 
     recipient = models.ForeignKey(
         settings.AUTH_USER_MODEL,

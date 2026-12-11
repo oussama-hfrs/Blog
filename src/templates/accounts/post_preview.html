@@ -1,13 +1,14 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Preview: {{ post.title }} · Fieldnotes{% endblock %}
+{% block title %}{% translate "Preview" %}: {{ post.title }} · Fieldnotes{% endblock %}
 {% block content %}
   <article class="article">
     <header class="article-header">
       <p class="eyebrow">{% if post.status == "published" %}Published{% else %}Draft preview{% endif %}</p>
       <h1>{{ post.title }}</h1>
-      <p class="post-meta">By {{ post.author.get_username }}</p>
-      <a class="button button-secondary" href="{% url 'accounts:post-edit' post.pk %}">Edit article</a>
+      <p class="post-meta">{% blocktranslate with username=post.author.get_username %}By {{ username }}{% endblocktranslate %}</p>
+      <a class="button button-secondary" href="{% url 'accounts:post-edit' post.pk %}">{% translate "Edit article" %}</a>
     </header>
     <div class="prose">{{ rendered_body }}</div>
   </article>

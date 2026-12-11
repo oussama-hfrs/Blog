@@ -1,19 +1,20 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="page-heading">
-    <p class="eyebrow">Find something useful</p>
-    <h1>Search articles</h1>
+    <p class="eyebrow">{% translate "Find something useful" %}</p>
+    <h1>{% translate "Search articles" %}</h1>
     <form class="search-form" action="{% url 'posts:search' %}" method="get">
-      <label class="visually-hidden" for="search-query">Search articles</label>
-      <input id="search-query" type="search" name="q" value="{{ query }}" placeholder="Try a topic or phrase">
-      <button class="button" type="submit">Search</button>
+      <label class="visually-hidden" for="search-query">{% translate "Search articles" %}</label>
+      <input id="search-query" type="search" name="q" value="{{ query }}" placeholder="{% translate 'Try a topic or phrase' %}">
+      <button class="button" type="submit">{% translate "Search" %}</button>
     </form>
-    {% if query %}<p class="lede">Results for “{{ query }}”</p>{% endif %}
+    {% if query %}<p class="lede">{% blocktranslate with query=query %}Results for “{{ query }}”{% endblocktranslate %}</p>{% endif %}
   </section>
   <div class="article-list-layout">
     {% include "includes/category_sidebar.html" %}
-    <section class="article-list-main" aria-label="Articles">
+    <section class="article-list-main" aria-label="{% translate 'Articles' %}">
       {% include "posts/_post_grid.html" %}
     </section>
   </div>

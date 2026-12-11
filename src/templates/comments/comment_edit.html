@@ -1,13 +1,14 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="form-panel">
-    <p class="eyebrow">Edit comment</p>
-    <h1>Update your response</h1>
+    <p class="eyebrow">{% translate "Edit comment" %}</p>
+    <h1>{% translate "Update your response" %}</h1>
     <form method="post">
       {% csrf_token %}
       {{ form.as_p }}
-      <button class="button" type="submit">Save changes</button>
+      <button class="button" type="submit">{% translate "Save changes" %}</button>
     </form>
   </section>
 {% endblock %}

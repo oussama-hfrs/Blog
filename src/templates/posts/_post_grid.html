@@ -1,21 +1,22 @@
+{% load i18n %}
 {% if posts %}
   <div class="post-grid">
     {% for post in posts %}
-      <article class="post-card">
+      <article class="post-card" lang="{{ post.language }}" dir="{% if post.language == 'ar' %}rtl{% else %}ltr{% endif %}">
         {% if post.cover_image %}
           <a class="cover-link" href="{% url 'posts:detail' post.slug %}">
             <img class="post-cover" src="{% if post.cover_thumbnail %}{{ post.cover_thumbnail.url }}{% else %}{{ post.cover_image.url }}{% endif %}" alt="{{ post.cover_alt|default:post.title }}" width="640" height="360" loading="lazy">
           </a>
         {% else %}
-          <a class="cover-link cover-placeholder" href="{% url 'posts:detail' post.slug %}" role="img" aria-label="No cover image for {{ post.title }}" style="aspect-ratio:16/9"></a>
+          <a class="cover-link cover-placeholder" href="{% url 'posts:detail' post.slug %}" role="img" aria-label="{% blocktranslate with title=post.title %}No cover image for {{ title }}{% endblocktranslate %}" style="aspect-ratio:16/9"></a>
         {% endif %}
         <div class="post-card-content">
           <p class="post-meta">
             <a href="{% url 'public_profile' post.author.get_username %}">{{ post.author.get_username }}</a>
             <span aria-hidden="true">·</span>
             <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"M j, Y" }}</time>
-            <span aria-label="{{ post.like_count }} likes">♥ {{ post.like_count }}</span>
-            <span>{{ post.reading_time }} min read</span>
+            <span aria-label="{% blocktranslate count count=post.like_count %}{{ count }} like{% plural %}{{ count }} likes{% endblocktranslate %}">♥ {{ post.like_count }}</span>
+            <span>{% blocktranslate with minutes=post.reading_time %}{{ minutes }} min read{% endblocktranslate %}</span>
           </p>
           <h2><a href="{% url 'posts:detail' post.slug %}">{{ post.title }}</a></h2>
           <p class="post-excerpt">{{ post.excerpt|default:post.body|truncatewords:28 }}</p>
@@ -33,28 +34,28 @@
 {% else %}
   <div class="empty-state">
     {% if category %}
-      <h2>No articles in this category yet</h2>
-      <p><a class="button button-secondary" href="{% url 'posts:home' %}">All</a></p>
+      <h2>{% translate "No articles in this category yet" %}</h2>
+      <p><a class="button button-secondary" href="{% url 'posts:home' %}">{% translate "All" %}</a></p>
     {% else %}
-      <h2>No articles here yet</h2>
-      <p>Try another search or check back soon.</p>
+      <h2>{% translate "No articles here yet" %}</h2>
+      <p>{% translate "Try another search or check back soon." %}</p>
       {% if user.is_authenticated %}
-        <a class="button button-secondary" href="{% url 'submit_post' %}">Write the first post</a>
+        <a class="button button-secondary" href="{% url 'submit_post' %}">{% translate "Write the first post" %}</a>
       {% endif %}
     {% endif %}
   </div>
 {% endif %}
 
 {% if is_paginated %}
-  <nav class="pagination" aria-label="Pagination">
+  <nav class="pagination" aria-label="{% translate 'Pagination' %}">
     {% if page_obj.has_previous %}
-      <a class="button button-secondary" href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}{% if request.GET.category %}category={{ request.GET.category|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+      <a class="button button-secondary" href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}{% if request.GET.category %}category={{ request.GET.category|urlencode }}&amp;{% endif %}{% if request.GET.language %}language={{ request.GET.language|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">{% translate "Previous" %}</a>
     {% else %}
       <span></span>
     {% endif %}
-    <span class="page-count">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <span class="page-count">{% blocktranslate with current=page_obj.number total=page_obj.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktranslate %}</span>
     {% if page_obj.has_next %}
-      <a class="button button-secondary" href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}{% if request.GET.category %}category={{ request.GET.category|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+      <a class="button button-secondary" href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}{% if request.GET.category %}category={{ request.GET.category|urlencode }}&amp;{% endif %}{% if request.GET.language %}language={{ request.GET.language|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">{% translate "Next" %}</a>
     {% endif %}
   </nav>
 {% endif %}

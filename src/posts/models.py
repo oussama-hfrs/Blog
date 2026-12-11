@@ -5,6 +5,7 @@ from django.conf import settings
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from .services import estimate_reading_time, unique_slug
 
@@ -108,13 +109,13 @@ class Series(models.Model):
 
 class Post(models.Model):
     class Status(models.TextChoices):
-        DRAFT = "draft", "Draft"
-        PUBLISHED = "published", "Published"
-        REMOVED = "removed", "Removed"
+        DRAFT = "draft", _("Draft")
+        PUBLISHED = "published", _("Published")
+        REMOVED = "removed", _("Removed")
 
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True, blank=True)
-    body = models.TextField(help_text="Write the post body in Markdown.")
+    body = models.TextField(help_text=_("Write the post body in Markdown."))
     cover_image = models.ImageField(
         upload_to=post_cover_upload_to,
         blank=True,
@@ -126,7 +127,7 @@ class Post(models.Model):
     cover_alt = models.CharField(
         max_length=300,
         blank=True,
-        help_text="Describe the cover image; leave blank to use the article title.",
+        help_text=_("Describe the cover image; leave blank to use the article title."),
     )
     image_credit = models.CharField(max_length=300, blank=True)
     image_source_url = models.URLField(blank=True)
@@ -147,6 +148,12 @@ class Post(models.Model):
     )
     is_auto_generated = models.BooleanField(default=False)
     excerpt = models.CharField(max_length=300, blank=True)
+    language = models.CharField(
+        _("Article language"),
+        max_length=2,
+        choices=settings.LANGUAGES,
+        default="en",
+    )
     status = models.CharField(
         max_length=10,
         choices=Status.choices,

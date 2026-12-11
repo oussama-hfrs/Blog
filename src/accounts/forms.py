@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import UploadedFile
 from django.core.validators import URLValidator
 from django.utils.html import strip_tags
+from django.utils.translation import gettext_lazy as _
 from PIL import Image, UnidentifiedImageError
 
 from posts.models import Category, Post, Series, Tag
@@ -24,7 +25,7 @@ def validate_image_upload(image, label):
     if not isinstance(image, UploadedFile):
         return image
     if image.size > MAX_COVER_IMAGE_SIZE:
-        raise ValidationError(f"{label} images must be 2 MB or smaller.")
+        raise ValidationError(_("%(label)s images must be 2 MB or smaller.") % {"label": label})
 
     try:
         with Image.open(image) as opened_image:
@@ -36,11 +37,11 @@ def validate_image_upload(image, label):
         UnidentifiedImageError,
         ValueError,
     ):
-        raise ValidationError("Upload a valid JPEG, PNG, or WebP image.") from None
+        raise ValidationError(_("Upload a valid JPEG, PNG, or WebP image.")) from None
 
     extension = ALLOWED_IMAGE_FORMATS.get(image_format)
     if extension is None:
-        raise ValidationError("Upload a valid JPEG, PNG, or WebP image.")
+        raise ValidationError(_("Upload a valid JPEG, PNG, or WebP image."))
 
     image.name = f"upload{extension}"
     image.seek(0)
@@ -48,7 +49,7 @@ def validate_image_upload(image, label):
 
 
 class RegistrationForm(UserCreationForm):
-    email = forms.EmailField(required=True)
+    email = forms.EmailField(required=True, label=_("Email address"))
 
     class Meta(UserCreationForm.Meta):
         model = get_user_model()
@@ -57,7 +58,10 @@ class RegistrationForm(UserCreationForm):
 
 class OwnedSeriesFormMixin:
     def __init__(self, *args, author=None, **kwargs):
+        language = kwargs.pop("language", None)
         super().__init__(*args, **kwargs)
+        if language and not self.instance.pk:
+            self.fields["language"].initial = language
         author = author or getattr(self.instance, "author", None)
         self.fields["series_order"].required = False
         self.fields["series_order"].initial = 1
@@ -75,6 +79,21 @@ class OwnedSeriesFormMixin:
 class PostForm(OwnedSeriesFormMixin, forms.ModelForm):
     class Meta:
         model = Post
+        labels = {
+            "title": _("Title"),
+            "slug": _("URL slug"),
+            "body": _("Article body"),
+            "cover_image": _("Cover image"),
+            "cover_alt": _("Cover image description"),
+            "excerpt": _("Excerpt"),
+            "language": _("Article language"),
+            "status": _("Status"),
+            "published_at": _("Publication date"),
+            "series": _("Series"),
+            "series_order": _("Position in series"),
+            "categories": _("Categories"),
+            "tags": _("Tags"),
+        }
         fields = (
             "title",
             "slug",
@@ -82,6 +101,7 @@ class PostForm(OwnedSeriesFormMixin, forms.ModelForm):
             "cover_image",
             "cover_alt",
             "excerpt",
+            "language",
             "status",
             "published_at",
             "series",
@@ -109,24 +129,36 @@ class PostForm(OwnedSeriesFormMixin, forms.ModelForm):
 
 
 class SubmissionForm(OwnedSeriesFormMixin, forms.ModelForm):
-    title = forms.CharField(min_length=5, max_length=150)
+    title = forms.CharField(min_length=5, max_length=150, label=_("Title"))
     category = forms.ModelChoiceField(
         queryset=Category.objects.order_by("name"),
         required=False,
-        empty_label="Choose a category",
+        empty_label=_("Choose a category"),
+        label=_("Category"),
     )
     tags = forms.CharField(
         required=False,
-        help_text="Separate up to five tags with commas.",
+        help_text=_("Separate up to five tags with commas."),
+        label=_("Tags"),
     )
     website = forms.CharField(required=False, widget=forms.HiddenInput)
 
     class Meta:
         model = Post
+        labels = {
+            "excerpt": _("Short introduction"),
+            "body": _("Article body"),
+            "language": _("Article language"),
+            "cover_image": _("Cover image"),
+            "cover_alt": _("Cover image description"),
+            "series": _("Series"),
+            "series_order": _("Position in series"),
+        }
         fields = (
             "title",
             "excerpt",
             "body",
+            "language",
             "cover_image",
             "cover_alt",
             "series",
@@ -149,9 +181,9 @@ class SubmissionForm(OwnedSeriesFormMixin, forms.ModelForm):
     def clean_body(self):
         body = self.cleaned_data["body"].strip()
         if len(body) < 100:
-            raise ValidationError("The body must be at least 100 characters.")
+            raise ValidationError(_("The body must be at least 100 characters."))
         if markdown_link_count(body) > 10:
-            raise ValidationError("Posts may contain at most 10 links.")
+            raise ValidationError(_("Posts may contain at most 10 links."))
         return body
 
     def clean_tags(self):
@@ -163,20 +195,22 @@ class SubmissionForm(OwnedSeriesFormMixin, forms.ModelForm):
             normalized = name.casefold()
             if name and normalized not in seen:
                 if len(name) > 80:
-                    raise ValidationError("Each tag must be 80 characters or fewer.")
+                    raise ValidationError(_("Each tag must be 80 characters or fewer."))
                 tags.append(name)
                 seen.add(normalized)
         if len(tags) > 5:
-            raise ValidationError("Choose no more than five tags.")
+            raise ValidationError(_("Choose no more than five tags."))
         return tags
 
     def clean_website(self):
         if self.cleaned_data["website"]:
-            raise ValidationError("The form could not be submitted. Please try again.")
+            raise ValidationError(
+                _("The form could not be submitted. Please try again.")
+            )
         return ""
 
     def clean_cover_image(self):
-        return validate_image_upload(self.cleaned_data.get("cover_image"), "Cover")
+        return validate_image_upload(self.cleaned_data.get("cover_image"), _("Cover"))
 
     def generated_excerpt(self):
         excerpt = self.cleaned_data.get("excerpt", "").strip()
@@ -197,12 +231,20 @@ class SubmissionForm(OwnedSeriesFormMixin, forms.ModelForm):
 class ProfileForm(forms.ModelForm):
     social_links = forms.CharField(
         required=False,
-        help_text="Add one http(s) URL per line.",
+        help_text=_("Add one http(s) URL per line."),
+        label=_("Social links"),
         widget=forms.Textarea(attrs={"rows": 4}),
     )
 
     class Meta:
         model = Profile
+        labels = {
+            "avatar": _("Profile photo"),
+            "bio": _("Biography"),
+            "website": _("Website"),
+            "email_notifications": _("Email notifications"),
+            "weekly_digest": _("Weekly digest"),
+        }
         fields = (
             "avatar",
             "bio",
@@ -221,7 +263,7 @@ class ProfileForm(forms.ModelForm):
         )
 
     def clean_avatar(self):
-        return validate_image_upload(self.cleaned_data.get("avatar"), "Avatar")
+        return validate_image_upload(self.cleaned_data.get("avatar"), _("Avatar"))
 
     def clean_social_links(self):
         validator = URLValidator(schemes=["http", "https"])
@@ -234,7 +276,7 @@ class ProfileForm(forms.ModelForm):
                 validator(link)
             except ValidationError:
                 raise ValidationError(
-                    "Enter valid http(s) URLs, one per line."
+                    _("Enter valid http(s) URLs, one per line.")
                 ) from None
             if link not in links:
                 links.append(link)
@@ -252,6 +294,7 @@ class ProfileForm(forms.ModelForm):
 class SeriesForm(forms.ModelForm):
     class Meta:
         model = Series
+        labels = {"title": _("Title"), "description": _("Description")}
         fields = ("title", "description")
         widgets = {
             "description": forms.Textarea(attrs={"rows": 4}),

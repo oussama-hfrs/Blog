@@ -221,7 +221,7 @@ class ImageModelAndRenderingTests(TestCase):
             status=Post.Status.PUBLISHED,
             cover_image="covers/test.webp",
         )
-        response = self.client.get(reverse("posts:feed"))
+        response = self.client.get(reverse("language-feed", args=["en"]))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "RSS Cover")
         self.assertContains(response, "enclosure")

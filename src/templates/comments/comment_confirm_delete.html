@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="form-panel">
-    <p class="eyebrow">Delete comment</p>
-    <h1>Delete your response?</h1>
-    <p>This action cannot be undone.</p>
+    <p class="eyebrow">{% translate "Delete comment" %}</p>
+    <h1>{% translate "Delete your response?" %}</h1>
+    <p>{% translate "This action cannot be undone." %}</p>
     <form method="post">
       {% csrf_token %}
-      <button class="button" type="submit">Delete comment</button>
-      <a class="button button-secondary" href="{{ object.post.get_absolute_url }}#comments">Cancel</a>
+      <button class="button" type="submit">{% translate "Delete comment" %}</button>
+      <a class="button button-secondary" href="{{ object.post.get_absolute_url }}#comments">{% translate "Cancel" %}</a>
     </form>
   </section>
 {% endblock %}

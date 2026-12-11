@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="form-panel">
-    <p class="eyebrow">Join the conversation</p>
-    <h1>Comment on “{{ post.title }}”</h1>
+    <p class="eyebrow">{% translate "Join the conversation" %}</p>
+    <h1>{% blocktranslate with title=post.title %}Comment on “{{ title }}”{% endblocktranslate %}</h1>
     <form method="post">
       {% csrf_token %}
       {{ form.website }}
@@ -16,7 +17,7 @@
         {{ form.body }}
         {{ form.body.errors }}
       </p>
-      <button class="button" type="submit">Submit for review</button>
+      <button class="button" type="submit">{% translate "Submit for review" %}</button>
     </form>
   </section>
 {% endblock %}

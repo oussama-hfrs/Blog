@@ -1,42 +1,42 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="page-heading public-profile">
     {% if profile.avatar %}
       <img class="profile-avatar" src="{{ profile.avatar.url }}" alt="">
     {% endif %}
-    <p class="eyebrow">Writer</p>
+    <p class="eyebrow">{% translate "Writer" %}</p>
     <h1>{{ author.get_username }}</h1>
     {% if profile.bio %}<p class="lede">{{ profile.bio }}</p>{% endif %}
     <p class="muted-copy">
-      Joined {{ author.date_joined|date:"F Y" }}
-      · {{ profile.published_post_count }} published post{{ profile.published_post_count|pluralize }}
-      · {{ follower_count }} follower{{ follower_count|pluralize }}
+      {% blocktranslate with date=author.date_joined|date:"F Y" count post_count=profile.published_post_count %}Joined {{ date }} · {{ post_count }} published post{% plural %}Joined {{ date }} · {{ post_count }} published posts{% endblocktranslate %}
+      · {% blocktranslate count count=follower_count %}{{ count }} follower{% plural %}{{ count }} followers{% endblocktranslate %}
     </p>
     <div class="profile-links">
       {% if profile.website %}
-        <a href="{{ profile.website }}" rel="nofollow ugc">Website</a>
+        <a href="{{ profile.website }}" rel="nofollow ugc">{% translate "Website" %}</a>
       {% endif %}
       {% for link in profile.social_links %}
         <a href="{{ link }}" rel="nofollow ugc">{{ link|cut:"https://"|cut:"http://"|truncatechars:40 }}</a>
       {% endfor %}
     </div>
     {% if user == author %}
-      <a class="button button-secondary" href="{% url 'profile_settings' %}">Edit profile</a>
+      <a class="button button-secondary" href="{% url 'profile_settings' %}">{% translate "Edit profile" %}</a>
     {% elif user.is_authenticated %}
       <form method="post" action="{% url 'follow-toggle' author.get_username %}">
         {% csrf_token %}
         <button class="button button-secondary" type="submit">
-          {% if is_following %}Unfollow{% else %}Follow{% endif %}
+          {% if is_following %}{% translate "Unfollow" %}{% else %}{% translate "Follow" %}{% endif %}
         </button>
       </form>
     {% else %}
-      <a class="button button-secondary" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">Log in to follow</a>
+      <a class="button button-secondary" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">{% translate "Log in to follow" %}</a>
     {% endif %}
   </section>
 
-  <section aria-label="Published posts by {{ author.get_username }}">
-    <h2 class="section-title">Published posts</h2>
+  <section aria-label="{% blocktranslate with username=author.get_username %}Published posts by {{ username }}{% endblocktranslate %}">
+    <h2 class="section-title">{% translate "Published posts" %}</h2>
     {% include "posts/_post_grid.html" with posts=posts %}
   </section>
 {% endblock %}

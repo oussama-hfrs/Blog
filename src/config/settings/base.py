@@ -29,6 +29,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -48,7 +49,9 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "django.template.context_processors.i18n",
                 "accounts.context_processors.unread_notification_count",
+                "posts.context_processors.language_alternates",
             ],
         },
     },
@@ -81,10 +84,16 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "en"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
+LANGUAGES = [
+    ("en", "English"),
+    ("fr", "Français"),
+    ("ar", "العربية"),
+]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
@@ -130,6 +139,10 @@ DAILY_ARTICLE_IMAGE_ALLOWED_HOSTS = env.list(
 DAILY_ARTICLE_IMAGE_REQUIRED = env.bool(
     "DAILY_ARTICLE_IMAGE_REQUIRED",
     default=False,
+)
+DAILY_ARTICLE_LANGUAGES = env.list(
+    "DAILY_ARTICLE_LANGUAGES",
+    default=["en"],
 )
 UNSPLASH_ACCESS_KEY = env(
     "UNSPLASH_ACCESS_KEY",

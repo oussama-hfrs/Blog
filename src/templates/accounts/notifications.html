@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="page-heading">
-    <p class="eyebrow">Your account</p>
-    <h1>Notifications</h1>
-    <p class="lede">{{ unread_notification_count }} unread notification{{ unread_notification_count|pluralize }}.</p>
+    <p class="eyebrow">{% translate "Your account" %}</p>
+    <h1>{% translate "Notifications" %}</h1>
+    <p class="lede">{% blocktranslate count count=unread_notification_count %}{{ count }} unread notification.{% plural %}{{ count }} unread notifications.{% endblocktranslate %}</p>
     {% if unread_notification_count %}
       <form method="post" action="{% url 'notifications-read-all' %}">
         {% csrf_token %}
-        <button class="button button-secondary" type="submit">Mark all as read</button>
+        <button class="button button-secondary" type="submit">{% translate "Mark all as read" %}</button>
       </form>
     {% endif %}
   </section>
@@ -24,19 +25,19 @@
           {{ notification.get_verb_display|lower }}.
         </p>
         <time datetime="{{ notification.created_at|date:'c' }}">{{ notification.created_at|date:"M j, Y H:i" }}</time>
-        {% if notification.target_url %}<a href="{{ notification.target_url }}">View</a>{% endif %}
+        {% if notification.target_url %}<a href="{{ notification.target_url }}">{% translate "View" %}</a>{% endif %}
       </div>
       {% if not notification.read %}
         <form method="post" action="{% url 'notification-read' notification.pk %}">
           {% csrf_token %}
-          <button class="text-button" type="submit">Mark as read</button>
+          <button class="text-button" type="submit">{% translate "Mark as read" %}</button>
         </form>
       {% endif %}
     </article>
   {% empty %}
     <div class="empty-state">
-      <h2>You're all caught up</h2>
-      <p>New replies, likes, and followers will appear here.</p>
+      <h2>{% translate "You're all caught up" %}</h2>
+      <p>{% translate "New replies, likes, and followers will appear here." %}</p>
     </div>
   {% endfor %}
 {% endblock %}

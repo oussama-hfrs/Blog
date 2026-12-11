@@ -1,15 +1,16 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="page-heading">
-    <p class="eyebrow">Browse by keyword</p>
-    <h1>Tags</h1>
+    <p class="eyebrow">{% translate "Browse by keyword" %}</p>
+    <h1>{% translate "Tags" %}</h1>
   </section>
   <div class="tag-cloud">
     {% for tag in tags %}
       <a class="chip" href="{% url 'posts:tag' tag.slug %}">{{ tag.name }}</a>
     {% empty %}
-      <p class="empty-state">Tags will appear here as articles are published.</p>
+      <p class="empty-state">{% translate "Tags will appear here as articles are published." %}</p>
     {% endfor %}
   </div>
 {% endblock %}

@@ -2,6 +2,7 @@ from django.conf import settings
 from django.core import signing
 from django.core.mail import send_mail
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
 from .models import Notification, Profile
 
@@ -29,12 +30,18 @@ def create_notification(*, recipient, actor, verb, target):
             getattr(target, "title", None)
             or getattr(target, "username", None)
             or getattr(getattr(target, "post", None), "title", None)
-            or "your account"
+            or _("your account")
         )
         actor_name = actor.get_username() if actor else "Fieldnotes"
         send_mail(
-            subject=f"Fieldnotes: {notification.get_verb_display()}",
-            message=f"{actor_name}: {notification.get_verb_display()}. {target_name}",
+            subject=_("Fieldnotes: %(verb)s")
+            % {"verb": notification.get_verb_display()},
+            message=_("%(actor)s: %(verb)s. %(target)s")
+            % {
+                "actor": actor_name,
+                "verb": notification.get_verb_display(),
+                "target": target_name,
+            },
             from_email=None,
             recipient_list=[recipient.email],
             fail_silently=False,

@@ -1,0 +1,1006 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "%(actor)s: %(verb)s. %(target)s"
+msgstr "%(actor)s : %(verb)s. %(target)s"
+
+msgid "%(category)s articles"
+msgstr "Articles : %(category)s"
+
+msgid "%(count)s follower"
+msgid_plural "%(count)s followers"
+msgstr[0] "%(count)s personne abonnée"
+msgstr[1] "%(count)s personnes abonnées"
+
+msgid "%(count)s like"
+msgid_plural "%(count)s likes"
+msgstr[0] "%(count)s mention J’aime"
+msgstr[1] "%(count)s mentions J’aime"
+
+msgid "%(count)s unread notification."
+msgid_plural "%(count)s unread notifications."
+msgstr[0] "%(count)s notification non lue."
+msgstr[1] "%(count)s notifications non lues."
+
+msgid "%(date)s: %(count)s views"
+msgstr "%(date)s : %(count)s vues"
+
+msgid "%(label)s images must be 2 MB or smaller."
+msgstr "Les images %(label)s doivent peser 2 Mo maximum."
+
+msgid "%(minutes)s min read"
+msgstr "Lecture : %(minutes)s min"
+
+msgid "%(name)s (%(count)s)"
+msgstr "%(name)s (%(count)s)"
+
+msgid "%(views)s views · %(likes)s likes"
+msgstr "%(views)s vues · %(likes)s mentions J’aime"
+
+msgid "A thoughtful space for ideas and articles."
+msgstr "Un espace de réflexion, d’idées et d’articles."
+
+msgid "Abuse"
+msgstr "Comportement abusif"
+
+msgid "Account help"
+msgstr "Aide sur le compte"
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "Add context for the moderation team (optional)"
+msgstr "Précisez le contexte pour l’équipe de modération (facultatif)"
+
+msgid "Add one http(s) URL per line."
+msgstr "Ajoutez une URL HTTP(S) par ligne."
+
+msgid "Additional context"
+msgstr "Contexte complémentaire"
+
+msgid "All"
+msgstr "Tout"
+
+msgid "All notifications have been marked as read."
+msgstr "Toutes les notifications ont été marquées comme lues."
+
+msgid "Already have an account?"
+msgstr "Vous avez déjà un compte ?"
+
+msgid "Approved %(count)s comment(s)."
+msgstr "%(count)s commentaire(s) approuvé(s)."
+
+msgid "Approved comments"
+msgstr "Commentaires approuvés"
+
+msgid "Arabic"
+msgstr "Arabe"
+
+msgid "Article"
+msgstr "Article"
+
+msgid "Article body"
+msgstr "Corps de l’article"
+
+msgid "Article language"
+msgstr "Langue de l’article"
+
+msgid "Article link copied."
+msgstr "Lien de l’article copié."
+
+msgid "Article series"
+msgstr "Série d’articles"
+
+msgid "Article series by %(username)s"
+msgstr "Série d’articles de %(username)s"
+
+msgid "Articles"
+msgstr "Articles"
+
+msgid "Articles by %(username)s"
+msgstr "Articles de %(username)s"
+
+msgid "Articles filed under %(category)s."
+msgstr "Articles classés dans %(category)s."
+
+msgid "Articles in the %(title)s series."
+msgstr "Articles de la série « %(title)s »."
+
+msgid "Articles in this series"
+msgstr "Articles de cette série"
+
+msgid "Author"
+msgstr "Auteur"
+
+msgid "Author studio"
+msgstr "Espace auteur"
+
+msgid "Automatically hidden after reaching the report threshold."
+msgstr "Masqué automatiquement après avoir atteint le seuil de signalements."
+
+msgid "Avatar"
+msgstr "Avatar"
+
+msgid "Back to articles"
+msgstr "Retour aux articles"
+
+msgid "Ban author from publishing"
+msgstr "Interdire à l’auteur de publier"
+
+msgid "Biography"
+msgstr "Biographie"
+
+msgid "Bookmark"
+msgstr "Ajouter aux favoris"
+
+msgid "Bookmarks"
+msgstr "Favoris"
+
+msgid "Browse by keyword"
+msgstr "Parcourir par mot-clé"
+
+msgid "Browse by subject"
+msgstr "Parcourir par sujet"
+
+msgid "By %(author)s"
+msgstr "Par %(author)s"
+
+msgid "by %(author)s"
+msgstr "par %(author)s"
+
+msgid "By %(author)s · Reported by %(reporter)s"
+msgstr "Par %(author)s · Signalé par %(reporter)s"
+
+msgid "by %(credit)s"
+msgstr "par %(credit)s"
+
+msgid "By %(username)s"
+msgstr "Par %(username)s"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Categories"
+msgstr "Catégories"
+
+msgid "Category"
+msgstr "Catégorie"
+
+msgid "Change"
+msgstr "Changer"
+
+msgid "Check your inbox"
+msgstr "Vérifiez votre boîte de réception"
+
+msgid "Choose a category"
+msgstr "Choisissez une catégorie"
+
+msgid "Choose a new password"
+msgstr "Choisissez un nouveau mot de passe"
+
+msgid "Choose a valid moderation action."
+msgstr "Choisissez une action de modération valide."
+
+msgid "Choose no more than five tags."
+msgstr "Choisissez cinq mots-clés au maximum."
+
+msgid "Choose whether to publish or save a draft."
+msgstr "Choisissez de publier ou d’enregistrer un brouillon."
+
+msgid "Comment"
+msgstr "Commentaire"
+
+msgid "Comment on %(title)s"
+msgstr "Commentaire sur %(title)s"
+
+msgid "Comment on your post"
+msgstr "Commentaire sur votre article"
+
+msgid "Comment on “%(title)s”"
+msgstr "Commenter « %(title)s »"
+
+msgid "Community moderation"
+msgstr "Modération communautaire"
+
+msgid "Community publishing"
+msgstr "Publication communautaire"
+
+msgid "Confirm to stop receiving the weekly Fieldnotes digest. This does not change other email preferences."
+msgstr "Confirmez pour ne plus recevoir la lettre hebdomadaire de Fieldnotes. Vos autres préférences de courriel ne seront pas modifiées."
+
+msgid "Conversation"
+msgstr "Discussion"
+
+msgid "Copy link"
+msgstr "Copier le lien"
+
+msgid "Copy this article link:"
+msgstr "Copiez le lien de cet article :"
+
+msgid "Copyright"
+msgstr "Droits d’auteur"
+
+msgid "Cover"
+msgstr "Couverture"
+
+msgid "Cover image"
+msgstr "Image de couverture"
+
+msgid "Cover image description"
+msgstr "Description de l’image de couverture"
+
+msgid "Create a series"
+msgstr "Créer une série"
+
+msgid "Create account"
+msgstr "Créer un compte"
+
+msgid "Create an account"
+msgstr "Créer un compte"
+
+msgid "Create series"
+msgstr "Créer la série"
+
+msgid "current"
+msgstr "actuel"
+
+msgid "Current reason:"
+msgstr "Motif actuel :"
+
+msgid "Daily views for the last 30 days"
+msgstr "Vues quotidiennes des 30 derniers jours"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Delete article"
+msgstr "Supprimer l’article"
+
+msgid "Delete comment"
+msgstr "Supprimer le commentaire"
+
+msgid "Delete your response?"
+msgstr "Supprimer votre réponse ?"
+
+msgid "Delete “%(title)s”?"
+msgstr "Supprimer « %(title)s » ?"
+
+msgid "deleted"
+msgstr "supprimé"
+
+msgid "Describe the cover image; leave blank to use the article title."
+msgstr "Décrivez l’image de couverture ; laissez vide pour utiliser le titre de l’article."
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Digest emails turned off"
+msgstr "Courriels récapitulatifs désactivés"
+
+msgid "Dismissed"
+msgstr "Rejeté"
+
+msgid "Dismissed %(count)s report(s)."
+msgstr "%(count)s signalement(s) rejeté(s)."
+
+msgid "Draft"
+msgstr "Brouillon"
+
+msgid "Draft saved."
+msgstr "Brouillon enregistré."
+
+msgid "Each tag must be 80 characters or fewer."
+msgstr "Chaque mot-clé doit contenir au plus 80 caractères."
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Edit article"
+msgstr "Modifier l’article"
+
+msgid "Edit comment"
+msgstr "Modifier le commentaire"
+
+msgid "Edit profile"
+msgstr "Modifier le profil"
+
+msgid "Email address"
+msgstr "Adresse courriel"
+
+msgid "Email notifications"
+msgstr "Notifications par courriel"
+
+msgid "English"
+msgstr "Anglais"
+
+msgid "Enter the email address on your account and we will send a reset link."
+msgstr "Saisissez l’adresse courriel associée à votre compte ; nous vous enverrons un lien de réinitialisation."
+
+msgid "Enter valid http(s) URLs, one per line."
+msgstr "Saisissez des URL HTTP(S) valides, une par ligne."
+
+msgid "Excerpt"
+msgstr "Extrait"
+
+msgid "Explore author profiles and follow writers to build your feed."
+msgstr "Parcourez les profils des auteurs et suivez-les pour composer votre fil."
+
+msgid "Explore posts"
+msgstr "Découvrir les articles"
+
+msgid "Fieldnotes RSS feed"
+msgstr "Flux RSS de Fieldnotes"
+
+msgid "Fieldnotes — Latest articles"
+msgstr "Fieldnotes — Derniers articles"
+
+msgid "Fieldnotes: %(verb)s"
+msgstr "Fieldnotes : %(verb)s"
+
+msgid "Filed under"
+msgstr "Classé dans"
+
+msgid "Filter by category"
+msgstr "Filtrer par catégorie"
+
+msgid "Filter categories"
+msgstr "Filtrer les catégories"
+
+msgid "Filter category names"
+msgstr "Filtrer les noms de catégorie"
+
+msgid "Find something useful"
+msgstr "Trouvez quelque chose d’utile"
+
+msgid "Follow"
+msgstr "Suivre"
+
+msgid "Following"
+msgstr "Abonnements"
+
+msgid "Forgot your password?"
+msgstr "Mot de passe oublié ?"
+
+msgid "French"
+msgstr "Français"
+
+msgid "Have a thought to add?"
+msgstr "Une idée à partager ?"
+
+msgid "Ideas worth keeping."
+msgstr "Des idées à retenir."
+
+msgid "If an account matches that email address, a password reset link is on its way."
+msgstr "Si un compte est associé à cette adresse, un lien de réinitialisation vous sera envoyé."
+
+msgid "If you did not request this, you can ignore this message."
+msgstr "Si vous n’êtes pas à l’origine de cette demande, ignorez ce message."
+
+msgid "In this article"
+msgstr "Dans cet article"
+
+msgid "Join"
+msgstr "S’inscrire"
+
+msgid "Join Fieldnotes"
+msgstr "Rejoindre Fieldnotes"
+
+msgid "Join the conversation"
+msgstr "Rejoindre la discussion"
+
+msgid "Joined %(date)s · %(post_count)s published post"
+msgid_plural "Joined %(date)s · %(post_count)s published posts"
+msgstr[0] "Inscrit depuis %(date)s · %(post_count)s article publié"
+msgstr[1] "Inscrit depuis %(date)s · %(post_count)s articles publiés"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Latest articles"
+msgstr "Derniers articles"
+
+msgid "Like"
+msgstr "J’aime"
+
+msgid "Like on your post"
+msgstr "J’aime sur votre article"
+
+msgid "Likes"
+msgstr "Mentions J’aime"
+
+msgid "Live preview"
+msgstr "Aperçu en direct"
+
+msgid "Locally generated Fieldnotes cover"
+msgstr "Couverture Fieldnotes générée localement"
+
+msgid "Log in"
+msgstr "Se connecter"
+
+msgid "Log in to follow"
+msgstr "Connectez-vous pour suivre"
+
+msgid "Log in with your new password"
+msgstr "Connectez-vous avec votre nouveau mot de passe"
+
+msgid "Log out"
+msgstr "Se déconnecter"
+
+msgid "Main navigation"
+msgstr "Navigation principale"
+
+msgid "Manage your articles"
+msgstr "Gérer vos articles"
+
+msgid "Mark all as read"
+msgstr "Tout marquer comme lu"
+
+msgid "Mark as read"
+msgstr "Marquer comme lu"
+
+msgid "Moderation"
+msgstr "Modération"
+
+msgid "Moderation queue"
+msgstr "File de modération"
+
+msgid "More articles"
+msgstr "Autres articles"
+
+msgid "More categories (%(count)s)"
+msgstr "Autres catégories (%(count)s)"
+
+msgid "My posts"
+msgstr "Mes articles"
+
+msgid "New accounts can create up to 2 posts per 24 hours. Please try again later."
+msgstr "Les nouveaux comptes peuvent créer deux articles au maximum par période de 24 heures. Réessayez plus tard."
+
+msgid "New articles from authors you follow:"
+msgstr "Nouveaux articles des auteurs que vous suivez :"
+
+msgid "New follower"
+msgstr "Nouvel abonné"
+
+msgid "New post by someone you follow"
+msgstr "Nouvel article d’un auteur que vous suivez"
+
+msgid "New replies, likes, and followers will appear here."
+msgstr "Les nouvelles réponses, mentions J’aime et abonnés apparaîtront ici."
+
+msgid "Newer article"
+msgstr "Article plus récent"
+
+msgid "Next"
+msgstr "Suivant"
+
+msgid "Next part: %(title)s"
+msgstr "Partie suivante : %(title)s"
+
+msgid "No approved comments yet."
+msgstr "Aucun commentaire approuvé pour le moment."
+
+msgid "No articles here yet"
+msgstr "Aucun article ici pour le moment"
+
+msgid "No articles in this category yet"
+msgstr "Aucun article dans cette catégorie pour le moment"
+
+msgid "No categories are available yet."
+msgstr "Aucune catégorie n’est disponible pour le moment."
+
+msgid "No cover image for %(title)s"
+msgstr "Aucune image de couverture pour %(title)s"
+
+msgid "No posts from followed writers yet"
+msgstr "Aucun article des auteurs suivis pour le moment"
+
+msgid "No reported content needs review."
+msgstr "Aucun contenu signalé n’attend de modération."
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Older article"
+msgstr "Article plus ancien"
+
+msgid "on Unsplash"
+msgstr "sur Unsplash"
+
+msgid "Open"
+msgstr "Ouvert"
+
+msgid "Other"
+msgstr "Autre"
+
+msgid "Page %(current)s of %(total)s"
+msgstr "Page %(current)s sur %(total)s"
+
+msgid "Page not found"
+msgstr "Page introuvable"
+
+msgid "Pagination"
+msgstr "Pagination"
+
+msgid "Password updated"
+msgstr "Mot de passe modifié"
+
+msgid "Photo"
+msgstr "Photo"
+
+msgid "Please try again in a little while."
+msgstr "Veuillez réessayer dans quelques instants."
+
+msgid "Please wait a few minutes before submitting another comment."
+msgstr "Veuillez patienter quelques minutes avant de publier un autre commentaire."
+
+msgid "Popular this month"
+msgstr "Populaires ce mois-ci"
+
+msgid "Position in series"
+msgstr "Position dans la série"
+
+msgid "Post performance"
+msgstr "Performances des articles"
+
+msgid "Posts may contain at most 10 links."
+msgstr "Les articles peuvent contenir dix liens au maximum."
+
+msgid "Posts tagged %(tag)s."
+msgstr "Articles portant le mot-clé %(tag)s."
+
+msgid "Posts you have saved for later."
+msgstr "Articles enregistrés pour plus tard."
+
+msgid "Preview"
+msgstr "Aperçu"
+
+msgid "Previous"
+msgstr "Précédent"
+
+msgid "Previous part: %(title)s"
+msgstr "Partie précédente : %(title)s"
+
+msgid "Profile photo"
+msgstr "Photo de profil"
+
+msgid "Publication date"
+msgstr "Date de publication"
+
+msgid "Publish now"
+msgstr "Publier maintenant"
+
+msgid "Published"
+msgstr "Publié"
+
+msgid "Published articles by %(username)s."
+msgstr "Articles publiés par %(username)s."
+
+msgid "Published posts"
+msgstr "Articles publiés"
+
+msgid "Published posts by %(username)s"
+msgstr "Articles publiés par %(username)s"
+
+msgid "Read this article on Fieldnotes."
+msgstr "Lire cet article sur Fieldnotes."
+
+msgid "Reason"
+msgstr "Motif"
+
+msgid "Receive a weekly email with new posts from authors you follow."
+msgstr "Recevoir chaque semaine un courriel avec les nouveaux articles des auteurs suivis."
+
+msgid "Related articles"
+msgstr "Articles similaires"
+
+msgid "Removal reason"
+msgstr "Motif du retrait"
+
+msgid "Removal reason:"
+msgstr "Motif du retrait :"
+
+msgid "Remove"
+msgstr "Retirer"
+
+msgid "Remove bookmark"
+msgstr "Retirer des favoris"
+
+msgid "Removed"
+msgstr "Retiré"
+
+msgid "Reply"
+msgstr "Répondre"
+
+msgid "Reply to your comment"
+msgstr "Réponse à votre commentaire"
+
+msgid "Report comment"
+msgstr "Signaler le commentaire"
+
+msgid "Report post"
+msgstr "Signaler l’article"
+
+msgid "Report this comment"
+msgstr "Signaler ce commentaire"
+
+msgid "Report this post"
+msgstr "Signaler cet article"
+
+msgid "Request another link"
+msgstr "Demander un autre lien"
+
+msgid "Reset link sent"
+msgstr "Lien de réinitialisation envoyé"
+
+msgid "Reset your Fieldnotes password"
+msgstr "Réinitialiser votre mot de passe Fieldnotes"
+
+msgid "Reset your password"
+msgstr "Réinitialiser votre mot de passe"
+
+msgid "Restore"
+msgstr "Restaurer"
+
+msgid "Results for “%(query)s”"
+msgstr "Résultats pour « %(query)s »"
+
+msgid "Return to Fieldnotes"
+msgstr "Retourner sur Fieldnotes"
+
+msgid "Review reported or automatically hidden posts and comments."
+msgstr "Examinez les articles et commentaires signalés ou masqués automatiquement."
+
+msgid "Reviewed"
+msgstr "Examiné"
+
+msgid "Reviewed %(count)s report(s)."
+msgstr "%(count)s signalement(s) examiné(s)."
+
+msgid "Save and preview"
+msgstr "Enregistrer et prévisualiser"
+
+msgid "Save as draft"
+msgstr "Enregistrer comme brouillon"
+
+msgid "Save changes"
+msgstr "Enregistrer les modifications"
+
+msgid "Save profile"
+msgstr "Enregistrer le profil"
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "Search articles"
+msgstr "Rechercher des articles"
+
+msgid "Search published articles."
+msgstr "Rechercher parmi les articles publiés."
+
+msgid "Search results for %(query)s"
+msgstr "Résultats de recherche pour %(query)s"
+
+msgid "Send report"
+msgstr "Envoyer le signalement"
+
+msgid "Send reset link"
+msgstr "Envoyer le lien de réinitialisation"
+
+msgid "Separate up to five tags with commas."
+msgstr "Séparez au plus cinq mots-clés par des virgules."
+
+msgid "Series"
+msgstr "Série"
+
+msgid "Set a new password"
+msgstr "Définir un nouveau mot de passe"
+
+msgid "Settings"
+msgstr "Paramètres"
+
+msgid "Share a thoughtful response"
+msgstr "Partagez une réponse réfléchie"
+
+msgid "Share by email"
+msgstr "Partager par courriel"
+
+msgid "Share on Facebook"
+msgstr "Partager sur Facebook"
+
+msgid "Share on LinkedIn"
+msgstr "Partager sur LinkedIn"
+
+msgid "Share on X"
+msgstr "Partager sur X"
+
+msgid "Share this article"
+msgstr "Partager cet article"
+
+msgid "Short introduction"
+msgstr "Courte introduction"
+
+msgid "Show all languages"
+msgstr "Afficher toutes les langues"
+
+msgid "Show this language only"
+msgstr "Afficher uniquement cette langue"
+
+msgid "Skip to content"
+msgstr "Aller au contenu"
+
+msgid "Social links"
+msgstr "Liens sociaux"
+
+msgid "Someone requested a password reset for your Fieldnotes account."
+msgstr "Quelqu’un a demandé la réinitialisation du mot de passe de votre compte Fieldnotes."
+
+msgid "Something went wrong"
+msgstr "Une erreur s’est produite"
+
+msgid "Spam"
+msgstr "Contenu indésirable"
+
+msgid "Staff tools"
+msgstr "Outils de modération"
+
+msgid "Status"
+msgstr "État"
+
+msgid "Submit for review"
+msgstr "Envoyer pour examen"
+
+msgid "Table of contents"
+msgstr "Sommaire"
+
+msgid "Tag"
+msgstr "Mot-clé"
+
+msgid "Tagged: %(tag)s"
+msgstr "Mot-clé : %(tag)s"
+
+msgid "Tags"
+msgstr "Mots-clés"
+
+msgid "Tags will appear here as articles are published."
+msgstr "Les mots-clés apparaîtront ici à mesure que des articles seront publiés."
+
+msgid "The action could not be completed."
+msgstr "L’action n’a pas pu être effectuée."
+
+msgid "The author is now blocked from publishing."
+msgstr "L’auteur ne peut désormais plus publier."
+
+msgid "The body must be at least 100 characters."
+msgstr "Le corps du texte doit contenir au moins 100 caractères."
+
+msgid "The form could not be submitted. Please try again."
+msgstr "Le formulaire n’a pas pu être envoyé. Veuillez réessayer."
+
+msgid "The item was removed."
+msgstr "L’élément a été retiré."
+
+msgid "The item was restored."
+msgstr "L’élément a été restauré."
+
+msgid "The journal"
+msgstr "Le journal"
+
+msgid "The latest published posts from writers you follow."
+msgstr "Les derniers articles publiés par les auteurs que vous suivez."
+
+msgid "The link may be old, or the article may have moved."
+msgstr "Ce lien est peut-être ancien ou l’article a été déplacé."
+
+msgid "This action cannot be undone."
+msgstr "Cette action est irréversible."
+
+msgid "This item was hidden and flagged for staff review."
+msgstr "Cet élément a été masqué et signalé à l’équipe de modération."
+
+msgid "This page wandered off."
+msgstr "Cette page s’est égarée."
+
+msgid "This reset link is no longer valid"
+msgstr "Ce lien de réinitialisation n’est plus valide"
+
+msgid "Thoughtful articles, ideas, and practical guides."
+msgstr "Des articles réfléchis, des idées et des guides pratiques."
+
+msgid "Title"
+msgstr "Titre"
+
+msgid "to join the conversation."
+msgstr "pour participer à la discussion."
+
+msgid "Toggle dark mode"
+msgstr "Activer ou désactiver le mode sombre"
+
+msgid "Total bookmarks"
+msgstr "Favoris au total"
+
+msgid "Total likes"
+msgstr "Mentions J’aime au total"
+
+msgid "Total views"
+msgstr "Vues au total"
+
+msgid "Try a topic or phrase"
+msgstr "Essayez un sujet ou une expression"
+
+msgid "Try another search or check back soon."
+msgstr "Essayez une autre recherche ou revenez bientôt."
+
+msgid "Unfollow"
+msgstr "Ne plus suivre"
+
+msgid "Unlike"
+msgstr "Je n’aime plus"
+
+msgid "Unsubscribe"
+msgstr "Me désabonner"
+
+msgid "Unsubscribe from the weekly digest"
+msgstr "Se désabonner de la lettre hebdomadaire"
+
+msgid "Unsubscribe from the weekly digest:"
+msgstr "Se désabonner de la lettre hebdomadaire :"
+
+msgid "Update password"
+msgstr "Mettre à jour le mot de passe"
+
+msgid "Update your response"
+msgstr "Modifier votre réponse"
+
+msgid "Updated %(date)s"
+msgstr "Mis à jour le %(date)s"
+
+msgid "Upload a valid JPEG, PNG, or WebP image."
+msgstr "Téléversez une image JPEG, PNG ou WebP valide."
+
+msgid "URL slug"
+msgstr "Identifiant d’URL"
+
+msgid "Use the link below to choose a new password:"
+msgstr "Utilisez le lien ci-dessous pour choisir un nouveau mot de passe :"
+
+msgid "Verify your email address before publishing."
+msgstr "Confirmez votre adresse courriel avant de publier."
+
+msgid "View"
+msgstr "Voir"
+
+msgid "Views"
+msgstr "Vues"
+
+msgid "Views per day · last 30 days"
+msgstr "Vues par jour · 30 derniers jours"
+
+msgid "We hit a snag."
+msgstr "Un problème est survenu."
+
+msgid "Website"
+msgstr "Site web"
+
+msgid "Weekly digest"
+msgstr "Lettre hebdomadaire"
+
+msgid "Welcome back"
+msgstr "Bon retour"
+
+msgid "Write"
+msgstr "Écrire"
+
+msgid "Write a comment"
+msgstr "Écrire un commentaire"
+
+msgid "Write a post"
+msgstr "Écrire un article"
+
+msgid "Write an article"
+msgstr "Écrire un article"
+
+msgid "Write the first post"
+msgstr "Écrire le premier article"
+
+msgid "Write the post body in Markdown."
+msgstr "Rédigez le corps de l’article en Markdown."
+
+msgid "Writer"
+msgstr "Auteur"
+
+msgid "You are all set"
+msgstr "Tout est prêt"
+
+msgid "You are now following %(username)s."
+msgstr "Vous suivez maintenant %(username)s."
+
+msgid "You can create up to 20 posts per day. Please try again later."
+msgstr "Vous pouvez créer jusqu’à 20 articles par jour. Veuillez réessayer plus tard."
+
+msgid "You can create up to 5 posts per hour. Please try again later."
+msgstr "Vous pouvez créer jusqu’à cinq articles par heure. Veuillez réessayer plus tard."
+
+msgid "You cannot follow your own profile."
+msgstr "Vous ne pouvez pas suivre votre propre profil."
+
+msgid "You have already reported this item."
+msgstr "Vous avez déjà signalé cet élément."
+
+msgid "You have not written a post yet."
+msgstr "Vous n’avez pas encore écrit d’article."
+
+msgid "You unfollowed %(username)s."
+msgstr "Vous ne suivez plus %(username)s."
+
+msgid "You will no longer receive the weekly Fieldnotes digest."
+msgstr "Vous ne recevrez plus la lettre hebdomadaire de Fieldnotes."
+
+msgid "You're all caught up"
+msgstr "Vous êtes à jour"
+
+msgid "Your account"
+msgstr "Votre compte"
+
+msgid "your account"
+msgstr "votre compte"
+
+msgid "Your account is currently blocked from publishing."
+msgstr "Votre compte ne peut actuellement pas publier."
+
+msgid "Your article totals"
+msgstr "Statistiques de vos articles"
+
+msgid "Your comment has been updated."
+msgstr "Votre commentaire a été modifié."
+
+msgid "Your comment is now visible."
+msgstr "Votre commentaire est maintenant visible."
+
+msgid "Your comment was deleted."
+msgstr "Votre commentaire a été supprimé."
+
+msgid "Your comment was submitted and is awaiting moderation."
+msgstr "Votre commentaire a été envoyé et attend d’être modéré."
+
+msgid "Your comment will appear after moderation."
+msgstr "Votre commentaire apparaîtra après modération."
+
+msgid "Your community"
+msgstr "Votre communauté"
+
+msgid "Your Fieldnotes weekly digest: %(count)s new article"
+msgid_plural "Your Fieldnotes weekly digest: %(count)s new articles"
+msgstr[0] "Votre lettre hebdomadaire Fieldnotes : %(count)s nouvel article"
+msgstr[1] "Votre lettre hebdomadaire Fieldnotes : %(count)s nouveaux articles"
+
+msgid "Your library"
+msgstr "Votre bibliothèque"
+
+msgid "Your post is published."
+msgstr "Votre article est publié."
+
+msgid "Your post was removed"
+msgstr "Votre article a été retiré"
+
+msgid "Your post was restored"
+msgstr "Votre article a été restauré"
+
+msgid "Your posts"
+msgstr "Vos articles"
+
+msgid "Your preview will appear here."
+msgstr "Votre aperçu apparaîtra ici."
+
+msgid "Your profile has been updated."
+msgstr "Votre profil a été mis à jour."
+
+msgid "Your report was sent to the moderation team."
+msgstr "Votre signalement a été transmis à l’équipe de modération."
+
+msgid "Your weekly Fieldnotes digest"
+msgstr "Votre lettre hebdomadaire Fieldnotes"

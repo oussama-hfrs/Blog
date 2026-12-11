@@ -8,6 +8,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import DeleteView, FormView, TemplateView, UpdateView
 
@@ -66,7 +67,7 @@ class CommentCreateView(LoginRequiredMixin, FormView):
         if is_rate_limited(self.request.user):
             form.add_error(
                 None,
-                "Please wait a few minutes before submitting another comment.",
+                _("Please wait a few minutes before submitting another comment."),
             )
             return self.form_invalid(form)
 
@@ -79,9 +80,9 @@ class CommentCreateView(LoginRequiredMixin, FormView):
         messages.success(
             self.request,
             (
-                "Your comment is now visible."
+                _("Your comment is now visible.")
                 if comment.approved
-                else "Your comment was submitted and is awaiting moderation."
+                else _("Your comment was submitted and is awaiting moderation.")
             ),
         )
         return redirect(self.get_success_url())
@@ -108,7 +109,7 @@ class CommentUpdateView(LoginRequiredMixin, OwnedCommentMixin, UpdateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, "Your comment has been updated.")
+        messages.success(self.request, _("Your comment has been updated."))
         return response
 
     def get_success_url(self):
@@ -124,10 +125,10 @@ class CommentDeleteView(LoginRequiredMixin, OwnedCommentMixin, DeleteView):
             self.object.is_deleted = True
             self.object.body = ""
             self.object.save(update_fields=["is_deleted", "body", "updated_at"])
-            messages.success(self.request, "Your comment was deleted.")
+            messages.success(self.request, _("Your comment was deleted."))
             return redirect(f"{post_url}#comments")
 
-        messages.success(self.request, "Your comment was deleted.")
+        messages.success(self.request, _("Your comment was deleted."))
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -163,20 +164,20 @@ class ReportCreateView(LoginRequiredMixin, FormView):
 
     def form_valid(self, form):
         try:
-            _, auto_hidden = create_report(
+            _created_report, auto_hidden = create_report(
                 target=self.target,
                 reporter=self.request.user,
                 reason=form.cleaned_data["reason"],
                 note=form.cleaned_data["note"],
             )
         except DuplicateReportError:
-            form.add_error(None, "You have already reported this item.")
+            form.add_error(None, _("You have already reported this item."))
             return self.form_invalid(form)
 
         message = (
-            "This item was hidden and flagged for staff review."
+            _("This item was hidden and flagged for staff review.")
             if auto_hidden
-            else "Your report was sent to the moderation team."
+            else _("Your report was sent to the moderation team.")
         )
         messages.success(self.request, message)
         if auto_hidden and isinstance(self.target, Post):
@@ -273,7 +274,7 @@ class ModerationActionView(LoginRequiredMixin, UserPassesTestMixin, View):
                     verb=Notification.Verb.POST_RESTORED,
                     target=target,
                 )
-            message = "The item was restored."
+            message = _("The item was restored.")
         elif action == "remove":
             reason = request.POST.get("removal_reason", "").strip()
             was_published = isinstance(target, Post) and (
@@ -287,14 +288,14 @@ class ModerationActionView(LoginRequiredMixin, UserPassesTestMixin, View):
                     verb=Notification.Verb.POST_REMOVED,
                     target=target,
                 )
-            message = "The item was removed."
+            message = _("The item was removed.")
         elif action == "ban":
-            profile, _ = Profile.objects.get_or_create(user=target.author)
+            profile, _created = Profile.objects.get_or_create(user=target.author)
             profile.banned_from_publishing = True
             profile.save(update_fields=["banned_from_publishing"])
-            message = "The author is now blocked from publishing."
+            message = _("The author is now blocked from publishing.")
         else:
-            messages.error(request, "Choose a valid moderation action.")
+            messages.error(request, _("Choose a valid moderation action."))
             return redirect("moderation_queue")
 
         Report.objects.filter(

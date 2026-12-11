@@ -1,8 +1,9 @@
 {% extends "posts/post_list.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="page-heading">
-    <p class="eyebrow">Tag</p>
+    <p class="eyebrow">{% translate "Tag" %}</p>
     <h1>{{ tag.name }}</h1>
   </section>
   {% include "posts/_post_grid.html" %}

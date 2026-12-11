@@ -1,13 +1,14 @@
+{% load i18n %}
 <li data-category-name="{{ category.name }}">
   {% if request.resolver_match.url_name == "search" %}
     <a
       href="{% url 'posts:search' %}?{% if query %}q={{ query|urlencode }}&amp;{% endif %}category={{ category.slug|urlencode }}"
       {% if selected_category_slug == category.slug %}aria-current="page"{% endif %}
-    >{{ category.name }} ({{ category.published_article_count }})</a>
+    >{% blocktranslate with name=category.name count=category.published_article_count %}{{ name }} ({{ count }}){% endblocktranslate %}</a>
   {% else %}
     <a
       href="{% url 'posts:category-alias' category.slug %}"
       {% if selected_category_slug == category.slug %}aria-current="page"{% endif %}
-    >{{ category.name }} ({{ category.published_article_count }})</a>
+    >{% blocktranslate with name=category.name count=category.published_article_count %}{{ name }} ({{ count }}){% endblocktranslate %}</a>
   {% endif %}
 </li>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block title %}{{ post.title }} · Fieldnotes{% endblock %}
 {% block meta_description %}{{ page_description }}{% endblock %}
@@ -23,7 +24,7 @@
   <script type="application/ld+json">{{ article_json_ld|safe }}</script>
 {% endblock %}
 {% block content %}
-  <article class="article">
+  <article class="article" lang="{{ post.language }}" dir="{% if post.language == 'ar' %}rtl{% else %}ltr{% endif %}">
     <header class="article-header">
       {% if post.series %}
         <p class="eyebrow"><a href="{{ post.series.get_absolute_url }}">{{ post.series.title }}</a></p>
@@ -41,23 +42,23 @@
         <span aria-hidden="true">·</span>
         <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"F j, Y" }}</time>
         <span aria-hidden="true">·</span>
-        <span>{{ reading_time }} min read</span>
+        <span>{% blocktranslate with minutes=reading_time %}{{ minutes }} min read{% endblocktranslate %}</span>
       </p>
       {% if user.is_authenticated %}
-        <a class="nav-account" href="{% url 'report_post' post.pk %}">Report post</a>
+        <a class="nav-account" href="{% url 'report_post' post.pk %}">{% translate "Report post" %}</a>
         <div class="post-interactions">
-          <form method="post" action="{% url 'posts:like-toggle' post.slug %}" data-post-relation data-relation="like">
+          <form method="post" action="{% url 'posts:like-toggle' post.slug %}" data-post-relation data-relation="like" data-action-error="{% translate 'The action could not be completed.' %}">
             {% csrf_token %}
             <button class="button button-secondary" type="submit" aria-pressed="{{ user_has_liked|yesno:'true,false' }}">
-              <span data-relation-label>{% if user_has_liked %}Unlike{% else %}Like{% endif %}</span>
+              <span data-relation-label data-active-label="{% translate 'Unlike' %}" data-inactive-label="{% translate 'Like' %}">{% if user_has_liked %}{% translate "Unlike" %}{% else %}{% translate "Like" %}{% endif %}</span>
               <span data-relation-count>{{ post.like_count }}</span>
             </button>
             <span class="interaction-error" role="alert" aria-live="polite"></span>
           </form>
-          <form method="post" action="{% url 'posts:bookmark-toggle' post.slug %}" data-post-relation data-relation="bookmark">
+          <form method="post" action="{% url 'posts:bookmark-toggle' post.slug %}" data-post-relation data-relation="bookmark" data-action-error="{% translate 'The action could not be completed.' %}">
             {% csrf_token %}
             <button class="button button-secondary" type="submit" aria-pressed="{{ user_has_bookmarked|yesno:'true,false' }}">
-              <span data-relation-label>{% if user_has_bookmarked %}Remove bookmark{% else %}Bookmark{% endif %}</span>
+              <span data-relation-label data-active-label="{% translate 'Remove bookmark' %}" data-inactive-label="{% translate 'Bookmark' %}">{% if user_has_bookmarked %}{% translate "Remove bookmark" %}{% else %}{% translate "Bookmark" %}{% endif %}</span>
             </button>
             <span class="interaction-error" role="alert" aria-live="polite"></span>
           </form>
@@ -69,9 +70,9 @@
           {% if post.image_credit or post.image_source_url %}
             <figcaption class="image-credit">
               {% if post.image_kind == "stock" %}
-                {% if post.image_source_url %}<a href="{{ post.image_source_url }}" rel="nofollow noopener" target="_blank">Photo{% else %}Photo{% endif %}{% if post.image_credit %} by {{ post.image_credit }}{% endif %}{% if post.image_source_url %}</a>{% endif %} on Unsplash
+                {% if post.image_source_url %}<a href="{{ post.image_source_url }}" rel="nofollow noopener" target="_blank">{% translate "Photo" %}{% else %}{% translate "Photo" %}{% endif %}{% if post.image_credit %} {% blocktranslate with credit=post.image_credit %}by {{ credit }}{% endblocktranslate %}{% endif %}{% if post.image_source_url %}</a>{% endif %} {% translate "on Unsplash" %}
               {% elif post.image_kind == "generated" %}
-                Locally generated Fieldnotes cover
+                {% translate "Locally generated Fieldnotes cover" %}
               {% endif %}
             </figcaption>
           {% endif %}
@@ -79,21 +80,21 @@
       {% endif %}
     </header>
     {% if table_of_contents %}
-      <nav class="table-of-contents" aria-label="Table of contents">
-        <h2>In this article</h2>
+      <nav class="table-of-contents" aria-label="{% translate 'Table of contents' %}">
+        <h2>{% translate "In this article" %}</h2>
         {{ table_of_contents }}
       </nav>
     {% endif %}
     <div class="prose">{{ rendered_body }}</div>
     {% if series_posts %}
-      <nav class="series-box" aria-label="Article series">
+      <nav class="series-box" aria-label="{% translate 'Article series' %}">
         <h2><a href="{{ post.series.get_absolute_url }}">{{ post.series.title }}</a></h2>
         {% if post.series.description %}<p>{{ post.series.description }}</p>{% endif %}
         <ol>
           {% for series_post in series_posts %}
             <li>
               {% if series_post.pk == post.pk %}
-                <span aria-current="page">{{ series_post.title }} <span class="muted-copy">(current)</span></span>
+                <span aria-current="page">{{ series_post.title }} <span class="muted-copy">({% translate "current" %})</span></span>
               {% else %}
                 <a href="{{ series_post.get_absolute_url }}">{{ series_post.title }}</a>
               {% endif %}
@@ -101,14 +102,14 @@
           {% endfor %}
         </ol>
         <div class="series-navigation">
-          {% if series_previous_post %}<a href="{{ series_previous_post.get_absolute_url }}">Previous part: {{ series_previous_post.title }}</a>{% endif %}
-          {% if series_next_post %}<a href="{{ series_next_post.get_absolute_url }}">Next part: {{ series_next_post.title }}</a>{% endif %}
+          {% if series_previous_post %}<a href="{{ series_previous_post.get_absolute_url }}">{% blocktranslate with title=series_previous_post.title %}Previous part: {{ title }}{% endblocktranslate %}</a>{% endif %}
+          {% if series_next_post %}<a href="{{ series_next_post.get_absolute_url }}">{% blocktranslate with title=series_next_post.title %}Next part: {{ title }}{% endblocktranslate %}</a>{% endif %}
         </div>
       </nav>
     {% endif %}
     {% if post.tags.all %}
       <footer class="article-tags">
-        <span>Filed under</span>
+        <span>{% translate "Filed under" %}</span>
         {% for tag in post.tags.all %}
           <a class="chip" href="{% url 'posts:tag' tag.slug %}">{{ tag.name }}</a>
         {% endfor %}
@@ -116,57 +117,57 @@
     {% endif %}
   </article>
   <section class="article-sharing" aria-labelledby="share-article-heading">
-    <h2 id="share-article-heading">Share this article</h2>
+    <h2 id="share-article-heading">{% translate "Share this article" %}</h2>
     <div class="share-links">
-      <a href="{{ canonical_url }}" data-copy-link>Copy link</a>
+      <a href="{{ canonical_url }}" data-copy-link data-copy-success="{% translate 'Article link copied.' %}" data-copy-prompt="{% translate 'Copy this article link:' %}">{% translate "Copy link" %}</a>
       <span class="visually-hidden" data-copy-status aria-live="polite"></span>
-      <a href="https://twitter.com/intent/tweet?url={{ canonical_url|urlencode }}&amp;text={{ post.title|urlencode }}" target="_blank" rel="noopener noreferrer">Share on X</a>
-      <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ canonical_url|urlencode }}" target="_blank" rel="noopener noreferrer">Share on LinkedIn</a>
-      <a href="https://www.facebook.com/sharer/sharer.php?u={{ canonical_url|urlencode }}" target="_blank" rel="noopener noreferrer">Share on Facebook</a>
-      <a href="mailto:?subject={{ post.title|urlencode }}&amp;body={{ canonical_url|urlencode }}">Share by email</a>
+      <a href="https://twitter.com/intent/tweet?url={{ canonical_url|urlencode }}&amp;text={{ post.title|urlencode }}" target="_blank" rel="noopener noreferrer">{% translate "Share on X" %}</a>
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ canonical_url|urlencode }}" target="_blank" rel="noopener noreferrer">{% translate "Share on LinkedIn" %}</a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u={{ canonical_url|urlencode }}" target="_blank" rel="noopener noreferrer">{% translate "Share on Facebook" %}</a>
+      <a href="mailto:?subject={{ post.title|urlencode }}&amp;body={{ canonical_url|urlencode }}">{% translate "Share by email" %}</a>
     </div>
   </section>
-  <nav class="post-navigation" aria-label="More articles">
+  <nav class="post-navigation" aria-label="{% translate 'More articles' %}">
     {% if previous_post %}
-      <a href="{{ previous_post.get_absolute_url }}"><span>Older article</span><strong>{{ previous_post.title }}</strong></a>
+      <a href="{{ previous_post.get_absolute_url }}"><span>{% translate "Older article" %}</span><strong>{{ previous_post.title }}</strong></a>
     {% else %}
       <span></span>
     {% endif %}
     {% if next_post %}
-      <a class="post-navigation-next" href="{{ next_post.get_absolute_url }}"><span>Newer article</span><strong>{{ next_post.title }}</strong></a>
+      <a class="post-navigation-next" href="{{ next_post.get_absolute_url }}"><span>{% translate "Newer article" %}</span><strong>{{ next_post.title }}</strong></a>
     {% endif %}
   </nav>
   {% if related_posts %}
     <section class="related-posts" aria-labelledby="related-posts-heading">
-      <h2 id="related-posts-heading">Related articles</h2>
+      <h2 id="related-posts-heading">{% translate "Related articles" %}</h2>
       {% include "posts/_post_grid.html" with posts=related_posts %}
     </section>
   {% endif %}
   <section id="comments" class="comments-section">
-    <h2>Conversation</h2>
+    <h2>{% translate "Conversation" %}</h2>
     {% for comment in comments %}
       <article class="comment" id="comment-{{ comment.pk }}">
         <p class="post-meta">
           <strong>{{ comment.author.get_username }}</strong>
           <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"M j, Y" }}</time>
           {% if user.is_authenticated and not comment.is_deleted %}
-            <a href="{% url 'report_comment' comment.pk %}">Report comment</a>
+            <a href="{% url 'report_comment' comment.pk %}">{% translate "Report comment" %}</a>
           {% endif %}
         </p>
         {% if comment.is_deleted %}
-          <p class="muted-copy">[deleted]</p>
+          <p class="muted-copy">[{% translate "deleted" %}]</p>
         {% else %}
           <p>{{ comment.body|linebreaksbr }}</p>
         {% endif %}
         {% if user.is_authenticated %}
           {% if not comment.is_deleted %}
-            <a href="{% url 'comments:create' post.slug %}?parent={{ comment.pk }}">Reply</a>
+            <a href="{% url 'comments:create' post.slug %}?parent={{ comment.pk }}">{% translate "Reply" %}</a>
           {% endif %}
           {% if user == comment.author and not comment.is_deleted %}
             {% if comment.can_edit %}
-              <a href="{% url 'comments:edit' comment.pk %}">Edit</a>
+              <a href="{% url 'comments:edit' comment.pk %}">{% translate "Edit" %}</a>
             {% endif %}
-            <a href="{% url 'comments:delete' comment.pk %}">Delete</a>
+            <a href="{% url 'comments:delete' comment.pk %}">{% translate "Delete" %}</a>
           {% endif %}
         {% endif %}
         {% for reply in comment.replies.all %}
@@ -175,39 +176,39 @@
               <strong>{{ reply.author.get_username }}</strong>
               <time datetime="{{ reply.created_at|date:'c' }}">{{ reply.created_at|date:"M j, Y" }}</time>
               {% if user.is_authenticated and not reply.is_deleted %}
-                <a href="{% url 'report_comment' reply.pk %}">Report comment</a>
+                <a href="{% url 'report_comment' reply.pk %}">{% translate "Report comment" %}</a>
               {% endif %}
             </p>
             {% if reply.is_deleted %}
-              <p class="muted-copy">[deleted]</p>
+              <p class="muted-copy">[{% translate "deleted" %}]</p>
             {% else %}
               <p>{{ reply.body|linebreaksbr }}</p>
             {% endif %}
             {% if user.is_authenticated %}
               {% if not reply.is_deleted %}
-                <a href="{% url 'comments:create' post.slug %}?parent={{ reply.pk }}">Reply</a>
+                <a href="{% url 'comments:create' post.slug %}?parent={{ reply.pk }}">{% translate "Reply" %}</a>
               {% endif %}
               {% if user == reply.author and not reply.is_deleted %}
                 {% if reply.can_edit %}
-                  <a href="{% url 'comments:edit' reply.pk %}">Edit</a>
+                  <a href="{% url 'comments:edit' reply.pk %}">{% translate "Edit" %}</a>
                 {% endif %}
-                <a href="{% url 'comments:delete' reply.pk %}">Delete</a>
+                <a href="{% url 'comments:delete' reply.pk %}">{% translate "Delete" %}</a>
               {% endif %}
             {% endif %}
           </article>
         {% endfor %}
       </article>
     {% empty %}
-      <p class="muted-copy">No approved comments yet.</p>
+      <p class="muted-copy">{% translate "No approved comments yet." %}</p>
     {% endfor %}
     {% if user.is_authenticated %}
       <div class="comment-invitation">
-        <h3>Have a thought to add?</h3>
-        <p>Your comment will appear after moderation.</p>
-        <a class="button button-secondary" href="{% url 'comments:create' post.slug %}">Write a comment</a>
+        <h3>{% translate "Have a thought to add?" %}</h3>
+        <p>{% translate "Your comment will appear after moderation." %}</p>
+        <a class="button button-secondary" href="{% url 'comments:create' post.slug %}">{% translate "Write a comment" %}</a>
       </div>
     {% else %}
-      <p class="muted-copy"><a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">Log in</a> to join the conversation.</p>
+      <p class="muted-copy"><a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">{% translate "Log in" %}</a> {% translate "to join the conversation." %}</p>
     {% endif %}
   </section>
 {% endblock %}

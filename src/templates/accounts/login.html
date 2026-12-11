@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="form-panel">
-    <p class="eyebrow">Welcome back</p>
-    <h1>Log in</h1>
+    <p class="eyebrow">{% translate "Welcome back" %}</p>
+    <h1>{% translate "Log in" %}</h1>
     <form method="post">
       {% csrf_token %}
       {{ form.as_p }}
-      <button class="button" type="submit">Log in</button>
+      <button class="button" type="submit">{% translate "Log in" %}</button>
     </form>
-    <p class="form-note"><a href="{% url 'accounts:password-reset' %}">Forgot your password?</a></p>
+    <p class="form-note"><a href="{% url 'accounts:password-reset' %}">{% translate "Forgot your password?" %}</a></p>
   </section>
 {% endblock %}

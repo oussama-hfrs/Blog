@@ -1,13 +1,14 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="page-heading">
-    <p class="eyebrow">Author</p>
+    <p class="eyebrow">{% translate "Author" %}</p>
     <h1>{{ profile.get_username }}</h1>
     {% if profile.first_name or profile.last_name %}
       <p class="lede">{{ profile.first_name }} {{ profile.last_name }}</p>
     {% endif %}
     <p>{{ profile.email }}</p>
-    <a class="button" href="{% url 'accounts:dashboard' %}">Manage your articles</a>
+    <a class="button" href="{% url 'accounts:dashboard' %}">{% translate "Manage your articles" %}</a>
   </section>
 {% endblock %}

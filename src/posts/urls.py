@@ -1,35 +1,14 @@
-from django.contrib.sitemaps.views import sitemap
 from django.urls import path
 from django.views.generic import RedirectView
 
 from . import views
-from .feeds import LatestPostsFeed
-from .seo import robots_txt
-from .sitemaps import (
-    CategorySitemap,
-    PostSitemap,
-    SeriesSitemap,
-    StaticPageSitemap,
-    TagSitemap,
-)
 
 app_name = "posts"
-
-sitemaps = {
-    "posts": PostSitemap,
-    "categories": CategorySitemap,
-    "tags": TagSitemap,
-    "series": SeriesSitemap,
-    "pages": StaticPageSitemap,
-}
 
 urlpatterns = [
     path("", views.PostListView.as_view(), name="home"),
     path("search/", views.SearchView.as_view(), name="search"),
     path("bookmarks/", views.BookmarkListView.as_view(), name="bookmarks"),
-    path("feed/", LatestPostsFeed(), name="feed"),
-    path("robots.txt", robots_txt, name="robots"),
-    path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
     path("categories/", views.CategoryIndexView.as_view(), name="category-index"),
     path(
         "category/<slug:slug>/",

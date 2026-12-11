@@ -9,6 +9,7 @@ from django.db.models import Count, F, Q, Sum
 from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
+from django.utils.translation import gettext as _
 from pygments.token import STANDARD_TYPES
 
 ALLOWED_MARKDOWN_TAGS = [
@@ -58,6 +59,8 @@ def _allowed_markdown_attribute(tag, name, value):
         if tag == "span":
             return bool(classes) and classes <= PYGMENTS_TOKEN_CLASSES
         return False
+    if name == "dir":
+        return value == "ltr" and tag in {"div", "pre", "code"}
     if name == "id":
         return tag in {f"h{level}" for level in range(1, 7)}
     return name in ALLOWED_MARKDOWN_ATTRIBUTES.get(tag, ())
@@ -225,10 +228,12 @@ def author_dashboard_totals(author, today=None):
     return totals, daily_views
 
 
-def popular_posts(limit=5, now=None):
+def popular_posts(limit=5, now=None, language=None):
 
     now = now or timezone.now()
     posts = published_posts().filter(published_at__gte=now - timedelta(days=30))
+    if language:
+        posts = posts.filter(language=language)
     return posts.annotate(popularity_score=F("view_count") + F("like_count")).order_by(
         "-popularity_score", "-published_at", "-created_at"
     )[:limit]
@@ -304,6 +309,12 @@ def render_markdown(source):
         extensions=["fenced_code", "codehilite", "sane_lists", "tables"],
         extension_configs={"codehilite": {"guess_lang": False}},
     )
+    rendered = re.sub(
+        r'<div class="codehilite">',
+        '<div class="codehilite" dir="ltr">',
+        rendered,
+    )
+    rendered = re.sub(r"<pre(?=[\s>])", '<pre dir="ltr"', rendered)
     sanitized = bleach.clean(
         rendered,
         tags=ALLOWED_MARKDOWN_TAGS,
@@ -324,6 +335,12 @@ def render_markdown_with_toc(source):
         extension_configs={"codehilite": {"guess_lang": False}},
     )
     rendered = markdown_parser.convert(source)
+    rendered = re.sub(
+        r'<div class="codehilite">',
+        '<div class="codehilite" dir="ltr">',
+        rendered,
+    )
+    rendered = re.sub(r"<pre(?=[\s>])", '<pre dir="ltr"', rendered)
     heading_count = sum(
         1 + sum(1 for _ in _walk_toc_tokens(item["children"]))
         for item in markdown_parser.toc_tokens
@@ -368,11 +385,13 @@ def submission_rate_limit_message(user, now=None):
     recent_posts = Post.objects.filter(author=user)
     if user.date_joined >= now - timedelta(hours=24):
         if recent_posts.filter(created_at__gte=now - timedelta(days=1)).count() >= 2:
-            return "New accounts can create up to 2 posts per 24 hours. Please try again later."
+            return _(
+                "New accounts can create up to 2 posts per 24 hours. Please try again later."
+            )
         return None
 
     if recent_posts.filter(created_at__gte=now - timedelta(hours=1)).count() >= 5:
-        return "You can create up to 5 posts per hour. Please try again later."
+        return _("You can create up to 5 posts per hour. Please try again later.")
     if recent_posts.filter(created_at__gte=now - timedelta(days=1)).count() >= 20:
-        return "You can create up to 20 posts per day. Please try again later."
+        return _("You can create up to 20 posts per day. Please try again later.")
     return None

@@ -1,22 +1,23 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
   <section class="page-heading">
-    <p class="eyebrow">Author studio</p>
-    <h1>Your posts</h1>
-    <a class="button" href="{% url 'submit_post' %}">Write a post</a>
+    <p class="eyebrow">{% translate "Author studio" %}</p>
+    <h1>{% translate "Your posts" %}</h1>
+    <a class="button" href="{% url 'submit_post' %}">{% translate "Write a post" %}</a>
   </section>
-  <section class="dashboard-stats" aria-label="Your article totals">
-    <article><span>Total views</span><strong>{{ author_totals.views }}</strong></article>
-    <article><span>Total likes</span><strong>{{ author_totals.likes }}</strong></article>
-    <article><span>Total bookmarks</span><strong>{{ author_totals.bookmarks }}</strong></article>
-    <article><span>Approved comments</span><strong>{{ author_totals.comments }}</strong></article>
+  <section class="dashboard-stats" aria-label="{% translate 'Your article totals' %}">
+    <article><span>{% translate "Total views" %}</span><strong>{{ author_totals.views }}</strong></article>
+    <article><span>{% translate "Total likes" %}</span><strong>{{ author_totals.likes }}</strong></article>
+    <article><span>{% translate "Total bookmarks" %}</span><strong>{{ author_totals.bookmarks }}</strong></article>
+    <article><span>{% translate "Approved comments" %}</span><strong>{{ author_totals.comments }}</strong></article>
   </section>
   <section class="dashboard-chart" aria-labelledby="views-chart-heading">
-    <h2 id="views-chart-heading">Views per day · last 30 days</h2>
-    <ol class="views-chart" aria-label="Daily views for the last 30 days">
+    <h2 id="views-chart-heading">{% translate "Views per day · last 30 days" %}</h2>
+    <ol class="views-chart" aria-label="{% translate 'Daily views for the last 30 days' %}">
       {% for day in daily_views %}
-        <li title="{{ day.date|date:'M j' }}: {{ day.count }} views" aria-label="{{ day.date|date:'M j' }}: {{ day.count }} views">
+        <li title="{% blocktranslate with date=day.date|date:'M j' count=day.count %}{{ date }}: {{ count }} views{% endblocktranslate %}" aria-label="{% blocktranslate with date=day.date|date:'M j' count=day.count %}{{ date }}: {{ count }} views{% endblocktranslate %}">
           <span class="views-chart-bar" style="height: {{ day.height }}%"></span>
           <time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:"j" }}</time>
         </li>
@@ -24,17 +25,17 @@
     </ol>
   </section>
   <section class="dashboard-table-section" aria-labelledby="post-stats-heading">
-    <h2 id="post-stats-heading">Post performance</h2>
+    <h2 id="post-stats-heading">{% translate "Post performance" %}</h2>
     <div class="dashboard-table-wrap">
       <table class="dashboard-table">
         <thead>
           <tr>
-            <th scope="col">Article</th>
-            <th scope="col" aria-sort="{% if sort == '-views' %}descending{% elif sort == 'views' %}ascending{% else %}none{% endif %}"><a href="?sort={{ sort_links.views }}">Views</a></th>
-            <th scope="col" aria-sort="{% if sort == '-likes' %}descending{% elif sort == 'likes' %}ascending{% else %}none{% endif %}"><a href="?sort={{ sort_links.likes }}">Likes</a></th>
-            <th scope="col" aria-sort="{% if sort == '-bookmarks' %}descending{% elif sort == 'bookmarks' %}ascending{% else %}none{% endif %}"><a href="?sort={{ sort_links.bookmarks }}">Bookmarks</a></th>
-            <th scope="col" aria-sort="{% if sort == '-comments' %}descending{% elif sort == 'comments' %}ascending{% else %}none{% endif %}"><a href="?sort={{ sort_links.comments }}">Approved comments</a></th>
-            <th scope="col">Actions</th>
+            <th scope="col">{% translate "Article" %}</th>
+            <th scope="col" aria-sort="{% if sort == '-views' %}descending{% elif sort == 'views' %}ascending{% else %}none{% endif %}"><a href="?sort={{ sort_links.views }}">{% translate "Views" %}</a></th>
+            <th scope="col" aria-sort="{% if sort == '-likes' %}descending{% elif sort == 'likes' %}ascending{% else %}none{% endif %}"><a href="?sort={{ sort_links.likes }}">{% translate "Likes" %}</a></th>
+            <th scope="col" aria-sort="{% if sort == '-bookmarks' %}descending{% elif sort == 'bookmarks' %}ascending{% else %}none{% endif %}"><a href="?sort={{ sort_links.bookmarks }}">{% translate "Bookmarks" %}</a></th>
+            <th scope="col" aria-sort="{% if sort == '-comments' %}descending{% elif sort == 'comments' %}ascending{% else %}none{% endif %}"><a href="?sort={{ sort_links.comments }}">{% translate "Approved comments" %}</a></th>
+            <th scope="col">{% translate "Actions" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -42,9 +43,9 @@
             <tr>
               <th scope="row">
                 {{ post.title }}
-                <span class="post-meta">{{ post.get_status_display }} · Updated {{ post.updated_at|date:"M j, Y" }}</span>
+                <span class="post-meta">{{ post.get_status_display }} · {% blocktranslate with date=post.updated_at|date:"M j, Y" %}Updated {{ date }}{% endblocktranslate %}</span>
                 {% if post.status == "removed" and post.removed_reason %}
-                  <span class="muted-copy">Removal reason: {{ post.removed_reason }}</span>
+                  <span class="muted-copy">{% translate "Removal reason:" %} {{ post.removed_reason }}</span>
                 {% endif %}
               </th>
               <td>{{ post.view_count }}</td>
@@ -52,13 +53,13 @@
               <td>{{ post.bookmark_count }}</td>
               <td>{{ post.approved_comment_count }}</td>
               <td class="dashboard-actions">
-                <a href="{% url 'accounts:post-preview' post.pk %}">Preview</a>
-                <a href="{% url 'accounts:post-edit' post.pk %}">Edit</a>
-                <a href="{% url 'accounts:post-delete' post.pk %}">Delete</a>
+                <a href="{% url 'accounts:post-preview' post.pk %}">{% translate "Preview" %}</a>
+                <a href="{% url 'accounts:post-edit' post.pk %}">{% translate "Edit" %}</a>
+                <a href="{% url 'accounts:post-delete' post.pk %}">{% translate "Delete" %}</a>
               </td>
             </tr>
           {% empty %}
-            <tr><td colspan="6">You have not written a post yet.</td></tr>
+            <tr><td colspan="6">{% translate "You have not written a post yet." %}</td></tr>
           {% endfor %}
         </tbody>
       </table>
