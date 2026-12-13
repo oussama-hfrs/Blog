@@ -380,7 +380,7 @@ class InstantSubmissionTests(TestCase):
         self.assertContains(filtered, "A Community Post")
         self.assertNotContains(home, "St" + "ory")
         self.assertEqual(
-            self.client.get("/en/" + "stories" + "/").status_code,
+            self.client.get("/stories/").status_code,
             301,
         )
 
@@ -398,7 +398,7 @@ class InstantSubmissionTests(TestCase):
         )
         self.assertEqual(draft.status, Post.Status.DRAFT)
         self.client.logout()
-        self.assertNotContains(self.client.get("/en/"), "A Community Post")
+        self.assertNotContains(self.client.get("/"), "A Community Post")
         self.assertEqual(self.client.get(draft.get_absolute_url()).status_code, 404)
 
     def test_submission_only_accepts_a_series_owned_by_the_author(self):

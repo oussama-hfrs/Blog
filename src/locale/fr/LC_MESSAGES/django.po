@@ -895,6 +895,48 @@ msgstr "Bon retour"
 msgid "Write"
 msgstr "Écrire"
 
+msgid "Account"
+msgstr "Compte"
+
+msgid "Admin"
+msgstr "Administration"
+
+msgid "Authors"
+msgstr "Auteurs"
+
+msgid "Browse"
+msgstr "Explorer"
+
+msgid "Close navigation menu"
+msgstr "Fermer le menu de navigation"
+
+msgid "Community"
+msgstr "Communauté"
+
+msgid "Home"
+msgstr "Accueil"
+
+msgid "My space"
+msgstr "Mon espace"
+
+msgid "Open navigation menu"
+msgstr "Ouvrir le menu de navigation"
+
+msgid "Profile"
+msgstr "Profil"
+
+msgid "Public profile"
+msgstr "Profil public"
+
+msgid "Site administration"
+msgstr "Administration du site"
+
+msgid "Visit author profiles from article bylines."
+msgstr "Consultez les profils des auteurs depuis les signatures des articles."
+
+msgid "Write an article"
+msgstr "Écrire un article"
+
 msgid "Write a comment"
 msgstr "Écrire un commentaire"
 

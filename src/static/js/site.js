@@ -1,5 +1,84 @@
 (() => {
   const root = document.documentElement;
+  const menuToggle = document.querySelector(".menu-toggle");
+  const menu = document.querySelector(".navigation-panel");
+  const menuOverlay = document.querySelector(".menu-overlay");
+  const languageForm = document.querySelector("[data-language-switcher]");
+  const languageSelect = languageForm?.querySelector('select[name="language"]');
+
+  if (languageForm && languageSelect) {
+    languageSelect.addEventListener("change", () => languageForm.requestSubmit());
+  }
+
+  if (menuToggle && menu && menuOverlay) {
+    let previousBodyOverflow = "";
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function getMenuFocusables() {
+      return [
+        menuToggle,
+        ...menu.querySelectorAll(focusableSelector),
+      ].filter((element) => element.getClientRects().length > 0);
+    }
+
+    function setMenuOpen(isOpen) {
+      menu.classList.toggle("is-open", isOpen);
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.setAttribute(
+        "aria-label",
+        isOpen ? menuToggle.dataset.closeLabel : menuToggle.dataset.openLabel,
+      );
+      menu.setAttribute("aria-hidden", String(!isOpen));
+      menuOverlay.hidden = !isOpen;
+
+      if (isOpen) {
+        previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        requestAnimationFrame(() => {
+          menu.querySelector(focusableSelector)?.focus();
+        });
+      } else {
+        document.body.style.overflow = previousBodyOverflow;
+        menuToggle.focus();
+      }
+    }
+
+    menuToggle.addEventListener("click", () => {
+      setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+    });
+    menuOverlay.addEventListener("click", () => setMenuOpen(false));
+    menu.addEventListener("click", (event) => {
+      if (event.target.closest("a")) setMenuOpen(false);
+    });
+    menu.addEventListener("submit", () => setMenuOpen(false));
+    document.addEventListener("keydown", (event) => {
+      if (menuToggle.getAttribute("aria-expanded") !== "true") return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenuOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusables = getMenuFocusables();
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (!first || !last) return;
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      } else if (!menu.contains(document.activeElement) && document.activeElement !== menuToggle) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    });
+  }
+
   const toggle = document.querySelector(".theme-toggle");
   const savedTheme = localStorage.getItem("fieldnotes-theme");
   const preferredDark = window.matchMedia("(prefers-color-scheme: dark)").matches;

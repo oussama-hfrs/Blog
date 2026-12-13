@@ -7,9 +7,6 @@ from .services import published_posts, published_series
 
 
 class PostSitemap(Sitemap):
-    i18n = True
-    alternates = True
-    x_default = True
     changefreq = "weekly"
     priority = 0.8
 
@@ -21,9 +18,6 @@ class PostSitemap(Sitemap):
 
 
 class CategorySitemap(Sitemap):
-    i18n = True
-    alternates = True
-    x_default = True
     changefreq = "weekly"
     priority = 0.5
 
@@ -32,9 +26,6 @@ class CategorySitemap(Sitemap):
 
 
 class TagSitemap(Sitemap):
-    i18n = True
-    alternates = True
-    x_default = True
     changefreq = "weekly"
     priority = 0.5
 
@@ -46,9 +37,6 @@ class TagSitemap(Sitemap):
 
 
 class SeriesSitemap(Sitemap):
-    i18n = True
-    alternates = True
-    x_default = True
     changefreq = "weekly"
     priority = 0.6
 
@@ -57,9 +45,6 @@ class SeriesSitemap(Sitemap):
 
 
 class StaticPageSitemap(Sitemap):
-    i18n = True
-    alternates = True
-    x_default = True
     priority = 0.4
     changefreq = "daily"
     page_names = (

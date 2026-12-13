@@ -51,7 +51,6 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "django.template.context_processors.i18n",
                 "accounts.context_processors.unread_notification_count",
-                "posts.context_processors.language_alternates",
             ],
         },
     },

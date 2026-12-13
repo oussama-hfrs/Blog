@@ -27,11 +27,9 @@
       <link rel="canonical" href="{{ request.build_absolute_uri }}">
     {% endif %}
   {% endblock %}
-  {% for language_code, alternate_url in hreflang_urls.items %}<link rel="alternate" hreflang="{{ language_code }}" href="{{ alternate_url }}">{% endfor %}
-  {% if x_default_url %}<link rel="alternate" hreflang="x-default" href="{{ x_default_url }}">{% endif %}
   <link rel="alternate" type="application/rss+xml" title="{% translate 'Fieldnotes RSS feed' %}" href="{% url 'language-feed' current_language %}">
   <title>{% block title %}{{ page_title|default:"Fieldnotes" }} · Fieldnotes{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=6">
   {% if current_language == "ar" %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,47 +48,123 @@
         <a href="{% url 'posts:category-index' %}">{% translate "Categories" %}</a>
         <a href="{% url 'posts:tag-index' %}">{% translate "Tags" %}</a>
       </nav>
-      <div class="header-actions">
-        <a class="button button-small nav-write" href="{% url 'submit_post' %}">{% translate "Write" %}</a>
+      <div class="header-tools">
         <form class="nav-search" action="{% url 'posts:search' %}" method="get">
           <label class="visually-hidden" for="nav-search">{% translate "Search articles" %}</label>
           <input id="nav-search" type="search" name="q" placeholder="{% translate 'Search' %}">
         </form>
-        <button class="theme-toggle" type="button" aria-label="{% translate 'Toggle dark mode' %}" aria-pressed="false">◐</button>
         {% if user.is_authenticated %}
-          <a class="nav-account" href="{% url 'my_posts' %}">{% translate "My posts" %}</a>
-          <a class="nav-account" href="{% url 'posts:bookmarks' %}">{% translate "Bookmarks" %}</a>
-          <a class="nav-account" href="{% url 'following' %}">{% translate "Following" %}</a>
-          <a class="nav-account" href="{% url 'notifications' %}" aria-label="{% translate 'Notifications' %}">
-            {% translate "Notifications" %}{% if unread_notification_count %} <span class="notification-count">{{ unread_notification_count }}</span>{% endif %}
+          <a class="header-account" href="{% url 'accounts:profile' %}">
+            <span class="header-account-indicator" aria-hidden="true"></span>
+            <span class="header-account-name">{{ user.get_username }}</span>
           </a>
-          <a class="nav-account" href="{% url 'public_profile' user.get_username %}">{{ user.get_username }}</a>
-          <a class="nav-account" href="{% url 'profile_settings' %}">{% translate "Settings" %}</a>
-          {% if user.is_staff %}
-            <a class="nav-account" href="{% url 'moderation_queue' %}">{% translate "Moderation" %}</a>
-          {% endif %}
-          <form method="post" action="{% url 'accounts:logout' %}">
-            {% csrf_token %}
-            <button class="text-button" type="submit">{% translate "Log out" %}</button>
-          </form>
-        {% else %}
-          <a class="nav-account" href="{% url 'accounts:login' %}">{% translate "Log in" %}</a>
-          <a class="nav-account" href="{% url 'accounts:register' %}">{% translate "Join" %}</a>
         {% endif %}
-        <form class="language-switcher" action="{% url 'set_language' %}" method="post">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <label class="visually-hidden" for="language-switcher">{% translate "Language" %}</label>
-          <select id="language-switcher" name="language">
-            {% get_available_languages as available_languages %}
-            {% for language_code, language_name in available_languages %}
-              <option value="{{ language_code }}"{% if language_code == current_language %} selected{% endif %}>{{ language_name }}</option>
-            {% endfor %}
-          </select>
-          <button class="text-button" type="submit">{% translate "Change" %}</button>
-        </form>
+        <button
+          class="theme-toggle"
+          type="button"
+          aria-label="{% translate 'Toggle dark mode' %}"
+          aria-pressed="false"
+        >
+          <span aria-hidden="true">◐</span>
+        </button>
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-label="{% translate 'Open navigation menu' %}"
+          aria-expanded="false"
+          aria-controls="site-menu"
+          data-open-label="{% translate 'Open navigation menu' %}"
+          data-close-label="{% translate 'Close navigation menu' %}"
+        >
+          <span class="menu-toggle-icon" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+        </button>
       </div>
     </div>
+    <button
+      class="menu-overlay"
+      type="button"
+      aria-label="{% translate 'Close navigation menu' %}"
+      tabindex="-1"
+      hidden
+    ></button>
+    <nav
+      id="site-menu"
+      class="navigation-panel"
+      aria-label="{% translate 'Main navigation' %}"
+      aria-hidden="true"
+    >
+      <div class="menu-content">
+        <section class="menu-group" aria-labelledby="menu-browse">
+          <h2 id="menu-browse">{% translate "Browse" %}</h2>
+          <a class="menu-link" href="{% url 'posts:home' %}">{% translate "Home" %}</a>
+          <a class="menu-link" href="{% url 'posts:home' %}">{% translate "Latest articles" %}</a>
+          <a class="menu-link" href="{% url 'posts:category-index' %}">{% translate "Categories" %}</a>
+          <a class="menu-link" href="{% url 'posts:tag-index' %}">{% translate "Tags" %}</a>
+          <form class="menu-search" action="{% url 'posts:search' %}" method="get">
+            <label class="visually-hidden" for="menu-search">{% translate "Search articles" %}</label>
+            <input id="menu-search" type="search" name="q" placeholder="{% translate 'Search' %}">
+            <button class="menu-action-button" type="submit">{% translate "Search" %}</button>
+          </form>
+        </section>
+        <section class="menu-group" aria-labelledby="menu-community">
+          <h2 id="menu-community">{% translate "Community" %}</h2>
+          <h3>{% translate "Authors" %}</h3>
+          <p class="menu-note">{% translate "Visit author profiles from article bylines." %}</p>
+          {% if user.is_authenticated %}
+            <a class="menu-link" href="{% url 'following' %}">{% translate "Following" %}</a>
+          {% endif %}
+        </section>
+        {% if user.is_authenticated %}
+          <section class="menu-group" aria-labelledby="menu-my-space">
+            <h2 id="menu-my-space">{% translate "My space" %}</h2>
+            <a class="menu-link" href="{% url 'accounts:profile' %}">{% translate "Profile" %}</a>
+            <a class="menu-link" href="{% url 'public_profile' user.get_username %}">{% translate "Public profile" %}</a>
+            <a class="menu-link" href="{% url 'my_posts' %}">{% translate "My posts" %}</a>
+            <a class="menu-link" href="{% url 'posts:bookmarks' %}">{% translate "Bookmarks" %}</a>
+            <a class="menu-link" href="{% url 'submit_post' %}">{% translate "Write an article" %}</a>
+            <a class="menu-link" href="{% url 'notifications' %}">
+              {% translate "Notifications" %}{% if unread_notification_count %} <span class="notification-count">{{ unread_notification_count }}</span>{% endif %}
+            </a>
+            <a class="menu-link" href="{% url 'profile_settings' %}">{% translate "Settings" %}</a>
+          </section>
+        {% endif %}
+        <section class="menu-group" aria-labelledby="menu-account">
+          <h2 id="menu-account">{% translate "Account" %}</h2>
+          {% if user.is_authenticated %}
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button class="menu-action-button" type="submit">{% translate "Log out" %}</button>
+            </form>
+          {% else %}
+            <a class="menu-link" href="{% url 'accounts:login' %}">{% translate "Log in" %}</a>
+            <a class="menu-link" href="{% url 'accounts:register' %}">{% translate "Join" %}</a>
+          {% endif %}
+        </section>
+        <section class="menu-group" aria-labelledby="menu-language">
+          <h2 id="menu-language">{% translate "Language" %}</h2>
+          <form class="language-switcher" data-language-switcher action="{% url 'set_language' %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <label class="visually-hidden" for="menu-language-switcher">{% translate "Language" %}</label>
+            <select id="menu-language-switcher" name="language">
+              {% get_available_languages as available_languages %}
+              {% for language_code, language_name in available_languages %}
+                <option value="{{ language_code }}"{% if language_code == current_language %} selected{% endif %}>{{ language_code|upper }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </section>
+        {% if user.is_staff %}
+          <section class="menu-group" aria-labelledby="menu-admin">
+            <h2 id="menu-admin">{% translate "Site administration" %}</h2>
+            <a class="menu-link" href="{% url 'moderation_queue' %}">{% translate "Moderation" %}</a>
+            <a class="menu-link" href="{% url 'admin:index' %}">{% translate "Admin" %}</a>
+          </section>
+        {% endif %}
+      </div>
+    </nav>
   </header>
   <main id="main" class="shell page-main">
     {% if messages %}
@@ -106,7 +180,7 @@
       <p>{% translate "Ideas worth keeping." %}</p>
     </div>
   </footer>
-  <script src="{% static 'js/site.js' %}" defer></script>
+  <script src="{% static 'js/site.js' %}?v=3" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -911,6 +911,48 @@ msgstr "مرحباً بعودتك"
 msgid "Write"
 msgstr "اكتب"
 
+msgid "Account"
+msgstr "الحساب"
+
+msgid "Admin"
+msgstr "الإدارة"
+
+msgid "Authors"
+msgstr "المؤلفون"
+
+msgid "Browse"
+msgstr "تصفّح"
+
+msgid "Close navigation menu"
+msgstr "إغلاق قائمة التنقل"
+
+msgid "Community"
+msgstr "المجتمع"
+
+msgid "Home"
+msgstr "الرئيسية"
+
+msgid "My space"
+msgstr "مساحتي"
+
+msgid "Open navigation menu"
+msgstr "فتح قائمة التنقل"
+
+msgid "Profile"
+msgstr "الملف الشخصي"
+
+msgid "Public profile"
+msgstr "الملف الشخصي العام"
+
+msgid "Site administration"
+msgstr "إدارة الموقع"
+
+msgid "Visit author profiles from article bylines."
+msgstr "يمكنك زيارة ملفات المؤلفين من خلال أسماء المؤلفين في المقالات."
+
+msgid "Write an article"
+msgstr "اكتب مقالاً"
+
 msgid "Write a comment"
 msgstr "اكتب تعليقاً"
 
