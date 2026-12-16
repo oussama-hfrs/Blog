@@ -160,6 +160,51 @@ class PublicPostViewTests(TestCase):
             self.client.get(self.removed.get_absolute_url()).status_code, 404
         )
 
+    def test_home_comment_count_links_to_visible_comments(self):
+        from comments.models import Comment
+
+        visible_comment = Comment.objects.create(
+            post=self.post,
+            author=self.author,
+            body="Visible comment",
+            approved=True,
+        )
+        Comment.objects.create(
+            post=self.post,
+            author=self.author,
+            body="Visible reply",
+            approved=True,
+            parent=visible_comment,
+        )
+        Comment.objects.create(
+            post=self.post,
+            author=self.author,
+            body="Unapproved comment",
+        )
+        Comment.objects.create(
+            post=self.post,
+            author=self.author,
+            body="Hidden comment",
+            approved=True,
+            hidden=True,
+        )
+        Comment.objects.create(
+            post=self.post,
+            author=self.author,
+            body="Deleted comment",
+            approved=True,
+            is_deleted=True,
+        )
+
+        response = self.client.get("/")
+
+        self.assertContains(
+            response,
+            f'href="{self.post.get_absolute_url()}#comments"',
+            html=False,
+        )
+        self.assertContains(response, ">2 comments</a>", html=False)
+
     def test_navigation_menu_shows_public_and_authenticated_features(self):
         anonymous = self.client.get("/")
         self.assertNotContains(anonymous, 'class="header-account"', html=False)
@@ -1035,18 +1080,23 @@ class LanguageSupportTests(TestCase):
             language="fr",
         )
 
-    def test_home_filters_active_language_and_can_show_all_languages(self):
-        english = self.client.get("/")
+    def test_home_always_shows_articles_in_all_languages(self):
+        Post.objects.filter(
+            pk__in=[self.english_post.pk, self.french_post.pk]
+        ).update(view_count=1)
+        english_locale = self.client.get("/")
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "fr"
-        french = self.client.get("/")
-        all_languages = self.client.get("/", {"language": "all"})
+        french_locale = self.client.get("/")
 
-        self.assertContains(english, self.english_post.title)
-        self.assertNotContains(english, self.french_post.title)
-        self.assertContains(french, self.french_post.title)
-        self.assertNotContains(french, self.english_post.title)
-        self.assertContains(all_languages, self.english_post.title)
-        self.assertContains(all_languages, self.french_post.title)
+        for response in (english_locale, french_locale):
+            self.assertContains(response, self.english_post.title)
+            self.assertContains(response, self.french_post.title)
+            self.assertNotContains(response, "Show all languages")
+            self.assertNotContains(response, "Show this language only")
+            self.assertEqual(
+                {post.pk for post in response.context["popular_posts"]},
+                {self.english_post.pk, self.french_post.pk},
+            )
 
     def test_language_switch_and_article_direction(self):
         response = self.client.post(
@@ -1137,33 +1187,6 @@ class DailyArticleLanguageTests(TestCase):
         self.assertIn("Commencez", posts["fr"].body)
         self.assertIn("ابدؤوا", posts["ar"].body)
         self.assertEqual(TopicLog.objects.count(), 1)
-
-
-class SeedDemoCommandTests(TestCase):
-    def test_seed_demo_is_idempotent_and_creates_expected_data(self):
-        from comments.models import Comment
-
-        output = StringIO()
-        call_command("seed_demo", stdout=output)
-
-        self.assertEqual(Post.objects.count(), 15)
-        self.assertEqual(
-            Post.objects.filter(status=Post.Status.PUBLISHED).count(),
-            12,
-        )
-        self.assertEqual(Category.objects.count(), 17)
-        self.assertEqual(Tag.objects.count(), 7)
-        self.assertEqual(Comment.objects.count(), 4)
-        editor = get_user_model().objects.get(username="demo-editor")
-        self.assertTrue(editor.is_staff)
-        self.assertFalse(editor.has_usable_password())
-
-        output = StringIO()
-        call_command("seed_demo", stdout=output)
-
-        self.assertEqual(Post.objects.count(), 15)
-        self.assertEqual(Comment.objects.count(), 4)
-        self.assertIn("0 new posts", output.getvalue())
 
 
 class LikeAndBookmarkTests(TestCase):

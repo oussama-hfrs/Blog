@@ -84,7 +84,18 @@ def published_posts():
             status=Post.Status.PUBLISHED,
             published_at__lte=timezone.now(),
         )
-        .annotate(like_count=Count("likes", distinct=True))
+        .annotate(
+            like_count=Count("likes", distinct=True),
+            comment_count=Count(
+                "comments",
+                filter=Q(
+                    comments__approved=True,
+                    comments__hidden=False,
+                    comments__is_deleted=False,
+                ),
+                distinct=True,
+            ),
+        )
         .order_by("-published_at", "-created_at")
         .select_related("author")
         .prefetch_related("categories", "tags")

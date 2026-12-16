@@ -18,19 +18,15 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 python .\src\manage.py migrate
 python .\src\manage.py createsuperuser
-python .\src\manage.py seed_demo
 python .\src\manage.py runserver 127.0.0.1:8000
 ```
 
 Open `http://127.0.0.1:8000/` to be redirected to the English site. The
 localized interfaces are available at `/en/`, `/fr/`, and `/ar/`; the navbar
-language selector switches languages. The public home feed shows articles in
-the current language by default, with a control to include all languages.
+language selector switches languages. The public home feed and popular list
+show articles in all languages regardless of the selected interface language.
 Admin, RSS (`/feed/en/`, `/feed/fr/`, `/feed/ar/`), sitemap, and static/media
-URLs remain unprefixed. The demo editor and reader accounts are created
-with unusable passwords; set local passwords with
-`python .\src\manage.py changepassword demo-editor` and
-`python .\src\manage.py changepassword demo-reader`.
+URLs remain unprefixed.
 
 The checked-in `.env.example` contains development-only values. Keep `.env`
 local, replace `SECRET_KEY` with a private value, and never use the example
