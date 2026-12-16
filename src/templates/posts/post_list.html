@@ -10,16 +10,6 @@
   <div class="article-list-layout">
     {% include "includes/category_sidebar.html" %}
     <section class="article-list-main" aria-label="{% translate 'Articles' %}">
-      {% if request.resolver_match.url_name == "home" %}
-        <form class="language-filter" method="get">
-          {% if show_all_languages %}
-            <a href="{% url 'posts:home' %}">{% translate "Show this language only" %}</a>
-          {% else %}
-            <input type="hidden" name="language" value="all">
-            <button class="text-button" type="submit">{% translate "Show all languages" %}</button>
-          {% endif %}
-        </form>
-      {% endif %}
       {% include "posts/_post_grid.html" %}
     </section>
   </div>

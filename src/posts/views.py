@@ -75,14 +75,7 @@ class PostListView(CategorySidebarMixin, ListView):
 
     def get_queryset(self):
         self.selected_type = ""
-        posts = published_posts()
-        if (
-            self.request.resolver_match
-            and self.request.resolver_match.url_name == "home"
-            and self.request.GET.get("language") != "all"
-        ):
-            posts = posts.filter(language=self.request.LANGUAGE_CODE)
-        return posts
+        return published_posts()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -92,23 +85,11 @@ class PostListView(CategorySidebarMixin, ListView):
             "page_description",
             _("Thoughtful articles, ideas, and practical guides."),
         )
-        context["show_all_languages"] = (
-            self.request.GET.get("language") == "all"
-            if self.request.resolver_match
-            and self.request.resolver_match.url_name == "home"
-            else False
-        )
         if (
             self.request.resolver_match
             and self.request.resolver_match.url_name == "home"
         ):
-            context["popular_posts"] = popular_posts(
-                language=(
-                    None
-                    if context["show_all_languages"]
-                    else self.request.LANGUAGE_CODE
-                )
-            )
+            context["popular_posts"] = popular_posts()
         return context
 
 

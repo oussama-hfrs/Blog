@@ -119,7 +119,6 @@ There is **no task queue or in-project scheduler**. The daily article and weekly
 
 - `python .\src\manage.py generate_daily_article` creates at most one auto-generated article per local date. By default, it selects a deterministic topic for the date and the Technology category, uses a staff/superuser as author, and tries the configured cover-image provider chain. The article body is fixed template text, not AI-generated. Options: `--topic`, `--category`, and `--dry-run`.
 - `python .\src\manage.py backfill_article_images` reports auto-generated posts without covers without changing them. Add `--apply` to attempt cover generation and save image metadata.
-- `python .\src\manage.py seed_demo` creates or reuses demo users, categories, tags, posts, and sample comments for local development.
 - `python .\src\manage.py send_weekly_digest [--dry-run]` previews or sends the weekly digest to opted-in members with new posts from authors they follow. `SITE_URL` supplies the public origin used in digest links.
 
 ## 7. Setup & run
@@ -150,12 +149,11 @@ The README documents Windows PowerShell setup. From the project root:
 
    `DAILY_ARTICLE_IMAGE_REQUIRED` is present in settings and the example environment file but is not currently used by the image-generation code. Email verification itself also has no user-facing verification flow.
 
-4. Apply migrations; optionally create an admin user and demo content:
+4. Apply migrations and optionally create an admin user:
 
    ```powershell
    python .\src\manage.py migrate
    python .\src\manage.py createsuperuser
-   python .\src\manage.py seed_demo
    ```
 
 5. Start the development server:
@@ -164,7 +162,7 @@ The README documents Windows PowerShell setup. From the project root:
    python .\src\manage.py runserver 127.0.0.1:8000
    ```
 
-   Open `http://127.0.0.1:8000/`. If using demo accounts, they are created with unusable passwords; set passwords locally with `python .\src\manage.py changepassword demo-editor` or `demo-reader`.
+   Open `http://127.0.0.1:8000/`.
 
 For production, select `config.settings.prod`, configure a production secret, hosts, trusted origins, database and email backend, then run Django's deployment check. HTTPS and secure cookies/HSTS are enabled by the production settings. PostgreSQL URLs are parsed, but a PostgreSQL driver must be added separately.
 
