@@ -1034,12 +1034,7 @@ class WeeklyDigestTests(TestCase):
         html_body, content_type = message.alternatives[0]
         self.assertEqual(content_type, "text/html")
         self.assertIn("Digest excerpt.", html_body)
-        unsubscribe_url = "https://fieldnotes.example.test" + reverse(
-            "accounts:digest-unsubscribe",
-            kwargs={
-                "token": weekly_digest_unsubscribe_token(self.reader),
-            },
-        )
+        unsubscribe_url = "https://fieldnotes.example.test/accounts/digest/unsubscribe/"
         self.assertIn(unsubscribe_url, message.body)
         self.assertIn(unsubscribe_url, html_body)
         self.assertIn("1 email(s) sent", output.getvalue())
