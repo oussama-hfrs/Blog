@@ -90,6 +90,26 @@ class AccountAndAuthorWorkflowTests(TestCase):
         self.assertRedirects(logout, reverse("posts:home"))
         self.assertNotIn("_auth_user_id", self.client.session)
 
+    @override_settings(
+        AXES_FAILURE_LIMIT=5,
+        AXES_COOLOFF_TIME=timedelta(minutes=15),
+        AXES_USE_ATTEMPT_EXPIRATION=True,
+    )
+    def test_login_is_locked_after_repeated_failed_attempts(self):
+        login_url = reverse("accounts:login")
+        credentials = {
+            "username": "reader",
+            "password": "incorrect-password",
+        }
+
+        for _ in range(4):
+            response = self.client.post(login_url, credentials)
+            self.assertEqual(response.status_code, 200)
+
+        response = self.client.post(login_url, credentials)
+
+        self.assertEqual(response.status_code, 429)
+
     def test_password_reset_flow_pages_render(self):
         response = self.client.get(reverse("accounts:password-reset"))
 
