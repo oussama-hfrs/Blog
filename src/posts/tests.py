@@ -1081,9 +1081,9 @@ class LanguageSupportTests(TestCase):
         )
 
     def test_home_always_shows_articles_in_all_languages(self):
-        Post.objects.filter(
-            pk__in=[self.english_post.pk, self.french_post.pk]
-        ).update(view_count=1)
+        Post.objects.filter(pk__in=[self.english_post.pk, self.french_post.pk]).update(
+            view_count=1
+        )
         english_locale = self.client.get("/")
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "fr"
         french_locale = self.client.get("/")
