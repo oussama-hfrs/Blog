@@ -8,6 +8,15 @@ DATABASES["default"].update(
     CONN_MAX_AGE=0,
     CONN_HEALTH_CHECKS=True,
 )
+STORAGES = {
+    "default": {
+        "BACKEND": "posts.storage.VercelBlobStorage",
+        "OPTIONS": {"access": "public"},
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
 EMAIL_BACKEND = env(
     "EMAIL_BACKEND",
     default=env(
