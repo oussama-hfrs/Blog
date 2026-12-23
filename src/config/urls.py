@@ -50,6 +50,8 @@ from posts.sitemaps import (
     TagSitemap,
 )
 
+from .cron_views import CronDailyArticleView, CronWeeklyDigestView
+
 sitemaps = {
     "posts": PostSitemap,
     "categories": CategorySitemap,
@@ -83,6 +85,16 @@ language_codes = "|".join(
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path(
+        "internal/cron/daily-article",
+        CronDailyArticleView.as_view(),
+        name="cron-daily-article",
+    ),
+    path(
+        "internal/cron/weekly-digest",
+        CronWeeklyDigestView.as_view(),
+        name="cron-weekly-digest",
+    ),
     path("feed/", LatestPostsFeed(), name="feed"),
     path(
         "feed/<str:language_code>/",
