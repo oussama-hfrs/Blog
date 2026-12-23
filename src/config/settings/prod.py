@@ -1,6 +1,13 @@
 from .base import *
 
 DEBUG = False
+DATABASES = {
+    "default": env.db("DATABASE_URL"),
+}
+DATABASES["default"].update(
+    CONN_MAX_AGE=0,
+    CONN_HEALTH_CHECKS=True,
+)
 EMAIL_BACKEND = env(
     "EMAIL_BACKEND",
     default=env(
