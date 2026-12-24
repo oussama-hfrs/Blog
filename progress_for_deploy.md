@@ -2,12 +2,12 @@
 
 ## Current step
 
-- Post-fix step: full environment example and deployment guide.
-- Exact step: not started; the next change is to complete the Vercel dashboard
-  variable list and exact deployment steps.
+- Post-fix step: final verification and GO/NO-GO.
+- Exact step: run the final test/check suite, review the deployment guide,
+  and produce the final verdict.
 - Current git branch: `review`.
-- Last commit: `d4ff736` (`fix: configure Vercel host and proxy settings`).
-- Last code commit: `d4ff736`.
+- Last commit: `854f89f` (`docs: add Vercel deployment guide`).
+- Last code commit: `854f89f`.
 
 ## Done
 
@@ -51,6 +51,8 @@
     `src/templates/pages/terms.html`.
 - Vercel host/proxy settings: `d4ff736`.
   - Main files: `src/config/settings/prod.py`, `.env.production.example`.
+- Full environment example and deployment guide: `854f89f`.
+  - Main files: `.env.production.example`, `VERCEL_DEPLOYMENT.md`.
 
 ## Still to do
 
@@ -63,9 +65,9 @@
 - [ ] Confirm the Vercel static build behavior: Vercel auto-runs `collectstatic`;
       do not add an unnecessary explicit collectstatic build step.
 - [ ] Add clear production migration instructions for Neon.
-- [ ] Complete `.env.production.example` with the full Vercel dashboard variable
+- [x] Complete `.env.production.example` with the full Vercel dashboard variable
       list and fake values only.
-- [ ] Create or update the exact Vercel deployment guide.
+- [x] Create or update the exact Vercel deployment guide.
 - [ ] Run the final full test suite.
 - [ ] Run `python .\src\manage.py check --deploy`.
 - [ ] Run repository-wide Ruff lint and format checks.
