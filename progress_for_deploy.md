@@ -3,8 +3,9 @@
 ## Current step
 
 - Fix 11 of 11: privacy and terms pages.
-- Exact step: the fix is approved, but no privacy/terms files have been edited yet.
+- Exact step: awaiting approval; no privacy/terms files have been edited yet.
 - Current git branch: `review`.
+- Last commit: `fbd4339` (`docs: record deployment progress`).
 - Last code commit: `7ce1ecb` (`feat: add multilingual hreflang links`).
 
 ## Done
@@ -78,7 +79,8 @@
   Django documentation says Vercel runs `collectstatic` automatically.
 - Rejected: WhiteNoise for Vercel static serving; Vercel CDN static handling is
   the selected approach.
-- Questions still waiting for an answer: none.
+- Questions still waiting for an answer: approval for fix 11 (privacy and
+  terms pages).
 
 ## Problems
 
