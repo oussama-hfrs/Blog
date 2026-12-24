@@ -184,6 +184,10 @@
     <div class="shell footer-inner">
       <a class="brand" href="{% url 'posts:home' %}">Fieldnotes<span>.</span></a>
       <p>{% translate "Ideas worth keeping." %}</p>
+      <nav aria-label="{% translate 'Legal information' %}">
+        <a href="{% url 'privacy' %}">{% translate "Privacy" %}</a>
+        <a href="{% url 'terms' %}">{% translate "Terms" %}</a>
+      </nav>
     </div>
   </footer>
   <script src="{% static 'js/site.js' %}?v=3" defer></script>

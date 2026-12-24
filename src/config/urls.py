@@ -23,6 +23,7 @@ from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.http import HttpResponseRedirect
 from django.urls import include, path, re_path
+from django.views.generic import TemplateView
 
 from accounts.views import (
     FollowingPostListView,
@@ -85,6 +86,16 @@ language_codes = "|".join(
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path(
+        "privacy/",
+        TemplateView.as_view(template_name="pages/privacy.html"),
+        name="privacy",
+    ),
+    path(
+        "terms/",
+        TemplateView.as_view(template_name="pages/terms.html"),
+        name="terms",
+    ),
     path(
         "internal/cron/daily-article",
         CronDailyArticleView.as_view(),

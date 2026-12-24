@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Terms" %} · Fieldnotes{% endblock %}
+{% block content %}
+  <article class="page-heading legal-page">
+    <p class="eyebrow">{% translate "Draft for legal review" %}</p>
+    <h1>{% translate "Terms" %}</h1>
+    <p class="lede">{% translate "These draft terms govern use of Fieldnotes and its community features." %}</p>
+
+    <section>
+      <h2>{% translate "Accounts" %}</h2>
+      <p>{% translate "You must provide accurate account information, keep your credentials secure, and use the service only where allowed by law. You are responsible for activity performed through your account." %}</p>
+    </section>
+
+    <section>
+      <h2>{% translate "Community content" %}</h2>
+      <p>{% translate "You retain rights in content you submit, but grant Fieldnotes permission to host, display, and distribute it as necessary to operate the service. Do not submit unlawful, infringing, abusive, deceptive, or malicious content." %}</p>
+    </section>
+
+    <section>
+      <h2>{% translate "Moderation and availability" %}</h2>
+      <p>{% translate "We may review, hide, remove, or restrict content or accounts that violate these terms or threaten the community. The service is provided as available and may change or be interrupted." %}</p>
+    </section>
+
+    <section>
+      <h2>{% translate "Disclaimer" %}</h2>
+      <p>{% translate "Articles and community submissions are provided for general information. They are not professional, legal, medical, or financial advice. Use your own judgment and consult a qualified professional when needed." %}</p>
+    </section>
+
+    <p>{% translate "These terms are draft legal text and must be reviewed for your jurisdiction before publication." %}</p>
+  </article>
+{% endblock %}

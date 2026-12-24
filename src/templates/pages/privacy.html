@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Privacy" %} · Fieldnotes{% endblock %}
+{% block content %}
+  <article class="page-heading legal-page">
+    <p class="eyebrow">{% translate "Draft for legal review" %}</p>
+    <h1>{% translate "Privacy" %}</h1>
+    <p class="lede">{% translate "This draft explains how Fieldnotes handles account and community data." %}</p>
+
+    <section>
+      <h2>{% translate "Information we collect" %}</h2>
+      <p>{% translate "When you register, we store your username, email address, password hash, profile details, and preferences. We also store content you submit, including articles, comments, reports, and uploaded images." %}</p>
+    </section>
+
+    <section>
+      <h2>{% translate "How we use information" %}</h2>
+      <p>{% translate "We use account and community data to provide the service, moderate content, send requested notifications, prevent abuse, and maintain security. We do not sell personal information." %}</p>
+    </section>
+
+    <section>
+      <h2>{% translate "Cookies and third-party services" %}</h2>
+      <p>{% translate "Fieldnotes uses essential cookies for sessions, language selection, CSRF protection, and user preferences. Email, database, storage, error-reporting, and image providers may process information needed to deliver their services." %}</p>
+    </section>
+
+    <section>
+      <h2>{% translate "Retention and your choices" %}</h2>
+      <p>{% translate "We retain information while your account or submitted content remains active, subject to moderation and backup requirements. You can update profile preferences and unsubscribe from optional email. Contact the site operator to request account or data deletion." %}</p>
+    </section>
+
+    <p>{% translate "This page is draft legal text and must be reviewed for your jurisdiction before publication." %}</p>
+  </article>
+{% endblock %}
