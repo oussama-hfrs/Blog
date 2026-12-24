@@ -2,11 +2,12 @@
 
 ## Current step
 
-- Fix 11 of 11: privacy and terms pages.
-- Exact step: awaiting approval; no privacy/terms files have been edited yet.
+- Post-fix step: Vercel host settings.
+- Exact step: not started; the next change is to add `.vercel.app` and custom
+  domain hosts, trusted origins, and proxy HTTPS handling.
 - Current git branch: `review`.
-- Last commit: `fbd4339` (`docs: record deployment progress`).
-- Last code commit: `7ce1ecb` (`feat: add multilingual hreflang links`).
+- Last commit: `3dde0b3` (`feat: add privacy and terms pages`).
+- Last code commit: `3dde0b3`.
 
 ## Done
 
@@ -44,10 +45,14 @@
   - Main files: `src/accounts/context_processors.py`,
     `src/accounts/context_processor_tests.py`,
     `src/config/settings/base.py`, `src/templates/base.html`.
+- Fix 11 - Privacy and terms pages: `3dde0b3`.
+  - Main files: `src/config/urls.py`, `src/config/legal_tests.py`,
+    `src/templates/base.html`, `src/templates/pages/privacy.html`,
+    `src/templates/pages/terms.html`.
 
 ## Still to do
 
-- [ ] Finish fix 11: add privacy and terms routes, templates, footer links,
+- [x] Finish fix 11: add privacy and terms routes, templates, footer links,
       tests, and a legal-review warning.
 - [ ] Add Vercel host settings: include `.vercel.app` and the custom domain in
       `ALLOWED_HOSTS`.
@@ -79,8 +84,8 @@
   Django documentation says Vercel runs `collectstatic` automatically.
 - Rejected: WhiteNoise for Vercel static serving; Vercel CDN static handling is
   the selected approach.
-- Questions still waiting for an answer: approval for fix 11 (privacy and
-  terms pages).
+- Questions still waiting for an answer: custom domain value for
+  `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`.
 
 ## Problems
 
