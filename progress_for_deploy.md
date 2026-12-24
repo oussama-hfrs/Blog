@@ -2,12 +2,12 @@
 
 ## Current step
 
-- Post-fix step: Vercel host settings.
-- Exact step: not started; the next change is to add `.vercel.app` and custom
-  domain hosts, trusted origins, and proxy HTTPS handling.
+- Post-fix step: full environment example and deployment guide.
+- Exact step: not started; the next change is to complete the Vercel dashboard
+  variable list and exact deployment steps.
 - Current git branch: `review`.
-- Last commit: `3dde0b3` (`feat: add privacy and terms pages`).
-- Last code commit: `3dde0b3`.
+- Last commit: `d4ff736` (`fix: configure Vercel host and proxy settings`).
+- Last code commit: `d4ff736`.
 
 ## Done
 
@@ -49,15 +49,17 @@
   - Main files: `src/config/urls.py`, `src/config/legal_tests.py`,
     `src/templates/base.html`, `src/templates/pages/privacy.html`,
     `src/templates/pages/terms.html`.
+- Vercel host/proxy settings: `d4ff736`.
+  - Main files: `src/config/settings/prod.py`, `.env.production.example`.
 
 ## Still to do
 
 - [x] Finish fix 11: add privacy and terms routes, templates, footer links,
       tests, and a legal-review warning.
-- [ ] Add Vercel host settings: include `.vercel.app` and the custom domain in
+- [x] Add Vercel host settings: include `fieldnotes.vercel.app` in
       `ALLOWED_HOSTS`.
-- [ ] Add `CSRF_TRUSTED_ORIGINS` for the Vercel and custom domains.
-- [ ] Add `SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")`.
+- [x] Add `CSRF_TRUSTED_ORIGINS` for `fieldnotes.vercel.app`.
+- [x] Add `SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")`.
 - [ ] Confirm the Vercel static build behavior: Vercel auto-runs `collectstatic`;
       do not add an unnecessary explicit collectstatic build step.
 - [ ] Add clear production migration instructions for Neon.
@@ -84,8 +86,8 @@
   Django documentation says Vercel runs `collectstatic` automatically.
 - Rejected: WhiteNoise for Vercel static serving; Vercel CDN static handling is
   the selected approach.
-- Questions still waiting for an answer: custom domain value for
-  `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`.
+- Questions still waiting for an answer: none. No custom domain was supplied;
+  add it later by updating `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`.
 
 ## Problems
 
