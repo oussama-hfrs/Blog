@@ -2,12 +2,10 @@
 
 ## Current step
 
-- Post-fix step: final verification and GO/NO-GO.
-- Exact step: run the final test/check suite, review the deployment guide,
-  and produce the final verdict.
+- Exact step: complete; final verdict is GO WITH CONDITIONS.
 - Current git branch: `review`.
-- Last commit: `854f89f` (`docs: add Vercel deployment guide`).
-- Last code commit: `854f89f`.
+- Last commit before this progress update: `241c854`.
+- Last code commit: `854f89f` (`docs: add Vercel deployment guide`).
 
 ## Done
 
@@ -68,11 +66,11 @@
 - [x] Complete `.env.production.example` with the full Vercel dashboard variable
       list and fake values only.
 - [x] Create or update the exact Vercel deployment guide.
-- [ ] Run the final full test suite.
-- [ ] Run `python .\src\manage.py check --deploy`.
-- [ ] Run repository-wide Ruff lint and format checks.
-- [ ] Run `python .\src\manage.py makemigrations --check --dry-run`.
-- [ ] Produce the final GO / NO-GO verdict.
+- [x] Run the final full test suite: 140 passed.
+- [x] Run `python .\src\manage.py check --deploy`: 0 warnings.
+- [x] Run repository-wide Ruff lint and format checks: passed.
+- [x] Run `python .\src\manage.py makemigrations --check --dry-run`: no changes.
+- [x] Produce the final GO / NO-GO verdict: GO WITH CONDITIONS.
 
 ## Decisions
 
@@ -88,6 +86,11 @@
   Django documentation says Vercel runs `collectstatic` automatically.
 - Rejected: WhiteNoise for Vercel static serving; Vercel CDN static handling is
   the selected approach.
+- Final verdict: GO WITH CONDITIONS.
+- Conditions: set real Vercel/Neon/Resend/Blob values, run production
+  migrations, verify live email/media/Cron/static behavior, and complete legal
+  review of privacy/terms. The weekly digest may exceed Hobby's 300-second
+  limit as recipient volume grows.
 - Questions still waiting for an answer: none. No custom domain was supplied;
   add it later by updating `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`.
 
