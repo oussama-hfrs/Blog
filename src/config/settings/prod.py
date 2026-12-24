@@ -1,6 +1,10 @@
 from .base import *
 
 DEBUG = False
+ALLOWED_HOSTS = env.list(
+    "ALLOWED_HOSTS",
+    default=["fieldnotes.vercel.app"],
+)
 DATABASES = {
     "default": env.db("DATABASE_URL"),
 }
@@ -48,8 +52,12 @@ if SENTRY_DSN:
     )
 
 CRON_SECRET = env("CRON_SECRET")
-CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
+CSRF_TRUSTED_ORIGINS = env.list(
+    "CSRF_TRUSTED_ORIGINS",
+    default=["https://fieldnotes.vercel.app"],
+)
 SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=31536000)
