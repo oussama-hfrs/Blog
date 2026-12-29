@@ -25,7 +25,9 @@ def validate_image_upload(image, label):
     if not isinstance(image, UploadedFile):
         return image
     if image.size > MAX_COVER_IMAGE_SIZE:
-        raise ValidationError(_("%(label)s images must be 2 MB or smaller.") % {"label": label})
+        raise ValidationError(
+            _("%(label)s images must be 2 MB or smaller.") % {"label": label}
+        )
 
     try:
         with Image.open(image) as opened_image:

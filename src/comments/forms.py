@@ -71,9 +71,7 @@ class ReportForm(forms.ModelForm):
             "note": forms.Textarea(
                 attrs={
                     "rows": 4,
-                    "placeholder": _(
-                        "Add context for the moderation team (optional)"
-                    ),
+                    "placeholder": _("Add context for the moderation team (optional)"),
                 }
             ),
         }

@@ -19,6 +19,12 @@
   <meta name="twitter:description" content="{% block twitter_description %}{{ page_description|default:default_description }}{% endblock %}">
   {% if og_image %}<meta name="twitter:image" content="{% block twitter_image_url %}{{ og_image }}{% endblock %}">{% endif %}
   {% if og_image_alt %}<meta name="twitter:image:alt" content="{% block twitter_image_description %}{{ og_image_alt }}{% endblock %}">{% endif %}
+  {% if language_alternates %}
+    {% for alternate in language_alternates %}
+      <link rel="alternate" hreflang="{{ alternate.code }}" href="{{ alternate.url }}">
+    {% endfor %}
+    <link rel="alternate" hreflang="x-default" href="{{ x_default_url }}">
+  {% endif %}
   {% block article_metadata %}{% endblock %}
   {% block canonical_link %}
     {% if canonical_url %}
@@ -178,6 +184,10 @@
     <div class="shell footer-inner">
       <a class="brand" href="{% url 'posts:home' %}">Fieldnotes<span>.</span></a>
       <p>{% translate "Ideas worth keeping." %}</p>
+      <nav aria-label="{% translate 'Legal information' %}">
+        <a href="{% url 'privacy' %}">{% translate "Privacy" %}</a>
+        <a href="{% url 'terms' %}">{% translate "Terms" %}</a>
+      </nav>
     </div>
   </footer>
   <script src="{% static 'js/site.js' %}?v=3" defer></script>

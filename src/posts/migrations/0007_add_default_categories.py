@@ -1,7 +1,6 @@
 from django.db import migrations
 from django.utils.text import slugify
 
-
 DEFAULT_CATEGORIES = (
     ("Technology", "Technology, software, and digital innovation."),
     ("Programming", "Programming languages, tools, and software development."),
